@@ -1,0 +1,74 @@
+html
+    head
+        title #{movie.Title}
+        link(rel="stylesheet" href="../../stylesheets/movie.css")
+
+        include ../partials/links
+
+    body
+        include ../partials/nav
+        #content
+            section#movie-info
+                img(id="poster" src=movie.Poster alt=movie.Title + "'s poster.")
+
+                #info
+                    h1 #{movie.Title} <span>(#{movie.Year})</span>
+
+                    if movie.Rated != "Not Rated"
+                        #rating 
+                            h2 #{movie.Rated}
+
+                    #movie-data
+                        p <b>Release Date:</b> #{movie.Released}
+                        p <b>Runtime:</b> #{movie.Runtime}
+                        p <b>Awards:</b> #{movie.Awards}
+                    
+                    p#plot #{movie.Plot}
+                    
+                    #genres
+                        each genre in movie.Genre
+                            .genre
+                                a(href="/movies?genre=" + genre) #{genre}
+
+            section#people
+                .people
+                    h2 Actors
+                    each actor in movie.Actors
+                        .person
+                            a(href="/people/" + actor) #{actor}
+
+                .people
+                    h2 Directors
+                    each director in movie.Director
+                        .person
+                            a(href="/people/" + director) #{director}
+
+                .people
+                    h2 Writers
+                    each writer in movie.Writer
+                        .person
+                            a(href="/people/" + writer) #{writer}
+
+            section#reviews
+                h2 Reviews
+                #review-list
+                    if movie.reviews.length
+                        each review in movie.reviews
+                            .review
+                                h3 #{review.author} <span>#{review.score}/10</span>
+                                p #{review.text}
+                    else
+                        p No reviews yet!
+                
+                h3 Add a Review
+                form(name="new-review")
+                    label(for="name-input") Name:
+                    input(type="text" id="name-input" name="name" placeholder="Name")
+
+                    label(for="score-input") Score:
+                    input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1")
+
+                    label(for="review-input") Review:
+                    textarea(id="review-input" name="review-text" rows="5" cols="30")
+
+                    button(id="submit-review" type="button") Submit

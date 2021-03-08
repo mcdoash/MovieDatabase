@@ -36,6 +36,9 @@ let exampleMovies = JSON.parse(fs.readFileSync("movie-data/movie-data-10.json"))
 let testMovie = JSON.parse(fs.readFileSync("example-data/example-movie.json"));
 testMovie.avgRating = getAverage(testMovie.reviews);
 
+//get test person data
+let testPerson = JSON.parse(fs.readFileSync("example-data/example-person.json"));
+
 app.get("/movies", function(req, res) {
   let title = "Most Popular Movies";
   if(Object.keys(req.query).length)
@@ -43,20 +46,27 @@ app.get("/movies", function(req, res) {
     
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/movie-list.pug", {title: title, movies: exampleMovies}));
-return;
+  return;
 });
 
 app.get("/movies/:movieid", function(req, res) {
     res.statusCode = 200;
     res.write(pug.renderFile("views/pages/movie.pug", {movie: testMovie}));
-	return;
+	  return;
 });
 
 app.get("/movies/:movieid/reviews", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/reviews.pug", {movie: testMovie}));
-return;
+  return;
 });
+
+app.get("/people/:personid", function(req, res) {
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/person.pug", {person: testPerson}));
+  return;
+});
+
 
 function getAverage(reviews) {
   let scores = reviews.map(review => (review.score));

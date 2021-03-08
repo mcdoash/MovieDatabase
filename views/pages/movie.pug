@@ -10,6 +10,9 @@ html
         #content
             section#movie-info
                 #poster(class="image" style="background-image: url('" + movie.Poster+ "');")
+                    button#watch-list
+                        i(class="icon fas fa-plus")
+                        |  Add to Watch List
 
                 #info
                     h1 #{movie.Title} <span>(#{movie.Year})</span>
@@ -67,17 +70,9 @@ html
                     if movie.reviews.length
                         //-show first 5 reviews
                         each review in movie.reviews.slice(0, 5)
-                            .review
-                                h3 
-                                    a(href="/users/" + review.author) #{review.author} <span>#{review.score}/10</span>
-
-                                if review.summary
-                                    h4 #{review.summary}
-
-                                if review.text
-                                    p #{review.text}
-                        a#more-reviews(href="/movies/" + movie.id + "/reviews") See all Reviews
-                            i(class="icon fas fa-caret-right")
+                            include ../partials/review
+                            
+                        a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
                     else
                         p No reviews yet!
 

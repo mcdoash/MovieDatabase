@@ -16,6 +16,7 @@ body {
 
 #content {
   width: 80vw;
+  min-height: calc(100vh - 75px);
   margin: 75px 10vw 0;
   background-color: #ffffff;
   box-shadow: 0px 0px 75px -10px rgba(0, 0, 0, 0.25);
@@ -57,7 +58,20 @@ a:not(h1 a):not(h2 a):not(h3 a):not(h4 a) {
   color: #060652;
 }
 
+a.show-more {
+  margin: 5% 2%;
+  font-size: 1.25rem;
+}
+
+a.show-more::after {
+  margin-left: 1%;
+  content: "\f0da";
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
 button {
+  cursor: pointer;
   border: 0;
   transition: opacity 0.4s ease;
 }
@@ -115,6 +129,13 @@ section#movie-info {
 section#movie-info #poster {
   width: 25%;
   background-size: cover;
+}
+
+section#movie-info #poster button#watch-list {
+  width: 100%;
+  text-align: center;
+  font-size: 1.25rem;
+  background-color: #aaaaaa;
 }
 
 section#movie-info #info {
@@ -273,12 +294,12 @@ section#reviews #review-list .review p {
   margin-top: 1%;
 }
 
-section#reviews #review-list a#more-reviews, section#reviews #review-list a#back {
+section#reviews #review-list a#back {
   margin: 5% 2%;
   font-size: 1.25rem;
 }
 
-section#reviews #review-list a#more-reviews .icon, section#reviews #review-list a#back .icon {
+section#reviews #review-list a#back .icon {
   margin-left: 1%;
   font-size: 1.5rem;
 }

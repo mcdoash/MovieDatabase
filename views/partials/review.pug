@@ -1,0 +1,9 @@
+.review
+    h3 
+        a(href="/users/" + review.author) #{review.author} <span>#{review.score}/10</span>
+
+    if review.summary
+        h4 #{review.summary}
+
+    if review.text
+        p #{review.text}

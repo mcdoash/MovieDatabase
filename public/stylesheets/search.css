@@ -59,6 +59,7 @@ a:not(h1 a):not(h2 a):not(h3 a):not(h4 a) {
 }
 
 button {
+  cursor: pointer;
   border: 0;
   transition: opacity 0.4s ease;
 }
@@ -104,5 +105,41 @@ nav {
 }
 
 h1 {
-  margin: 4%;
+  padding: 4%;
+}
+
+section#movie-list {
+  padding: 0 3%;
+}
+
+section#movie-list .movie {
+  margin-bottom: 3%;
+}
+
+section#movie-list .movie .poster {
+  display: inline-block;
+}
+
+section#movie-list .movie .poster img {
+  width: 150px;
+}
+
+section#movie-list .movie .movie-info {
+  margin-left: 3%;
+  display: inline-block;
+  vertical-align: top;
+}
+
+section#movie-list .movie .movie-info h2 {
+  margin-bottom: 2%;
+  text-decoration: underline;
+}
+
+section#movie-list .movie .movie-info p {
+  margin-left: 4%;
+  font-size: 1.25rem;
+}
+
+section#movie-list .movie .movie-info .review-info {
+  margin-top: 4%;
 }

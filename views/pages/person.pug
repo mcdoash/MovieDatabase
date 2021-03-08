@@ -1,0 +1,19 @@
+html
+    head
+        title #{person.name}
+        link(rel="stylesheet" href="../../stylesheets/people.css")
+
+        include ../partials/links
+
+    body
+        include ../partials/nav
+        #content
+            h1 #{person.name}
+
+            section#works
+                if person.moviesDirected
+                    //-show first 5 
+                    each review in movie.reviews.slice(0, 5)
+                        include ../partials/review
+                        
+                    a.show-more(href="/movies/" + movie.id + "/reviews") See all Directed Movies

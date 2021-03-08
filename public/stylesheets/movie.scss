@@ -7,6 +7,13 @@ section#movie-info {
     #poster {
         width: 25%;
         background-size: cover;
+
+        button#watch-list {
+            width: 100%;
+            text-align: center;
+            font-size: 1.25rem;
+            background-color: #aaaaaa;
+        }
     }
     #info {
         width: 75%;
@@ -135,7 +142,7 @@ section#reviews {
 
             p {margin-top: 1%;}
         }
-        a#more-reviews, a#back {
+        a#back {
             margin: 5% 2%;
             font-size: 1.25rem;
 

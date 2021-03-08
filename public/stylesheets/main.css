@@ -58,7 +58,20 @@ a:not(h1 a):not(h2 a):not(h3 a):not(h4 a) {
   color: #060652;
 }
 
+a.show-more {
+  margin: 5% 2%;
+  font-size: 1.25rem;
+}
+
+a.show-more::after {
+  margin-left: 1%;
+  content: "\f0da";
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
 button {
+  cursor: pointer;
   border: 0;
   transition: opacity 0.4s ease;
 }

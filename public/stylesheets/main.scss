@@ -56,9 +56,21 @@ a {
         font-weight: 500;
         color: #060652;
     }
+    &.show-more {
+        margin: 5% 2%;
+        font-size: 1.25rem;
+
+        &::after {
+            margin-left: 1%;
+            content: "\f0da";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+        }
+    }
 }
 
 button {
+    cursor: pointer;
     border: 0;
     transition: opacity 0.4s ease;
 

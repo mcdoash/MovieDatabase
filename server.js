@@ -31,23 +31,38 @@ app.set("view engine", "pug");
 //serve static files
 app.use(express.static("public"));
 
-//get test data
-let sampleData = JSON.parse(fs.readFileSync("movie-data/movie-data-10.json"));
-let testMovie = sampleData[2];
-testMovie.reviews = [
-    {author: "Test Person 1",
-    score: 7,
-    text: "This is a test review! It's quite short."},
-    {author: "Test Person 2",
-    score: 5,
-    text: "This is a test review! It's much longer. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere, neque at posuere auctor, orci nibh pellentesque lorem, nec posuere sapien erat nec quam. Phasellus id mi non nisl varius imperdiet in a lorem. Proin luctus imperdiet elit. Proin commodo ac erat sed congue."}
-];
+//get test movie data
+let exampleMovies = JSON.parse(fs.readFileSync("movie-data/movie-data-10.json"));
+let testMovie = JSON.parse(fs.readFileSync("example-data/example-movie.json"));
+testMovie.avgRating = getAverage(testMovie.reviews);
+
+app.get("/movies", function(req, res) {
+  let title = "Most Popular Movies";
+  if(Object.keys(req.query).length)
+    title = "Search Results";
+    
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/movie-list.pug", {title: title, movies: exampleMovies}));
+return;
+});
 
 app.get("/movies/:movieid", function(req, res) {
     res.statusCode = 200;
     res.write(pug.renderFile("views/pages/movie.pug", {movie: testMovie}));
 	return;
 });
+
+app.get("/movies/:movieid/reviews", function(req, res) {
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/reviews.pug", {movie: testMovie}));
+return;
+});
+
+function getAverage(reviews) {
+  let scores = reviews.map(review => (review.score));
+  let avg = scores.reduce((a, b) => a + b) / scores.length;
+  return avg.toFixed(1);
+}
 
 //start server
 server.listen(3000);

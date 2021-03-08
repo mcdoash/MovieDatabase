@@ -22,6 +22,7 @@ body {
 }
 #content {
     width: 80vw;
+    min-height: calc(100vh - #{$nav-height});
     margin: $nav-height 10vw 0;
     background-color: #ffffff;
     box-shadow: 0px 0px 75px -10px rgba($color: #000000, $alpha: 0.25);
@@ -47,14 +48,32 @@ p {
 a {
     text-decoration: none;
     color: #000000;
-    font-weight: 500;
     transition: opacity 0.5s ease;
-}
-a:hover {
-    opacity: .6;
+
+    &:hover {opacity: 0.6;}
+    //styling on all links that aren't headings
+    &:not(h1 a):not(h2 a):not(h3 a):not(h4 a) {
+        font-weight: 500;
+        color: #060652;
+    }
 }
 
-img {
+button {
+    border: 0;
+    transition: opacity 0.4s ease;
+
+    &:hover {opacity: 0.6;}
+    &:focus {outline: 0;}
+    &:active {
+        outline: none;
+        border: none;
+      }
+}
+.icon {
+    vertical-align: middle;
+}
+
+.image {
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;

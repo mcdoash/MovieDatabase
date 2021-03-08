@@ -9,7 +9,7 @@ html
         include ../partials/nav
         #content
             section#movie-info
-                img(id="poster" src=movie.Poster alt=movie.Title + "'s poster.")
+                #poster(class="image" style="background-image: url('" + movie.Poster+ "');")
 
                 #info
                     h1 #{movie.Title} <span>(#{movie.Year})</span>
@@ -49,26 +49,50 @@ html
                         .person
                             a(href="/people/" + writer) #{writer}
 
+            section#similar-movies
+                h2 Similar Titles
+                #movie-list
+                    each rec in movie.similarMovies 
+                        .recMovie
+                            a(href="/movies/" + rec.id)
+                                img(src=rec.Poster alt=rec.Title + "'s poster.")
+                    //- will implement scrolling movies later
+                        button#show-next
+                            i(class="icon fas fa-chevron-right")
+
             section#reviews
                 h2 Reviews
+                    span (#{movie.avgRating}/10)
                 #review-list
                     if movie.reviews.length
-                        each review in movie.reviews
+                        //-show first 5 reviews
+                        each review in movie.reviews.slice(0, 5)
                             .review
-                                h3 #{review.author} <span>#{review.score}/10</span>
-                                p #{review.text}
+                                h3 
+                                    a(href="/users/" + review.author) #{review.author} <span>#{review.score}/10</span>
+
+                                if review.summary
+                                    h4 #{review.summary}
+
+                                if review.text
+                                    p #{review.text}
+                        a#more-reviews(href="/movies/" + movie.id + "/reviews") See all Reviews
+                            i(class="icon fas fa-caret-right")
                     else
                         p No reviews yet!
+
                 
                 h3 Add a Review
                 form(name="new-review")
-                    label(for="name-input") Name:
-                    input(type="text" id="name-input" name="name" placeholder="Name")
+                    .form-section
+                        label(for="name-input") Name:
+                        input(type="text" id="name-input" name="name" placeholder="Name")
 
-                    label(for="score-input") Score:
-                    input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1")
+                        label(for="score-input") Score:
+                        input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1")
 
-                    label(for="review-input") Review:
-                    textarea(id="review-input" name="review-text" rows="5" cols="30")
+                    .form-section
+                        label(for="review-input") Review:
+                        textarea(id="review-input" name="review-text" rows="5" cols="33")
 
                     button(id="submit-review" type="button") Submit

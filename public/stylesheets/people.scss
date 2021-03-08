@@ -1,7 +1,34 @@
 @import "main.scss";
 
-h1 {padding: 4%;}
+h1 {
+    padding: 4%;
+    display: inline-block;
+}
+
+button.follow {display: inline-block;}
 
 section#works {
+    @include flex;
+    padding: 4%;
     background-color: #dfdede;
+
+    .category {
+        width: 28%;
+        margin: 0 2%;
+
+        a.movie-link {
+            display: block;
+            margin: 2% 5%;
+        }
+        a.show-more {margin-top: 4%;}
+    }
+}
+
+section#collabs {
+    padding: 4%;
+
+    li {
+        margin: 2% 4% 0;
+        float: left;
+    }
 }

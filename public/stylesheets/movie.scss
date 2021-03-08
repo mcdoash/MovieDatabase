@@ -142,15 +142,7 @@ section#reviews {
 
             p {margin-top: 1%;}
         }
-        a#back {
-            margin: 5% 2%;
-            font-size: 1.25rem;
-
-            .icon {
-                margin-left: 1%;
-                font-size: 1.5rem;
-            }
-        }
+        a.show-more {margin: 5% 2%;}
     }
 
     form {

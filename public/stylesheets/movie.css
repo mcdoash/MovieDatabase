@@ -294,14 +294,8 @@ section#reviews #review-list .review p {
   margin-top: 1%;
 }
 
-section#reviews #review-list a#back {
+section#reviews #review-list a.show-more {
   margin: 5% 2%;
-  font-size: 1.25rem;
-}
-
-section#reviews #review-list a#back .icon {
-  margin-left: 1%;
-  font-size: 1.5rem;
 }
 
 section#reviews form {

@@ -9,11 +9,40 @@ html
         include ../partials/nav
         #content
             h1 #{person.name}
+            button.follow
+                i(class="icon fas fa-plus")
+                |  Follow
 
             section#works
                 if person.moviesDirected
-                    //-show first 5 
-                    each review in movie.reviews.slice(0, 5)
-                        include ../partials/review
-                        
-                    a.show-more(href="/movies/" + movie.id + "/reviews") See all Directed Movies
+                    .category
+                        h2 Movies Directed
+                        //-show first 5 
+                        each movie in person.moviesDirected.slice(0, 5)
+                            a.movie-link(href="/movies/" + movie.id) #{movie.Title}
+                        if person.moviesDirected.length > 5
+                            a.show-more(href="/movies/?director=" + person.id) See all Directed Movies
+
+                if person.moviesWritten
+                    .category
+                        h2 Movies Written
+                        each movie in person.moviesWritten.slice(0, 5)
+                            a.movie-link(href="/movies/" + movie.id) #{movie.Title}
+                        if person.moviesWritten.length > 5
+                            a.show-more(href="/movies/?writer=" + person.id) See all Written Movies
+
+                if person.moviesStarred
+                    .category
+                        h2 Movies Starred
+                        each movie in person.moviesStarred.slice(0, 5)
+                            a.movie-link(href="/movies/" + movie.id) #{movie.Title}
+                        if person.moviesStarred.length > 5
+                            a.show-more(href="/movies/?actor=" + person.id) See all Starred Movies
+
+            if person.topCollabs
+                section#collabs
+                    h2 Top Collaborators 
+                    ol
+                        each coworker in person.topCollabs
+                            li
+                                a.movie-link(href="/people/" + coworker.id) #{coworker.name}

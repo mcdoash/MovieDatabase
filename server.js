@@ -66,7 +66,7 @@ app.get("/movies/:movieid", function(req, res) {
 app.get("/movies/:movieid/reviews", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/review-list.pug", {title: "Reviews for " + testMovie.Title, 
-        type: "movie", 
+        type: "movies", 
         id: testMovie.id,
         average: testMovie.avgRating, 
         reviewList: testMovie.reviews}));
@@ -94,8 +94,8 @@ app.get("/users/:userid/watchlist", function(req, res) {
 app.get("/users/:userid/reviews", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/review-list.pug", {title: testUser.username + "'s Reviews", 
-        type: "user", 
-        id: testUser.id, 
+        type: "users", 
+        id: testUser.username, 
         reviewList: testUser.reviews}));
   return;
 });

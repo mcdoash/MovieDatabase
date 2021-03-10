@@ -5,16 +5,16 @@ block css
 
 block content
     section#reviews
-        a#back(href=type + "/" + id)
+        a#back(href="/" + type + "/" + id)
             i(class="icon fas fa-caret-left")
-            | Back to #{type}
+            | Back
         h2 #{title} 
             if average
                 span (#{average}/10)
 
         #review-list
             each review in reviewList
-                if type == "movie"
+                if type == "movies"
                     +review(("/users/" + review.author), review.author, review)
-                else if type == "user"
+                else if type == "users"
                     +review(("/movies/" + review.movie.id), review.movie.title, review)

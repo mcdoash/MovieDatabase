@@ -39,13 +39,21 @@ testMovie.avgRating = getAverage(testMovie.reviews);
 //get test person data
 let testPerson = JSON.parse(fs.readFileSync("example-data/example-person.json"));
 
+//get test user data
+let testUser = JSON.parse(fs.readFileSync("example-data/example-user.json"));
+
+
 app.get("/movies", function(req, res) {
   let title = "Most Popular Movies";
+
+  //query params will be handled later
   if(Object.keys(req.query).length)
     title = "Search Results";
     
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/movie-list.pug", {title: title, movies: exampleMovies}));
+
+  //show first 10 movies for now
+  res.write(pug.renderFile("views/pages/movie-list.pug", {title: title, movies: exampleMovies.slice(0, 10)}));
   return;
 });
 
@@ -57,7 +65,7 @@ app.get("/movies/:movieid", function(req, res) {
 
 app.get("/movies/:movieid/reviews", function(req, res) {
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/reviews.pug", {movie: testMovie}));
+  res.write(pug.renderFile("views/pages/review-list.pug", {movie: testMovie}));
   return;
 });
 
@@ -67,6 +75,19 @@ app.get("/people/:personid", function(req, res) {
   return;
 });
 
+app.get("/users/:userid", function(req, res) {
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/user.pug", {user: testUser}));
+  return;
+});
+
+app.get("/users/:userid/watchlist", function(req, res) {
+  let title = testUser.username + "'s Watchlist";
+    
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/movie-list.pug", {title: title, movies: exampleMovies}));
+  return;
+});
 
 function getAverage(reviews) {
   let scores = reviews.map(review => (review.score));

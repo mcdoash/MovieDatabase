@@ -8,20 +8,10 @@ h1 {
 button.follow {display: inline-block;}
 
 section#works {
-    @include flex;
     padding: 4%;
     background-color: #dfdede;
 
-    .category {
-        width: 28%;
-        margin: 0 2%;
-
-        a.movie-link {
-            display: block;
-            margin: 2% 5%;
-        }
-        a.show-more {margin-top: 4%;}
-    }
+    a.show-more {margin-top: 4%;}
 }
 
 section#collabs {

@@ -1,6 +1,6 @@
 html
     head
-        title Search Results
+        title #{title}
         link(rel="stylesheet" href="../../stylesheets/search.css")
 
         include ../partials/links
@@ -14,7 +14,7 @@ html
                 each movie in movies
                     .movie
                         a.poster(href="/movies/" + movie.id)
-                            img(src=movie.Poster alt=movie.Title + "'s poster." onerror="this.onerror=null;this.src='images/default-img.jpg';")
+                            img(src=movie.Poster alt=movie.Title + "'s poster." onerror="this.onerror=null;this.src='../../images/default-img.jpg';")
                         .movie-info
                             h2
                                 a(href="/movies/" + movie.id) #{movie.Title}

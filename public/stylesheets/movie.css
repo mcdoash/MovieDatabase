@@ -1,8 +1,8 @@
 * {
   margin: 0;
-  box-sizing: border-box;
   -moz-box-sizing: border-box;
   -webkit-box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 html {
@@ -39,6 +39,11 @@ h3 {
   font-family: "Raleway", sans-serif;
 }
 
+h4 {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
 p {
   font-size: 1rem;
 }
@@ -59,12 +64,12 @@ a:not(h1 a):not(h2 a):not(h3 a):not(h4 a) {
 }
 
 a.show-more {
-  margin: 5% 2%;
+  display: block;
   font-size: 1.25rem;
 }
 
 a.show-more::after {
-  margin-left: 1%;
+  margin-left: 8px;
   content: "\f0da";
   font-family: "Font Awesome 5 Free";
   font-weight: 900;
@@ -89,6 +94,14 @@ button:active {
   border: none;
 }
 
+button.follow {
+  padding: 5px 10px;
+  font-size: 1rem;
+  vertical-align: text-bottom;
+  background-color: #cccccc;
+  box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.6);
+}
+
 .icon {
   vertical-align: middle;
 }
@@ -99,6 +112,11 @@ button:active {
   background-size: contain;
 }
 
+form input, form textarea {
+  outline: none;
+  border: none;
+}
+
 nav {
   width: 100%;
   height: 75px;
@@ -107,6 +125,61 @@ nav {
   z-index: 99;
   background-color: #000000;
   box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.movie-slides {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.movie-slides .slide {
+  height: 25vw;
+  display: inline-block;
+}
+
+.movie-slides .slide a:hover {
+  opacity: 0.75;
+}
+
+.movie-slides .slide img {
+  height: 100%;
+}
+
+.movie-slides button.show-next {
+  width: 50px;
+  height: 75px;
+  position: absolute;
+  top: 40%;
+  right: 2%;
+  cursor: pointer;
+  opacity: 0.75;
+  background-color: #dddddd;
+}
+
+.movie-slides button.show-next:hover {
+  opacity: 0.9;
+}
+
+.columns {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  width: 100%;
+}
+
+.columns .col {
+  margin: 0 2%;
+  flex: 1 1 0;
+}
+
+.columns .col a.col-link {
+  display: block;
+  margin: 2% 5%;
 }
 
 @media only screen and (max-width: 1300px) {
@@ -220,49 +293,18 @@ section#people .people .person {
 
 section#similar-movies {
   width: 100%;
-  height: 30vw;
-  margin: 4% 0;
-  position: relative;
-}
-
-section#similar-movies #movie-list {
-  overflow: hidden;
-  white-space: nowrap;
+  padding-bottom: 3%;
+  background-color: #eeeeee;
+  border-top: 2px solid #dddddd;
 }
 
 section#similar-movies h2 {
-  margin: 1% 2%;
-}
-
-section#similar-movies .recMovie {
+  margin: 2% 2% 1%;
   display: inline-block;
 }
 
-section#similar-movies .recMovie a:hover {
-  opacity: 0.75;
-}
-
-section#similar-movies .recMovie img {
-  height: 100%;
-}
-
-section#similar-movies button#show-next {
-  width: 50px;
-  height: 75px;
-  position: absolute;
-  top: 50%;
-  right: 2%;
-  cursor: pointer;
-  opacity: 0.75;
-  background-color: #dddddd;
-}
-
-section#similar-movies button#show-next:hover {
-  opacity: 0.9;
-}
-
 section#reviews {
-  padding: 4%;
+  padding: 4% 4% 6%;
 }
 
 section#reviews a#back {
@@ -281,7 +323,6 @@ section#reviews h2 span, section#reviews h3 span {
 
 section#reviews #review-list {
   padding: 2%;
-  margin-bottom: 3%;
 }
 
 section#reviews #review-list .review {
@@ -295,7 +336,7 @@ section#reviews #review-list .review p {
 }
 
 section#reviews #review-list a.show-more {
-  margin: 5% 2%;
+  margin: 3% 1%;
 }
 
 section#reviews form {

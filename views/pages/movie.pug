@@ -52,17 +52,6 @@ html
                         .person
                             a(href="/people/" + writer) #{writer}
 
-            section#similar-movies
-                h2 Similar Titles
-                #movie-list
-                    each rec in movie.similarMovies 
-                        .recMovie
-                            a(href="/movies/" + rec.id)
-                                img(src=rec.Poster alt=rec.Title + "'s poster.")
-                    //- will implement scrolling movies later
-                        button#show-next
-                            i(class="icon fas fa-chevron-right")
-
             section#reviews
                 h2 Reviews
                     span (#{movie.avgRating}/10)
@@ -81,13 +70,18 @@ html
                 form(name="new-review")
                     .form-section
                         label(for="name-input") Name:
-                        input(type="text" id="name-input" name="name" placeholder="Name")
+                        input(type="text" id="name-input" name="name" placeholder="Name" required)
 
                         label(for="score-input") Score:
-                        input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1")
+                        input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1" required)
 
                     .form-section
                         label(for="review-input") Review:
                         textarea(id="review-input" name="review-text" rows="5" cols="33")
 
-                    button(id="submit-review" type="button") Submit
+                    button(id="submit-review") Submit
+
+            section#similar-movies
+                h2 Movies Similar to #{movie.Title}
+                - let slides = movie.similarMovies
+                include ../partials/movie-slideshow

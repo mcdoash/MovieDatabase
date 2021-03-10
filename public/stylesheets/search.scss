@@ -3,10 +3,10 @@
 h1 {padding: 4%;}
 
 section#movie-list {
-    padding: 0 3%;
+    padding: 0 3% 3%;
 
     .movie {
-        margin-bottom: 3%;
+        &:not(:last-of-type) {margin-bottom: 3%;}
 
         .poster {
             display: inline-block;

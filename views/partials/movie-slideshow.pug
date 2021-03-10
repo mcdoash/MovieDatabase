@@ -1,0 +1,9 @@
+.movie-slides
+    each slide in slides
+        .slide
+            a(href="/movies/" + slide.id)
+                img(src=slide.Poster alt=slide.Title + "'s poster.")
+    if slides.length > 5
+        //- will implement scrolling movies later
+        button.show-next
+            i(class="icon fas fa-chevron-right")

@@ -87,37 +87,18 @@ section#people {
 
 section#similar-movies {
     width: 100%;
-    height: 30vw;
-    margin: 4% 0;
-    position: relative;
+    padding-bottom: 3%;
+    background-color: #eeeeee;
+    border-top: 2px solid #dddddd;
 
-    #movie-list {
-        overflow: hidden;
-        white-space: nowrap;
-    }
-    h2 {margin: 1% 2%;}
-    .recMovie {
+    h2 {
+        margin: 2% 2% 1%;
         display: inline-block;
-
-        a:hover {opacity: 0.75;}
-        img {height: 100%;}
-    }
-    button#show-next {
-        width: 50px;
-        height: 75px;
-        position: absolute;
-        top: 50%;
-        right: 2%;
-        cursor: pointer;
-        opacity: 0.75;
-        background-color: #dddddd;
-
-        &:hover {opacity: 0.9;}
     }
 }
 
 section#reviews {
-    padding: 4%;
+    padding: 4% 4% 6%;
 
     a#back {
         font-size: 1.25rem;
@@ -133,7 +114,6 @@ section#reviews {
     }
     #review-list {
         padding: 2%;
-        margin-bottom: 3%;
    
         .review {
             padding: 2%;
@@ -142,7 +122,7 @@ section#reviews {
 
             p {margin-top: 1%;}
         }
-        a.show-more {margin: 5% 2%;}
+        a.show-more {margin: 3% 1%;}
     }
 
     form {

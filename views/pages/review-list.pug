@@ -16,6 +16,6 @@ html
                     a(href="/movies/" + movie.id) #{movie.Title} 
                     span (#{movie.avgRating}/10)
 
-                    #review-list
-                        each review in movie.reviews
-                            include ../partials/review
+                #review-list
+                    each review in movie.reviews
+                        include ../partials/review

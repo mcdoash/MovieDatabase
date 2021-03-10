@@ -1,49 +1,46 @@
-html
-    head
-        title #{user.username}'s Page
-        link(rel="stylesheet" href="../../stylesheets/user.css")
+extends ../partials/layout
 
-        include ../partials/links
+block css
+    +css("user")
 
-    body
-        include ../partials/nav
-        #content
-            h1 #{user.username}
-            button.follow
-                i(class="icon fas fa-plus")
-                |  Follow
+block content
+    h1 #{user.username}
+    +followBtn
 
-            section#watch-list
-                h2 Recently Watched
-                if user.moviesWatched
-                    - let slides = user.moviesWatched.slice(0, 5)
-                    include ../partials/movie-slideshow
-                    a.show-more(href="/users/" + user.username + "/watchlist") See all Watched Movies
-                else
-                    p This user hasn't watched anything yet!
+    section#watch-list
+        h2 Recently Watched
+        if user.moviesWatched
+            - let slides = user.moviesWatched.slice(0, 5)
+            include ../partials/movie-slideshow
+            a.show-more(href="/users/" + user.username + "/watchlist") See all Watched Movies
+        else
+            p This user hasn't watched anything yet!
 
-            section#following
-                h2 Following
-                if user.peopleFollowed
-                    .columns
-                        .col
-                            each person in user.peopleFollowed.slice(0, (user.peopleFollowed.length/4))
-                                a.col-link(href="/people/" + person.id) #{person.name}
-                        .col
-                            each person in user.peopleFollowed.slice((user.peopleFollowed.length/4), (user.peopleFollowed.length/2))
-                                a.col-link(href="/people/" + person.id) #{person.name}
-                        .col
-                            each person in user.peopleFollowed.slice((user.peopleFollowed.length/2), 3*(user.peopleFollowed.length/4))
-                                a.col-link(href="/people/" + person.id) #{person.name}
-                        .col
-                            each person in user.peopleFollowed.slice(3*(user.peopleFollowed.length/4), user.peopleFollowed.length)
-                                a.col-link(href="/people/" + person.id) #{person.name}
-                else
-                    p This user isn't following anyone yet!
+    section#reviews
+        h2 Reviews Written
+            if user.reviews
+                #review-list
+                    each review in user.reviews.slice(0, 5)
+                        +review(("/movies/" + review.movie.id), review.movie.title, review)
+                    a.show-more(href="/users/" + user.id + "/reviews") See all Reviews
+            else
+                p This user hasn't written any reviews yet!
 
-            section#reviews
-                h2 Reviews Written
-                    if user.reviews
-
-                    else
-                        p This user hasn't written any reviews yet!
+    section#following
+        h2 Followed People
+        if user.peopleFollowed
+            .columns
+                .col
+                    each person in user.peopleFollowed.slice(0, (user.peopleFollowed.length/4))
+                        a.col-link(href="/people/" + person.id) #{person.name}
+                .col
+                    each person in user.peopleFollowed.slice((user.peopleFollowed.length/4), (user.peopleFollowed.length/2))
+                        a.col-link(href="/people/" + person.id) #{person.name}
+                .col
+                    each person in user.peopleFollowed.slice((user.peopleFollowed.length/2), 3*(user.peopleFollowed.length/4))
+                        a.col-link(href="/people/" + person.id) #{person.name}
+                .col
+                    each person in user.peopleFollowed.slice(3*(user.peopleFollowed.length/4), user.peopleFollowed.length)
+                        a.col-link(href="/people/" + person.id) #{person.name}
+        else
+            p This user isn't following anyone yet!

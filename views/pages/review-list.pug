@@ -1,21 +1,20 @@
-html
-    head
-        title Reviews for #{movie.Title}
-        link(rel="stylesheet" href="../../stylesheets/movie.css")
+extends ../partials/layout
 
-        include ../partials/links
+block css
+    +css("movie")
 
-    body
-        include ../partials/nav
-        #content
-            section#reviews
-                a#back(href="/movies/" + movie.id)
-                    i(class="icon fas fa-caret-left")
-                    | Back to Movie
-                h2 Reviews for 
-                    a(href="/movies/" + movie.id) #{movie.Title} 
-                    span (#{movie.avgRating}/10)
+block content
+    section#reviews
+        a#back(href=type + "/" + id)
+            i(class="icon fas fa-caret-left")
+            | Back to #{type}
+        h2 #{title} 
+            if average
+                span (#{average}/10)
 
-                #review-list
-                    each review in movie.reviews
-                        include ../partials/review
+        #review-list
+            each review in reviewList
+                if type == "movie"
+                    +review(("/users/" + review.author), review.author, review)
+                else if type == "user"
+                    +review(("/movies/" + review.movie.id), review.movie.title, review)

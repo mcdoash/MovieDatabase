@@ -1,8 +1,8 @@
 * {
   margin: 0;
-  box-sizing: border-box;
   -moz-box-sizing: border-box;
   -webkit-box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 html {
@@ -37,6 +37,11 @@ h2 {
 h3 {
   font-size: 1.5rem;
   font-family: "Raleway", sans-serif;
+}
+
+h4 {
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
 p {
@@ -165,7 +170,6 @@ nav {
   flex-wrap: wrap;
   overflow: hidden;
   width: 100%;
-  justify-content: center;
 }
 
 .columns .col {
@@ -183,6 +187,42 @@ nav {
     width: 90vw;
     margin: 75px 5vw 0;
   }
+}
+
+section#reviews {
+  padding: 4%;
+}
+
+section#reviews a#back {
+  font-size: 1.25rem;
+}
+
+section#reviews a#back .icon {
+  margin-right: 1%;
+  font-size: 1.5rem;
+}
+
+section#reviews h2 span, section#reviews h3 span {
+  margin-left: 2%;
+  color: #999999;
+}
+
+section#reviews #review-list {
+  padding: 2%;
+}
+
+section#reviews #review-list .review {
+  padding: 2%;
+  margin-bottom: 2%;
+  background-color: #eeeeee;
+}
+
+section#reviews #review-list .review p {
+  margin-top: 1%;
+}
+
+section#reviews #review-list a.show-more {
+  margin: 3% 1%;
 }
 
 h1 {
@@ -210,4 +250,5 @@ section#watch-list .movie-slides {
 
 section#following {
   padding: 4%;
+  background-color: #dfdede;
 }

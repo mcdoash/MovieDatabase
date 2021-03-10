@@ -1,30 +1,26 @@
-html
-    head
-        title #{title}
-        link(rel="stylesheet" href="../../stylesheets/search.css")
+extends ../partials/layout
 
-        include ../partials/links
+block css
+    +css("search")
 
-    body
-        include ../partials/nav
-        #content
-            h1 #{title}
+block content
+    h1 #{title}
 
-            section#movie-list
-                each movie in movies
-                    .movie
-                        a.poster(href="/movies/" + movie.id)
-                            img(src=movie.Poster alt=movie.Title + "'s poster." onerror="this.onerror=null;this.src='../../images/default-img.jpg';")
-                        .movie-info
-                            h2
-                                a(href="/movies/" + movie.id) #{movie.Title}
-                            p <b>Release Date:</b> #{movie.Released}
-                            p <b>Runtime:</b> #{movie.Runtime}
-                            p <b>Rating:</b> #{movie.Rated}
-                            
-                            .review-info
-                                p <b>Number of Reviews:</b> 
-                                    //- #{movie.reviews.length}
-                                p <b>Average Rating:</b> 
-                                    //- #{movie.avgReview}
-                
+    section#movie-list
+        each movie in movies
+            .movie
+                a.poster(href="/movies/" + movie.id)
+                    img(src=movie.Poster alt=movie.Title + "'s poster." onerror="this.onerror=null;this.src='../../images/default-img.jpg';")
+                .movie-info
+                    h2
+                        a(href="/movies/" + movie.id) #{movie.Title}
+                    p <b>Release Date:</b> #{movie.Released}
+                    p <b>Runtime:</b> #{movie.Runtime}
+                    p <b>Rating:</b> #{movie.Rated}
+                    
+                    .review-info
+                        p <b>Number of Reviews:</b> 
+                            //- #{movie.reviews.length}
+                        p <b>Average Rating:</b> 
+                            //- #{movie.avgReview}
+        

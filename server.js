@@ -59,33 +59,44 @@ app.get("/movies", function(req, res) {
 
 app.get("/movies/:movieid", function(req, res) {
     res.statusCode = 200;
-    res.write(pug.renderFile("views/pages/movie.pug", {movie: testMovie}));
+    res.write(pug.renderFile("views/pages/movie.pug", {title: testMovie.Title, movie: testMovie}));
 	  return;
 });
 
 app.get("/movies/:movieid/reviews", function(req, res) {
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/review-list.pug", {movie: testMovie}));
+  res.write(pug.renderFile("views/pages/review-list.pug", {title: "Reviews for " + testMovie.Title, 
+        type: "movie", 
+        id: testMovie.id,
+        average: testMovie.avgRating, 
+        reviewList: testMovie.reviews}));
   return;
 });
 
 app.get("/people/:personid", function(req, res) {
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/person.pug", {person: testPerson}));
+  res.write(pug.renderFile("views/pages/person.pug", {title: testPerson.name, person: testPerson}));
   return;
 });
 
 app.get("/users/:userid", function(req, res) {
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/user.pug", {user: testUser}));
+  res.write(pug.renderFile("views/pages/user.pug", {title: testUser.username, user: testUser}));
   return;
 });
 
 app.get("/users/:userid/watchlist", function(req, res) {
-  let title = testUser.username + "'s Watchlist";
-    
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/movie-list.pug", {title: title, movies: exampleMovies}));
+  res.write(pug.renderFile("views/pages/movie-list.pug", {title: testUser.username + "'s Watchlist", movies: exampleMovies}));
+  return;
+});
+
+app.get("/users/:userid/reviews", function(req, res) {
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/review-list.pug", {title: testUser.username + "'s Reviews", 
+        type: "user", 
+        id: testUser.id, 
+        reviewList: testUser.reviews}));
   return;
 });
 

@@ -1,4 +1,5 @@
 @import "main.scss";
+@import "reviews.scss";
 
 section#movie-info {
     @include flex;
@@ -97,56 +98,27 @@ section#similar-movies {
     }
 }
 
-section#reviews {
-    padding: 4% 4% 6%;
+section#reviews form {
+    margin: 1% 2%;
+    padding: 2%;
+    background-color: #dddddd;
 
-    a#back {
-        font-size: 1.25rem;
-
-        .icon {
-            margin-right: 1%;
-            font-size: 1.5rem;
-        }
-    }
-    h2 span, h3 span {
-        margin-left: 2%;
-        color: #999999;
-    }
-    #review-list {
-        padding: 2%;
-   
-        .review {
-            padding: 2%;
-            margin-bottom: 2%;
-            background-color: #eeeeee;
-
-            p {margin-top: 1%;}
-        }
-        a.show-more {margin: 3% 1%;}
-    }
-
-    form {
-        margin: 1% 2%;
-        padding: 2%;
-        background-color: #dddddd;
-
-        .form-section {
-            width: 100%;
+    .form-section {
+        width: 100%;
+        display: inline-block;
+        
+        label {
+            margin: 0 1%;
             display: inline-block;
-            
-            label {
-                margin: 0 1%;
-                display: inline-block;
-                vertical-align: top;
-                font-weight: bold;
-            }
-            input, textarea {
-                margin-bottom: 1%;
-                display: inline-block;
+            vertical-align: top;
+            font-weight: bold;
+        }
+        input, textarea {
+            margin-bottom: 1%;
+            display: inline-block;
 
-                &:not(:last-child) {
-                    margin-right: 3%;
-                }
+            &:not(:last-child) {
+                margin-right: 3%;
             }
         }
     }

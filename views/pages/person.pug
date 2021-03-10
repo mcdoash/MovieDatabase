@@ -1,48 +1,41 @@
-html
-    head
-        title #{person.name}
-        link(rel="stylesheet" href="../../stylesheets/people.css")
+extends ../partials/layout
 
-        include ../partials/links
+block css
+    +css("people")
 
-    body
-        include ../partials/nav
-        #content
-            h1 #{person.name}
-            button.follow
-                i(class="icon fas fa-plus")
-                |  Follow
+block content
+    h1 #{person.name}
 
-            section#works(class="columns")
-                if person.moviesDirected
-                    .col
-                        h2 Movies Directed
-                        //-show first 5 
-                        each movie in person.moviesDirected.slice(0, 5)
-                            a.col-link(href="/movies/" + movie.id) #{movie.Title}
-                        if person.moviesDirected.length > 5
-                            a.show-more(href="/movies/?director=" + person.id) See all Directed Movies
+    section#works(class="columns")
+        if person.moviesDirected
+            .col
+                h2 Movies Directed
+                //-show first 5 
+                each movie in person.moviesDirected.slice(0, 5)
+                    a.col-link(href="/movies/" + movie.id) #{movie.Title}
+                if person.moviesDirected.length > 5
+                    a.show-more(href="/movies/?director=" + person.id) See all Directed Movies
 
-                if person.moviesWritten
-                    .col
-                        h2 Movies Written
-                        each movie in person.moviesWritten.slice(0, 5)
-                            a.col-link(href="/movies/" + movie.id) #{movie.Title}
-                        if person.moviesWritten.length > 5
-                            a.col-more(href="/movies/?writer=" + person.id) See all Written Movies
+        if person.moviesWritten
+            .col
+                h2 Movies Written
+                each movie in person.moviesWritten.slice(0, 5)
+                    a.col-link(href="/movies/" + movie.id) #{movie.Title}
+                if person.moviesWritten.length > 5
+                    a.col-more(href="/movies/?writer=" + person.id) See all Written Movies
 
-                if person.moviesStarred
-                    .col
-                        h2 Movies Starred
-                        each movie in person.moviesStarred.slice(0, 5)
-                            a.col-link(href="/movies/" + movie.id) #{movie.Title}
-                        if person.moviesStarred.length > 5
-                            a.show-more(href="/movies/?actor=" + person.id) See all Starred Movies
+        if person.moviesStarred
+            .col
+                h2 Movies Starred
+                each movie in person.moviesStarred.slice(0, 5)
+                    a.col-link(href="/movies/" + movie.id) #{movie.Title}
+                if person.moviesStarred.length > 5
+                    a.show-more(href="/movies/?actor=" + person.id) See all Starred Movies
 
-            if person.topCollabs
-                section#collabs
-                    h2 Top Collaborators 
-                    ol
-                        each coworker in person.topCollabs
-                            li
-                                a.movie-link(href="/people/" + coworker.id) #{coworker.name}
+    if person.topCollabs
+        section#collabs
+            h2 Top Collaborators 
+            ol
+                each coworker in person.topCollabs
+                    li
+                        a.movie-link(href="/people/" + coworker.id) #{coworker.name}

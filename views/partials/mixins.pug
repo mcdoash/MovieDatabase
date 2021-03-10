@@ -1,0 +1,16 @@
+mixin followBtn
+    button.follow
+        i(class="icon fas fa-plus")
+        |  Follow
+
+mixin css(name)
+    link(rel="stylesheet" href="../../stylesheets/" + name + ".css")
+
+mixin review(href, title, review)
+    .review(id=review.id)
+        h3 
+            a(href=href) #{title} <span>#{review.score}/10</span>
+        if review.summary
+            h4 #{review.summary}
+        if review.text
+            p #{review.text}

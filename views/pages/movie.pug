@@ -1,87 +1,83 @@
-html
-    head
-        title #{movie.Title}
-        link(rel="stylesheet" href="../../stylesheets/movie.css")
+extends ../partials/layout
 
-        include ../partials/links
+block css
+    +css("movie")
 
-    body
-        include ../partials/nav
-        #content
-            section#movie-info
-                #poster(class="image" style="background-image: url('" + movie.Poster+ "');")
-                    button#watch-list
-                        i(class="icon fas fa-plus")
-                        |  Add to Watch List
+block content
+    section#movie-info
+        #poster(class="image" style="background-image: url('" + movie.Poster+ "');")
+            button#watch-list
+                i(class="icon fas fa-plus")
+                |  Add to Watch List
 
-                #info
-                    h1 #{movie.Title} <span>(#{movie.Year})</span>
+        #info
+            h1 #{movie.Title} <span>(#{movie.Year})</span>
 
-                    if movie.Rated != "Not Rated"
-                        #rating 
-                            h2 #{movie.Rated}
+            if movie.Rated != "Not Rated"
+                #rating 
+                    h2 #{movie.Rated}
 
-                    #movie-data
-                        p <b>Release Date:</b> #{movie.Released}
-                        p <b>Runtime:</b> #{movie.Runtime}
-                        p <b>Awards:</b> #{movie.Awards}
+            #movie-data
+                p <b>Release Date:</b> #{movie.Released}
+                p <b>Runtime:</b> #{movie.Runtime}
+                p <b>Awards:</b> #{movie.Awards}
+            
+            p#plot #{movie.Plot}
+            
+            #genres
+                each genre in movie.Genre
+                    .genre
+                        a(href="/movies?genre=" + genre) #{genre}
+
+    section#people
+        .people
+            h2 Actors
+            each actor in movie.Actors
+                .person
+                    a(href="/people/" + actor) #{actor}
+
+        .people
+            h2 Directors
+            each director in movie.Director
+                .person
+                    a(href="/people/" + director) #{director}
+
+        .people
+            h2 Writers
+            each writer in movie.Writer
+                .person
+                    a(href="/people/" + writer) #{writer}
+
+    section#reviews
+        h2 Reviews
+            span (#{movie.avgRating}/10)
+        #review-list
+            if movie.reviews.length
+                //-show first 5 reviews
+                each review in movie.reviews.slice(0, 5)
+                    +review(("/users/" + review.author), review.author, review)
                     
-                    p#plot #{movie.Plot}
-                    
-                    #genres
-                        each genre in movie.Genre
-                            .genre
-                                a(href="/movies?genre=" + genre) #{genre}
+                a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
+            else
+                p No reviews yet!
 
-            section#people
-                .people
-                    h2 Actors
-                    each actor in movie.Actors
-                        .person
-                            a(href="/people/" + actor) #{actor}
+        
+        h3 Add a Review
+        form(name="new-review")
+            .form-section
+                label(for="name-input") Name:
+                input(type="text" id="name-input" name="name" placeholder="Name" required)
 
-                .people
-                    h2 Directors
-                    each director in movie.Director
-                        .person
-                            a(href="/people/" + director) #{director}
+                label(for="score-input") Score:
+                input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1" required)
 
-                .people
-                    h2 Writers
-                    each writer in movie.Writer
-                        .person
-                            a(href="/people/" + writer) #{writer}
+            .form-section
+                label(for="review-input") Review:
+                textarea(id="review-input" name="review-text" rows="5" cols="33")
 
-            section#reviews
-                h2 Reviews
-                    span (#{movie.avgRating}/10)
-                #review-list
-                    if movie.reviews.length
-                        //-show first 5 reviews
-                        each review in movie.reviews.slice(0, 5)
-                            include ../partials/review
-                            
-                        a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
-                    else
-                        p No reviews yet!
+            button(id="submit-review") Submit
 
-                
-                h3 Add a Review
-                form(name="new-review")
-                    .form-section
-                        label(for="name-input") Name:
-                        input(type="text" id="name-input" name="name" placeholder="Name" required)
-
-                        label(for="score-input") Score:
-                        input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1" required)
-
-                    .form-section
-                        label(for="review-input") Review:
-                        textarea(id="review-input" name="review-text" rows="5" cols="33")
-
-                    button(id="submit-review") Submit
-
-            section#similar-movies
-                h2 Movies Similar to #{movie.Title}
-                - let slides = movie.similarMovies
-                include ../partials/movie-slideshow
+    section#similar-movies
+        h2 Movies Similar to #{movie.Title}
+        - let slides = movie.similarMovies
+        include ../partials/movie-slideshow

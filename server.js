@@ -25,24 +25,23 @@ const fs = require("fs");
 const pug = require("pug");
 
 let app = express();
-const server = require("http").createServer(app);
 app.set("view engine", "pug");
 
-//serve static files
 app.use(express.static("public"));
+app.use(express.json());
 
+/*Test Data*/
 //get test movie data
-let exampleMovies = JSON.parse(fs.readFileSync("movie-data/movie-data-10.json"));
-let testMovie = JSON.parse(fs.readFileSync("example-data/example-movie.json"));
+let exampleMovies = require("./movie-data/movie-data-10.json");
+let testMovie = require("./example-data/example-movie.json");
 testMovie.avgRating = getAverage(testMovie.reviews);
 
-//get test person data
-let testPerson = JSON.parse(fs.readFileSync("example-data/example-person.json"));
-
-//get test user data
-let testUser = JSON.parse(fs.readFileSync("example-data/example-user.json"));
+//get test person & user data
+let testPerson = require("./example-data/example-person.json");
+let testUser = require("./example-data/example-user.json");
 
 let loggedIn = false; //dummy logged-in state
+
 
 /* Get Homepage */
 app.get("/", function(req, res) {
@@ -54,12 +53,14 @@ app.get("/", function(req, res) {
   return;
 });
 
+/*Get login page*/
 app.get("/login", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/signin.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Log In"}));
   return;
 });
 
+/*Login user and redirect to homepage*/
 app.post("/login", function(req, res) {
   res.statusCode = 200;
   //simulate logged-in in user
@@ -69,6 +70,7 @@ app.post("/login", function(req, res) {
   return;
 });
 
+/*Logout user and redirect to homepage*/
 app.get("/logout", function(req, res) {
   res.statusCode = 200;
   //simulate no user logged in
@@ -78,6 +80,7 @@ app.get("/logout", function(req, res) {
   return;
 });
 
+/*View a list of movies*/
 app.get("/movies", function(req, res) {
   let title = "Most Popular Movies";
 
@@ -92,12 +95,14 @@ app.get("/movies", function(req, res) {
   return;
 });
 
+/*View a particular movie*/
 app.get("/movies/:movieid", function(req, res) {
     res.statusCode = 200;
     res.write(pug.renderFile("views/pages/movie.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testMovie.Title, movie: testMovie}));
 	  return;
 });
 
+/*View a particular movie's reviews*/
 app.get("/movies/:movieid/reviews", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/review-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Reviews for " + testMovie.Title, 
@@ -108,12 +113,14 @@ app.get("/movies/:movieid/reviews", function(req, res) {
   return;
 });
 
+/*View a particular person*/
 app.get("/people/:personid", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/person.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testPerson.name, person: testPerson}));
   return;
 });
 
+/*View a particular user*/
 app.get("/users/:userid", function(req, res) {
   //simulate different users
   let thisUser = {...testUser};
@@ -124,7 +131,7 @@ app.get("/users/:userid", function(req, res) {
   return;
 });
 
-
+/*View a particular user's watchlist*/
 app.get("/users/:userid/watchlist", function(req, res) {
   //simulate different users
   let thisUser = {...testUser};
@@ -135,6 +142,7 @@ app.get("/users/:userid/watchlist", function(req, res) {
   return;
 });
 
+/*View a particular user's reviews*/
 app.get("/users/:userid/reviews", function(req, res) {
   //simulate different users
   let thisUser = {...testUser};
@@ -149,12 +157,33 @@ app.get("/users/:userid/reviews", function(req, res) {
   return;
 });
 
+/*View the contribution page*/
 app.get("/contribute", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/contribute.pug", {session: {loggedIn: loggedIn, user: testUser}, user: testUser}));
   return;
 });
 
+/*Show the 404 page*/
+app.get("/404", function(req, res) {
+    res.write(pug.renderFile("views/pages/404.pug", {session: {loggedIn: loggedIn, user: testUser}}));
+    return;
+});
+
+/*Send 404 if any other request is made*/
+app.use(function(req, res) {
+  res.statusCode = 404;
+
+  if(req.accepts("html")) {
+    res.redirect("/404");
+  }
+  else if(req.accepts("json")) {
+    res.send({error: "Resource not found"});
+    return;
+  }
+});
+
+/*Calculate a movie's average score*/
 function getAverage(reviews) {
   let scores = reviews.map(review => (review.score));
   let avg = scores.reduce((a, b) => a + b) / scores.length;
@@ -162,5 +191,5 @@ function getAverage(reviews) {
 }
 
 //start server
-server.listen(3000);
+app.listen(3000);
 console.log("Server running on port 3000");

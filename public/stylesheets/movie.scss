@@ -8,13 +8,6 @@ section#movie-info {
     #poster {
         width: 25%;
         background-size: cover;
-
-        button#watch-list {
-            width: 100%;
-            text-align: center;
-            font-size: 1.25rem;
-            background-color: #aaaaaa;
-        }
     }
     #info {
         width: 75%;
@@ -98,31 +91,6 @@ section#similar-movies {
     }
 }
 
-section#reviews form {
-    margin: 1% 2%;
-    padding: 2%;
-    background-color: #dddddd;
-
-    .form-section {
-        width: 100%;
-        display: inline-block;
-        
-        label {
-            margin: 0 1%;
-            display: inline-block;
-            vertical-align: top;
-            font-weight: bold;
-        }
-        input, textarea {
-            margin-bottom: 1%;
-            display: inline-block;
-
-            &:not(:last-child) {
-                margin-right: 3%;
-            }
-        }
-    }
-}
 
 @media only screen and (max-width: $breakpoint2) {
     section#movie-info {

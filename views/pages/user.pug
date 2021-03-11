@@ -1,17 +1,55 @@
 extends ../partials/layout
 
+//-create a 2 column list of people or users
+mixin followList(ownProfile, list) 
+    if list
+        .columns
+            +followCol(list.slice(0, (list.length/4)))
+            +followCol(list.slice((list.length/4), (list.length/2)))
+            +followCol(list.slice((list.length/2), 3*(list.length/4)))
+            +followCol(list.slice(3*(list.length/4), list.length))  
+    else
+        p This user isn't following anyone yet!
+       
+//-create a column of people or users
+mixin followCol(list)
+    .col
+        each item in list
+            if item.id != undefined
+                +followLink(ownProfile, "/people/", item.id, item.name)
+            else
+                +followLink(ownProfile, "/users/", item.username)
+
+//-create a link to a person or user
+mixin followLink(removeBtns, link, id, name=id) 
+    if removeBtns
+        .col-link
+            button.remove(onclick="stopFollowing(" + id + ")")
+                i(class="icon fas fa-minus-circle")
+            a(href=link + id) #{name}
+    else 
+        a.col-link(href=link + id) #{name}     
+
+
 block css
     +css("user")
 
 block content
-    h1 #{user.username}
-    +followBtn
+    //placeholder for handling sessions/current user profile
+    - let ownProfile = false
+    if session.loggedIn && session.user.username == user.username
+        - ownProfile = true
+    
+    if ownProfile
+        h1 Your Profile
+    else
+        h1 #{user.username}
+        +followBtn
 
     section#watch-list
         h2 Recently Watched
         if user.moviesWatched
-            - let slides = user.moviesWatched.slice(0, 5)
-            include ../partials/movie-slideshow
+            +movie-slideshow(user.moviesWatched.slice(0, 5), ownProfile)
             a.show-more(href="/users/" + user.username + "/watchlist") See all Watched Movies
         else
             p This user hasn't watched anything yet!
@@ -22,25 +60,16 @@ block content
                 #review-list
                     each review in user.reviews.slice(0, 5)
                         +review(("/movies/" + review.movie.id), review.movie.title, review)
-                    a.show-more(href="/users/" + user.id + "/reviews") See all Reviews
+                    a.show-more(href="/users/" + user.username + "/reviews") See all Reviews
             else
                 p This user hasn't written any reviews yet!
 
-    section#following
+    section#people.following
         h2 People Following
-        if user.peopleFollowed
-            .columns
-                .col
-                    each person in user.peopleFollowed.slice(0, (user.peopleFollowed.length/4))
-                        a.col-link(href="/people/" + person.id) #{person.name}
-                .col
-                    each person in user.peopleFollowed.slice((user.peopleFollowed.length/4), (user.peopleFollowed.length/2))
-                        a.col-link(href="/people/" + person.id) #{person.name}
-                .col
-                    each person in user.peopleFollowed.slice((user.peopleFollowed.length/2), 3*(user.peopleFollowed.length/4))
-                        a.col-link(href="/people/" + person.id) #{person.name}
-                .col
-                    each person in user.peopleFollowed.slice(3*(user.peopleFollowed.length/4), user.peopleFollowed.length)
-                        a.col-link(href="/people/" + person.id) #{person.name}
-        else
-            p This user isn't following anyone yet!
+        +followList(ownProfile, user.peopleFollowed)
+
+    //only show users following if this is the current user's profile
+    if ownProfile 
+        section#users.following
+            h2 Users Following
+            +followList(ownProfile, user.usersFollowed)

@@ -1,4 +1,4 @@
-$nav-height: 75px;
+$header-height: 75px;
 @mixin flex {
     display: -webkit-box;
     display: -ms-flexbox;
@@ -7,6 +7,7 @@ $nav-height: 75px;
     flex-wrap: wrap;
     overflow: hidden;
 }
+
 * {
     margin: 0;
     -moz-box-sizing: border-box;
@@ -22,8 +23,8 @@ body {
 }
 #content {
     width: 80vw;
-    min-height: calc(100vh - #{$nav-height});
-    margin: $nav-height 10vw 0;
+    min-height: calc(100vh - #{$header-height});
+    margin: $header-height 10vw 0;
     background-color: #ffffff;
     box-shadow: 0px 0px 75px -10px rgba($color: #000000, $alpha: 0.25);
 }
@@ -90,6 +91,12 @@ button {
         vertical-align: text-bottom;
         background-color: #cccccc;box-shadow: 2px 2px 2px rgba($color: #000000, $alpha: 0.6);
     }
+    &.watch-list {
+        width: 100%;
+        text-align: center;
+        font-size: 1.25rem;
+        background-color: #aaaaaa;
+    }
 }
 .icon {
     vertical-align: middle;
@@ -101,36 +108,146 @@ button {
     background-size: contain;
 }
 
-form {
-    input, textarea {
-        outline: none;
-        border: none;
+.drop-btn {
+    position: relative;
+
+    .drop-content {
+        width: 100%;
+        max-height: 0;
+        position: absolute;
+        top: $header-height;
+        left: 0;
+        z-index: 100;
+        overflow: hidden;
+        background-color: #000000;
+        transition: 0.5s ease-in;
+
+        a {
+            display: block;
+            color: #dddddd;
+            font-size: 1.2rem;
+            line-height: 2rem;
+        }
+    }
+    &:hover .drop-content {
+        height: auto;
+        max-height: 6rem;
+        padding-bottom: 10%;
     }
 }
 
-nav {
+form {
+    input, textarea {
+        padding: 5px 10px;
+        outline: none;
+        border: none;
+    }
+    &.standard {
+        margin: 1% 2%;
+        padding: 2%;
+        background-color: #dddddd;
+    
+        button {
+            padding: 1%;
+            margin: 2% 2% 0 0;
+            font-weight: bold;
+            background-color: #f6f6f6;
+        }
+        .form-section {
+            width: 100%;
+            display: inline-block;
+            
+            label {
+                margin: 0 1%;
+                display: inline-block;
+                vertical-align: top;
+                font-weight: bold;
+            }
+            input, textarea {
+                margin-bottom: 1%;
+                display: inline-block;
+    
+                &:not(:last-child) {
+                    margin-right: 3%;
+                }
+            }
+        }
+    }
+}
+
+header {
+    @include flex;
     width: 100%;
-    height: $nav-height;
+    height: $header-height;
     position: fixed;
     top: 0;
     z-index: 99;
+    overflow: visible;
+    white-space: nowrap;
+    justify-content: space-between;
+    align-items: center;
     background-color: #000000;
     box-shadow: 0px 2px 10px rgba($color: #000000, $alpha: 0.75);
+
+    #title {
+        margin-left: 3%;
+        font-size: 2rem;
+        color: #ffffff;
+    }
+    nav {
+        flex: 1 1 0;
+        text-align: center;
+
+        .nav-link {
+            padding: 0 4%;
+            display: inline-block;
+            cursor: pointer;
+            line-height: $header-height;
+            color: #ffffff;
+            white-space: nowrap;
+            font-size: 1.5rem;
+
+            .icon {margin-right: 10px;}
+        }
+    }
+    form#search {
+        margin-right: 3%;
+
+        * {
+            height: 40%;
+        }
+    }
 }
 
 .movie-slides {
     width: 100%;
-    position: relative;
     overflow: hidden;
     white-space: nowrap;
+    position: relative;
 
     .slide {
         height: 25vw;
+        position: relative;
         display: inline-block;
+        z-index: 1;
 
-        a:hover {opacity: 0.75;}
-        img {
-            height: 100%;
+        img:hover {opacity: 0.75;}
+        img {height: 100%;}
+        button.watch-list {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 2;
+            color: #ffffff;
+            font-size: 1rem;
+            background-color: #666666;
+            border-right: 2px solid #000000;
+            transition: background-color 0.3s linear;
+
+            &:hover {
+                background-color: #999999;
+                opacity: 1;
+            }
         }
     }
     button.show-next {
@@ -155,7 +272,7 @@ nav {
         margin: 0 2%;
         flex: 1 1 0;
 
-        a.col-link {
+        .col-link {
             display: block;
             margin: 2% 5%;
         }
@@ -168,6 +285,6 @@ $breakpoint3: 800px;
 @media only screen and (max-width: $breakpoint1) {
     #content {
         width: 90vw;
-        margin: $nav-height 5vw 0;
+        margin: $header-height 5vw 0;
     }
 }

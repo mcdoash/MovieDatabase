@@ -6,9 +6,8 @@ block css
 block content
     section#movie-info
         #poster(class="image" style="background-image: url('" + movie.Poster+ "');")
-            button#watch-list
-                i(class="icon fas fa-plus")
-                |  Add to Watch List
+            if session.loggedIn
+                +watchBtn("add")
 
         #info
             h1 #{movie.Title} <span>(#{movie.Year})</span>
@@ -63,7 +62,7 @@ block content
 
         
         h3 Add a Review
-        form(name="new-review")
+        form.standard(name="new-review")
             .form-section
                 label(for="name-input") Name:
                 input(type="text" id="name-input" name="name" placeholder="Name" required)
@@ -79,5 +78,4 @@ block content
 
     section#similar-movies
         h2 Movies Similar to #{movie.Title}
-        - let slides = movie.similarMovies
-        include ../partials/movie-slideshow
+        +movie-slideshow(movie.similarMovies)

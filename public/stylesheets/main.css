@@ -102,6 +102,13 @@ button.follow {
   box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.6);
 }
 
+button.watch-list {
+  width: 100%;
+  text-align: center;
+  font-size: 1.25rem;
+  background-color: #aaaaaa;
+}
+
 .icon {
   vertical-align: middle;
 }
@@ -112,39 +119,165 @@ button.follow {
   background-size: contain;
 }
 
+.drop-btn {
+  position: relative;
+}
+
+.drop-btn .drop-content {
+  width: 100%;
+  max-height: 0;
+  position: absolute;
+  top: 75px;
+  left: 0;
+  z-index: 100;
+  overflow: hidden;
+  background-color: #000000;
+  transition: 0.5s ease-in;
+}
+
+.drop-btn .drop-content a {
+  display: block;
+  color: #dddddd;
+  font-size: 1.2rem;
+  line-height: 2rem;
+}
+
+.drop-btn:hover .drop-content {
+  height: auto;
+  max-height: 6rem;
+  padding-bottom: 10%;
+}
+
 form input, form textarea {
+  padding: 5px 10px;
   outline: none;
   border: none;
 }
 
-nav {
+form.standard {
+  margin: 1% 2%;
+  padding: 2%;
+  background-color: #dddddd;
+}
+
+form.standard button {
+  padding: 1%;
+  margin: 2% 2% 0 0;
+  font-weight: bold;
+  background-color: #f6f6f6;
+}
+
+form.standard .form-section {
+  width: 100%;
+  display: inline-block;
+}
+
+form.standard .form-section label {
+  margin: 0 1%;
+  display: inline-block;
+  vertical-align: top;
+  font-weight: bold;
+}
+
+form.standard .form-section input, form.standard .form-section textarea {
+  margin-bottom: 1%;
+  display: inline-block;
+}
+
+form.standard .form-section input:not(:last-child), form.standard .form-section textarea:not(:last-child) {
+  margin-right: 3%;
+}
+
+header {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
   width: 100%;
   height: 75px;
   position: fixed;
   top: 0;
   z-index: 99;
+  overflow: visible;
+  white-space: nowrap;
+  justify-content: space-between;
+  align-items: center;
   background-color: #000000;
   box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.75);
 }
 
+header #title {
+  margin-left: 3%;
+  font-size: 2rem;
+  color: #ffffff;
+}
+
+header nav {
+  flex: 1 1 0;
+  text-align: center;
+}
+
+header nav .nav-link {
+  padding: 0 4%;
+  display: inline-block;
+  cursor: pointer;
+  line-height: 75px;
+  color: #ffffff;
+  white-space: nowrap;
+  font-size: 1.5rem;
+}
+
+header nav .nav-link .icon {
+  margin-right: 10px;
+}
+
+header form#search {
+  margin-right: 3%;
+}
+
+header form#search * {
+  height: 40%;
+}
+
 .movie-slides {
   width: 100%;
-  position: relative;
   overflow: hidden;
   white-space: nowrap;
+  position: relative;
 }
 
 .movie-slides .slide {
   height: 25vw;
+  position: relative;
   display: inline-block;
+  z-index: 1;
 }
 
-.movie-slides .slide a:hover {
+.movie-slides .slide img:hover {
   opacity: 0.75;
 }
 
 .movie-slides .slide img {
   height: 100%;
+}
+
+.movie-slides .slide button.watch-list {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  color: #ffffff;
+  font-size: 1rem;
+  background-color: #666666;
+  border-right: 2px solid #000000;
+  transition: background-color 0.3s linear;
+}
+
+.movie-slides .slide button.watch-list:hover {
+  background-color: #999999;
+  opacity: 1;
 }
 
 .movie-slides button.show-next {
@@ -177,7 +310,7 @@ nav {
   flex: 1 1 0;
 }
 
-.columns .col a.col-link {
+.columns .col .col-link {
   display: block;
   margin: 2% 5%;
 }

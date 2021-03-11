@@ -42,6 +42,41 @@ let testPerson = JSON.parse(fs.readFileSync("example-data/example-person.json"))
 //get test user data
 let testUser = JSON.parse(fs.readFileSync("example-data/example-user.json"));
 
+let loggedIn = false; //dummy logged-in state
+
+/* Get Homepage */
+app.get("/", function(req, res) {
+  res.statusCode = 200;
+  if(loggedIn)
+    res.write(pug.renderFile("views/pages/homepage.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Movie Database", user: testUser}));
+  else
+    res.write(pug.renderFile("views/pages/index.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Movie Database"}));
+  return;
+});
+
+app.get("/login", function(req, res) {
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/signin.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Log In"}));
+  return;
+});
+
+app.post("/login", function(req, res) {
+  res.statusCode = 200;
+  //simulate logged-in in user
+  loggedIn = true;
+  testUser.username = "currentUser";
+  res.redirect("/");
+  return;
+});
+
+app.get("/logout", function(req, res) {
+  res.statusCode = 200;
+  //simulate no user logged in
+  loggedIn = false;
+  testUser.username = "testUser";
+  res.redirect("/");
+  return;
+});
 
 app.get("/movies", function(req, res) {
   let title = "Most Popular Movies";
@@ -53,19 +88,19 @@ app.get("/movies", function(req, res) {
   res.statusCode = 200;
 
   //show first 10 movies for now
-  res.write(pug.renderFile("views/pages/movie-list.pug", {title: title, movies: exampleMovies.slice(0, 10)}));
+  res.write(pug.renderFile("views/pages/movie-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: title, movies: exampleMovies.slice(0, 10)}));
   return;
 });
 
 app.get("/movies/:movieid", function(req, res) {
     res.statusCode = 200;
-    res.write(pug.renderFile("views/pages/movie.pug", {title: testMovie.Title, movie: testMovie}));
+    res.write(pug.renderFile("views/pages/movie.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testMovie.Title, movie: testMovie}));
 	  return;
 });
 
 app.get("/movies/:movieid/reviews", function(req, res) {
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/review-list.pug", {title: "Reviews for " + testMovie.Title, 
+  res.write(pug.renderFile("views/pages/review-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Reviews for " + testMovie.Title, 
         type: "movies", 
         id: testMovie.id,
         average: testMovie.avgRating, 
@@ -75,28 +110,48 @@ app.get("/movies/:movieid/reviews", function(req, res) {
 
 app.get("/people/:personid", function(req, res) {
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/person.pug", {title: testPerson.name, person: testPerson}));
+  res.write(pug.renderFile("views/pages/person.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testPerson.name, person: testPerson}));
   return;
 });
 
 app.get("/users/:userid", function(req, res) {
+  //simulate different users
+  let thisUser = {...testUser};
+  thisUser.username = req.params.userid;
+
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/user.pug", {title: testUser.username, user: testUser}));
+  res.write(pug.renderFile("views/pages/user.pug", {session: {loggedIn: loggedIn, user: testUser}, title: thisUser.username, user: thisUser}));
   return;
 });
 
+
 app.get("/users/:userid/watchlist", function(req, res) {
+  //simulate different users
+  let thisUser = {...testUser};
+  thisUser.username = req.params.userid;
+
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/movie-list.pug", {title: testUser.username + "'s Watchlist", movies: exampleMovies}));
+  res.write(pug.renderFile("views/pages/movie-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: thisUser.username + "'s Watchlist", movies: exampleMovies}));
   return;
 });
 
 app.get("/users/:userid/reviews", function(req, res) {
+  //simulate different users
+  let thisUser = {...testUser};
+  thisUser.username = req.params.userid;
+
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/review-list.pug", {title: testUser.username + "'s Reviews", 
+  res.write(pug.renderFile("views/pages/review-list.pug", {session: {loggedIn: loggedIn, user: testUser}, 
+        title: testUser.username + "'s Reviews", 
         type: "users", 
-        id: testUser.username, 
-        reviewList: testUser.reviews}));
+        id: thisUser.username, 
+        reviewList: thisUser.reviews}));
+  return;
+});
+
+app.get("/contribute", function(req, res) {
+  res.statusCode = 200;
+  res.write(pug.renderFile("views/pages/contribute.pug", {session: {loggedIn: loggedIn, user: testUser}, user: testUser}));
   return;
 });
 

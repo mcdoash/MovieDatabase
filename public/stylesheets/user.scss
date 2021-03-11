@@ -10,18 +10,27 @@ button.follow {display: inline-block;}
 
 section#watch-list {
     padding-bottom: 2%;
-    background-color: #dfdede;
+    background-color: #cccccc;
 
     > :not(.movie-slides) {
         margin: 2% 3% 1%;
         display: inline-block;
     }
     .movie-slides {
-        margin-left: 3%;
+        width: 90%;
+        margin: 0 auto;
     }
 }
 
-section#following {
+section.following {
     padding: 4%;
-    background-color: #dfdede;
+
+    h2 {margin-bottom: 2%;}
+    button.remove {
+        margin-right: 2%;
+        vertical-align: middle;
+        background-color: transparent;
+    }
 }
+
+section#people {background-color: #dfdede;}

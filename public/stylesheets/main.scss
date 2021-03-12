@@ -77,6 +77,7 @@ a {
 button {
     cursor: pointer;
     border: 0;
+    font-size: 1rem;
     transition: opacity 0.4s ease;
 
     &:hover {opacity: 0.6;}
@@ -84,12 +85,21 @@ button {
     &:active {
         outline: none;
         border: none;
-     }
-    &.follow {
+    }
+    &.shadow {
+        margin: 0 1%;
         padding: 5px 10px;
-        font-size: 1rem;
-        vertical-align: text-bottom;
-        background-color: #cccccc;box-shadow: 2px 2px 2px rgba($color: #000000, $alpha: 0.6);
+        display: inline-block;
+        vertical-align: middle;
+        cursor: pointer;
+        background-color: #dddddd;
+        box-shadow: 2px 2px 2px rgba($color: #000000, $alpha: 0.6);
+        transition: background-color 0.3s linear;
+    
+        &:hover {
+            opacity: 1;
+            background-color: #eeeeee;
+        }
     }
     &.watch-list {
         width: 100%;
@@ -166,11 +176,13 @@ form {
             input, textarea {
                 margin-bottom: 1%;
                 display: inline-block;
+                vertical-align: top;
     
                 &:not(:last-child) {
                     margin-right: 3%;
                 }
             }
+            button {margin: 0;}
         }
     }
 }
@@ -225,6 +237,19 @@ header {
     white-space: nowrap;
     position: relative;
 
+    button.show-next {
+        width: 50px;
+        height: 75px;
+        position: absolute;
+        top: 40%;
+        right: 2%;
+        z-index: 2;
+        cursor: pointer;
+        opacity: 0.75;
+        background-color: #dddddd;
+
+        &:hover {opacity: 0.9;}
+    }
     .slide {
         height: 25vw;
         position: relative;
@@ -249,18 +274,6 @@ header {
                 opacity: 1;
             }
         }
-    }
-    button.show-next {
-        width: 50px;
-        height: 75px;
-        position: absolute;
-        top: 40%;
-        right: 2%;
-        cursor: pointer;
-        opacity: 0.75;
-        background-color: #dddddd;
-
-        &:hover {opacity: 0.9;}
     }
 }
 

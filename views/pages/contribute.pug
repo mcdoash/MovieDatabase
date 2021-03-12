@@ -1,4 +1,61 @@
 extends ../partials/layout
 
+block css
+    +css("contribute")
+
 block content
-    p soon TM
+    if !session.loggedIn
+        section#error
+            h1 You must be a user to contribute!
+    else if session.user.type != "contributer"
+        section#error
+            h1 You must be a contributer to continue.
+            button.shadow Become a contributer
+    else
+        h1 Make a Contribution
+        section#contribute
+            .type
+                h2 Add a Person
+                form.standard(name="add-person") 
+                    .form-section
+                        label(for="name") Person's Name:
+                        input(id="name" type="text" name="name" required)
+                        button Add
+
+            .type
+                h2 Add a Movie
+                form.standard(name="add-movie") 
+                    .form-section
+                        label(for="title") Title:
+                        input(id="title" type="text" name="title" required)
+
+                    .form-section
+                        label(for="released") Release Date:
+                        input(id="released" type="date" name="released" required)
+
+                    .form-section
+                        label(for="runtime") Runtime:
+                        input(id="runtime" type="number" name="runtime" min="0" step="1" required)
+
+                    .form-section
+                        label(for="plot") Plot:
+                        textarea(id="plot" name="plot" rows="5" cols="33" required)
+
+                    .form-section
+                        label(for="genre") Genres:
+                        input(id="genre" type="text" name="genre" required)
+
+                    .form-section
+                        label(for="writers") Writers:
+                        input(id="writers" type="text" name="writers" required)
+
+                    .form-section
+                        label(for="directors") Directors:
+                        input(id="directors" type="text" name="directors" required)
+
+                    .form-section
+                        label(for="actors") Actors:
+                        input(id="actors" type="text" name="actors" required)
+
+                    .form-section
+                        button Add

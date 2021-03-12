@@ -78,6 +78,7 @@ a.show-more::after {
 button {
   cursor: pointer;
   border: 0;
+  font-size: 1rem;
   transition: opacity 0.4s ease;
 }
 
@@ -94,12 +95,20 @@ button:active {
   border: none;
 }
 
-button.follow {
-  padding: 5px 10px;
-  font-size: 1rem;
-  vertical-align: text-bottom;
-  background-color: #cccccc;
+button.shadow {
+  margin: 1%;
+  padding: 1% 2%;
+  display: inline-block;
+  vertical-align: middle;
+  cursor: pointer;
+  background-color: #dddddd;
   box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.6);
+  transition: background-color 0.3s linear;
+}
+
+button.shadow:hover {
+  opacity: 1;
+  background-color: #eeeeee;
 }
 
 button.watch-list {
@@ -182,10 +191,15 @@ form.standard .form-section label {
 form.standard .form-section input, form.standard .form-section textarea {
   margin-bottom: 1%;
   display: inline-block;
+  vertical-align: top;
 }
 
 form.standard .form-section input:not(:last-child), form.standard .form-section textarea:not(:last-child) {
   margin-right: 3%;
+}
+
+form.standard .form-section button {
+  margin: 0;
 }
 
 header {
@@ -248,6 +262,22 @@ header form#search * {
   position: relative;
 }
 
+.movie-slides button.show-next {
+  width: 50px;
+  height: 75px;
+  position: absolute;
+  top: 40%;
+  right: 2%;
+  z-index: 2;
+  cursor: pointer;
+  opacity: 0.75;
+  background-color: #dddddd;
+}
+
+.movie-slides button.show-next:hover {
+  opacity: 0.9;
+}
+
 .movie-slides .slide {
   height: 25vw;
   position: relative;
@@ -278,21 +308,6 @@ header form#search * {
 .movie-slides .slide button.watch-list:hover {
   background-color: #999999;
   opacity: 1;
-}
-
-.movie-slides button.show-next {
-  width: 50px;
-  height: 75px;
-  position: absolute;
-  top: 40%;
-  right: 2%;
-  cursor: pointer;
-  opacity: 0.75;
-  background-color: #dddddd;
-}
-
-.movie-slides button.show-next:hover {
-  opacity: 0.9;
 }
 
 .columns {
@@ -393,6 +408,7 @@ section.following h2 {
 section.following button.remove {
   margin-right: 2%;
   vertical-align: middle;
+  color: #b32929;
   background-color: transparent;
 }
 

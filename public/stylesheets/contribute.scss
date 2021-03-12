@@ -1,0 +1,30 @@
+@import "main.scss";
+
+h1 {padding: 4% 2% 0;}
+
+section {
+    padding: 2% 4%;
+
+    &#error {
+        text-align: center;
+
+        h1{margin-bottom: 2%;}
+    }
+    &#contribute {
+        @include flex;
+
+        .type {
+            flex: 1 1 0;
+
+            &:first-of-type {margin-right: 3%;}
+            form{
+                margin: 0;
+                padding: 4%;
+
+                .form-section:not(:last-of-type) {
+                    margin-bottom: 2%;
+                }
+            }
+        }
+    }
+}

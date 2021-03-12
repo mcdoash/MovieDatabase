@@ -56,13 +56,13 @@ block content
 
     section#reviews
         h2 Reviews Written
-            if user.reviews
-                #review-list
-                    each review in user.reviews.slice(0, 5)
-                        +review(("/movies/" + review.movie.id), review.movie.title, review)
-                    a.show-more(href="/users/" + user.username + "/reviews") See all Reviews
-            else
-                p This user hasn't written any reviews yet!
+        if user.reviews
+            #review-list
+                each review in user.reviews.slice(0, 5)
+                    +review(("/movies/" + review.movie.id), review.movie.title, review)
+                a.show-more(href="/users/" + user.username + "/reviews") See all Reviews
+        else
+            p This user hasn't written any reviews yet!
 
     section#people.following
         h2 People Following

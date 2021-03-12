@@ -78,6 +78,7 @@ a.show-more::after {
 button {
   cursor: pointer;
   border: 0;
+  font-size: 1rem;
   transition: opacity 0.4s ease;
 }
 
@@ -94,12 +95,27 @@ button:active {
   border: none;
 }
 
-button.follow {
+button.shadow {
+  margin: 0 1%;
   padding: 5px 10px;
-  font-size: 1rem;
-  vertical-align: text-bottom;
-  background-color: #cccccc;
+  display: inline-block;
+  vertical-align: middle;
+  cursor: pointer;
+  background-color: #dddddd;
   box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.6);
+  transition: background-color 0.3s linear;
+}
+
+button.shadow:hover {
+  opacity: 1;
+  background-color: #eeeeee;
+}
+
+button.watch-list {
+  width: 100%;
+  text-align: center;
+  font-size: 1.25rem;
+  background-color: #aaaaaa;
 }
 
 .icon {
@@ -122,7 +138,7 @@ button.follow {
   position: absolute;
   top: 75px;
   left: 0;
-  z-index: 2;
+  z-index: 100;
   overflow: hidden;
   background-color: #000000;
   transition: 0.5s ease-in;
@@ -175,10 +191,15 @@ form.standard .form-section label {
 form.standard .form-section input, form.standard .form-section textarea {
   margin-bottom: 1%;
   display: inline-block;
+  vertical-align: top;
 }
 
 form.standard .form-section input:not(:last-child), form.standard .form-section textarea:not(:last-child) {
   margin-right: 3%;
+}
+
+form.standard .form-section button {
+  margin: 0;
 }
 
 header {
@@ -192,7 +213,7 @@ header {
   height: 75px;
   position: fixed;
   top: 0;
-  z-index: 1;
+  z-index: 99;
   overflow: visible;
   white-space: nowrap;
   justify-content: space-between;
@@ -236,22 +257,9 @@ header form#search * {
 
 .movie-slides {
   width: 100%;
-  position: relative;
   overflow: hidden;
   white-space: nowrap;
-}
-
-.movie-slides .slide {
-  height: 25vw;
-  display: inline-block;
-}
-
-.movie-slides .slide a:hover {
-  opacity: 0.75;
-}
-
-.movie-slides .slide img {
-  height: 100%;
+  position: relative;
 }
 
 .movie-slides button.show-next {
@@ -260,6 +268,7 @@ header form#search * {
   position: absolute;
   top: 40%;
   right: 2%;
+  z-index: 2;
   cursor: pointer;
   opacity: 0.75;
   background-color: #dddddd;
@@ -267,6 +276,38 @@ header form#search * {
 
 .movie-slides button.show-next:hover {
   opacity: 0.9;
+}
+
+.movie-slides .slide {
+  height: 25vw;
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.movie-slides .slide img:hover {
+  opacity: 0.75;
+}
+
+.movie-slides .slide img {
+  height: 100%;
+}
+
+.movie-slides .slide button.watch-list {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  color: #ffffff;
+  font-size: 1rem;
+  background-color: #666666;
+  border-right: 2px solid #000000;
+  transition: background-color 0.3s linear;
+}
+
+.movie-slides .slide button.watch-list:hover {
+  background-color: #999999;
+  opacity: 1;
 }
 
 .columns {
@@ -284,7 +325,7 @@ header form#search * {
   flex: 1 1 0;
 }
 
-.columns .col a.col-link {
+.columns .col .col-link {
   display: block;
   margin: 2% 5%;
 }
@@ -317,14 +358,20 @@ section#movie-list .movie .poster img {
 }
 
 section#movie-list .movie .movie-info {
+  width: calc(95% - 150px);
   margin-left: 3%;
   display: inline-block;
   vertical-align: top;
 }
 
 section#movie-list .movie .movie-info h2 {
+  width: 100%;
   margin-bottom: 2%;
   text-decoration: underline;
+}
+
+section#movie-list .movie .movie-info h2 > * {
+  display: inline-block;
 }
 
 section#movie-list .movie .movie-info p {

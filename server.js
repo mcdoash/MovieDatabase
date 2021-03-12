@@ -53,12 +53,14 @@ app.get("/", function(req, res) {
   return;
 });
 
+
 /*Get login page*/
 app.get("/login", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/signin.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Log In"}));
   return;
 });
+
 
 /*Login user and redirect to homepage*/
 app.post("/login", function(req, res) {
@@ -70,6 +72,7 @@ app.post("/login", function(req, res) {
   return;
 });
 
+
 /*Logout user and redirect to homepage*/
 app.get("/logout", function(req, res) {
   res.statusCode = 200;
@@ -79,6 +82,7 @@ app.get("/logout", function(req, res) {
   res.redirect("/");
   return;
 });
+
 
 /*View a list of movies*/
 app.get("/movies", function(req, res) {
@@ -95,12 +99,14 @@ app.get("/movies", function(req, res) {
   return;
 });
 
+
 /*View a particular movie*/
 app.get("/movies/:movieid", function(req, res) {
     res.statusCode = 200;
     res.write(pug.renderFile("views/pages/movie.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testMovie.Title, movie: testMovie}));
 	  return;
 });
+
 
 /*View a particular movie's reviews*/
 app.get("/movies/:movieid/reviews", function(req, res) {
@@ -113,12 +119,14 @@ app.get("/movies/:movieid/reviews", function(req, res) {
   return;
 });
 
+
 /*View a particular person*/
 app.get("/people/:personid", function(req, res) {
   res.statusCode = 200;
   res.write(pug.renderFile("views/pages/person.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testPerson.name, person: testPerson}));
   return;
 });
+
 
 /*View a particular user*/
 app.get("/users/:userid", function(req, res) {
@@ -131,6 +139,7 @@ app.get("/users/:userid", function(req, res) {
   return;
 });
 
+
 /*View a particular user's watchlist*/
 app.get("/users/:userid/watchlist", function(req, res) {
   //simulate different users
@@ -138,9 +147,10 @@ app.get("/users/:userid/watchlist", function(req, res) {
   thisUser.username = req.params.userid;
 
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/movie-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: thisUser.username + "'s Watchlist", movies: exampleMovies}));
+  res.write(pug.renderFile("views/pages/movie-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: thisUser.username + "'s Watchlist", movies: exampleMovies, user: thisUser.username}));
   return;
 });
+
 
 /*View a particular user's reviews*/
 app.get("/users/:userid/reviews", function(req, res) {
@@ -157,18 +167,21 @@ app.get("/users/:userid/reviews", function(req, res) {
   return;
 });
 
+
 /*View the contribution page*/
 app.get("/contribute", function(req, res) {
   res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/contribute.pug", {session: {loggedIn: loggedIn, user: testUser}, user: testUser}));
+  res.write(pug.renderFile("views/pages/contribute.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Contribute"}));
   return;
 });
+
 
 /*Show the 404 page*/
 app.get("/404", function(req, res) {
     res.write(pug.renderFile("views/pages/404.pug", {session: {loggedIn: loggedIn, user: testUser}}));
     return;
 });
+
 
 /*Send 404 if any other request is made*/
 app.use(function(req, res) {
@@ -182,6 +195,7 @@ app.use(function(req, res) {
     return;
   }
 });
+
 
 /*Calculate a movie's average score*/
 function getAverage(reviews) {

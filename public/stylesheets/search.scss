@@ -14,13 +14,19 @@ section#movie-list {
             img {width: 150px;}
         }
         .movie-info {
+            width: calc(95% - 150px);
             margin-left: 3%;
             display: inline-block;
             vertical-align: top;
 
             h2 {
+                width: 100%;
                 margin-bottom: 2%;
                 text-decoration: underline;
+                
+                > * {
+                    display: inline-block;
+                }
             }
             p {
                 margin-left: 4%;

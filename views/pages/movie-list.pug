@@ -4,16 +4,24 @@ block css
     +css("search")
 
 block content
+    //-temporary session handling
+    - let removeBtns = false
+    if type == watchlist && session.loggedIn
+        if session.user.username == user
+            - removeBtns = true
+            
     h1 #{title}
 
     section#movie-list
         each movie in movies
             .movie
                 a.poster(href="/movies/" + movie.id)
-                    img(src=movie.Poster alt=movie.Title + "'s poster." onerror="this.onerror=null;this.src='../../images/default-img.jpg';")
+                    img(src=movie.Poster alt=movie.Title + "'s poster." onerror="this.onerror=null;this.src='/images/default-img.jpg';")
                 .movie-info
                     h2
                         a(href="/movies/" + movie.id) #{movie.Title}
+                        if removeBtns
+                            +watchBtn("remove", "shadow")
                     p <b>Release Date:</b> #{movie.Released}
                     p <b>Runtime:</b> #{movie.Runtime}
                     p <b>Rating:</b> #{movie.Rated}

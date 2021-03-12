@@ -1,10 +1,10 @@
 mixin followBtn
-    button.follow
+    button.shadow
         i(class="icon fas fa-plus")
         |  Follow
 
-mixin watchBtn(type="add")
-    button.watch-list
+mixin watchBtn(type, style="watch-list")
+    button(class=style)
         if type == "add"
             i(class="icon fas fa-plus")
             |  Add to Watch List
@@ -13,7 +13,7 @@ mixin watchBtn(type="add")
             |  Remove from List
 
 mixin css(name)
-    link(rel="stylesheet" href="../../stylesheets/" + name + ".css")
+    link(rel="stylesheet" href="/stylesheets/" + name + ".css")
 
 mixin review(href, title, review)
     .review(id=review.id)

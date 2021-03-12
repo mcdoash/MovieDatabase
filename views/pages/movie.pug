@@ -25,7 +25,7 @@ block content
             
             #genres
                 each genre in movie.Genre
-                    .genre
+                    button.shadow
                         a(href="/movies?genre=" + genre) #{genre}
 
     section#people
@@ -60,21 +60,22 @@ block content
             else
                 p No reviews yet!
 
-        
-        h3 Add a Review
-        form.standard(name="new-review")
-            .form-section
-                label(for="name-input") Name:
-                input(type="text" id="name-input" name="name" placeholder="Name" required)
+        if session.loggedIn
+            h3 Add a Review
+            form.standard(name="new-review")
+                .form-section
+                    label(for="score") Score:<sup>*</sup>
+                    input(type="number" placeholder="/10" name="score" min="0" max="10" step="1" required)
+                
+                .form-section
+                    label(for="name-input") Summary:
+                    input(type="text" name="summary" placeholder="Summary" required)
 
-                label(for="score-input") Score:
-                input(type="number" id="score-input" placeholder="/10" name="score" min="0" max="10" step="1" required)
+                .form-section
+                    label(for="text") Review:
+                    textarea(name="text" rows="5" cols="33")
 
-            .form-section
-                label(for="review-input") Review:
-                textarea(id="review-input" name="review-text" rows="5" cols="33")
-
-            button(id="submit-review") Submit
+                button(id="submit-review") Submit
 
     section#similar-movies
         h2 Movies Similar to #{movie.Title}

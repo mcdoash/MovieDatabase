@@ -4,8 +4,9 @@ block css
     +css("accounts")
 
 block content
-    h1 Sign In/Register
     section#signin-form
+        h1 Sign In/Register
+        
         form.standard(name="signin" action="/login" method="post") 
             .form-section
                 label(for="username") Username:

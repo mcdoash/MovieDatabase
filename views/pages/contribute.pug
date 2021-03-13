@@ -7,10 +7,10 @@ block content
     if !session.loggedIn
         section#error
             h1 You must be a user to contribute!
-    else if session.user.type != "contributer"
+    else if session.user.type != "contributor"
         section#error
-            h1 You must be a contributer to continue.
-            button.shadow Become a contributer
+            h1 You must be a contributor to continue.
+            button.shadow Become a contributor
     else
         h1 Make a Contribution
         section#contribute

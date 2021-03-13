@@ -42,6 +42,10 @@ block content
     
     if ownProfile
         h1 Your Profile
+        if user.type == "Regular"
+            button.shadow Become a Contributor
+        else
+            button.shadow Become a Regular User
     else
         h1 #{user.username}
         +followBtn

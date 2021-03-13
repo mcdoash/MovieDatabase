@@ -19,7 +19,8 @@ block content
             #movie-data
                 p <b>Release Date:</b> #{movie.Released}
                 p <b>Runtime:</b> #{movie.Runtime}
-                p <b>Awards:</b> #{movie.Awards}
+                if movie.Awards
+                    p <b>Awards:</b> #{movie.Awards}
             
             p#plot #{movie.Plot}
             

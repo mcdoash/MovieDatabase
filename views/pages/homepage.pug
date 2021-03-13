@@ -1,4 +1,15 @@
 extends ../partials/layout
 
+block css
+    +css("accounts")
+
 block content
-    p soon TM
+    section#welcome
+        h1 Welcome, #{session.user.username}!
+        
+        .notifications
+            h2 Your Notifications
+
+    section#recommended 
+        h1 Your Recommended Movies
+        +movie-slideshow(session.user.recommended)

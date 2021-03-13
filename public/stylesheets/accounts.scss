@@ -1,7 +1,18 @@
 @import "main.scss";
 
-h1 {padding: 4% 4% 0;}
+section#signin-form {padding: 4%;}
 
-section#signin-form {
+section#welcome {
     padding: 4%;
+
+    .notifications {
+        
+    }
+}
+
+section#recommended {
+    padding: 4% 0;
+    background-color: #cccccc;
+
+    h1 {padding: 0 4% 2%;}
 }

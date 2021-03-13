@@ -96,9 +96,10 @@ button:active {
 }
 
 button.shadow {
-  margin: 1%;
-  padding: 1% 2%;
+  margin: 0 1%;
+  padding: 5px 10px;
   display: inline-block;
+  vertical-align: middle;
   cursor: pointer;
   background-color: #dddddd;
   box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.6);
@@ -108,14 +109,6 @@ button.shadow {
 button.shadow:hover {
   opacity: 1;
   background-color: #eeeeee;
-}
-
-button.follow {
-  padding: 5px 10px;
-  font-size: 1rem;
-  vertical-align: text-bottom;
-  background-color: #cccccc;
-  box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.6);
 }
 
 button.watch-list {
@@ -206,7 +199,7 @@ form.standard .form-section input:not(:last-child), form.standard .form-section 
 }
 
 form.standard .form-section button {
-  margin: 0;
+  margin: 0 1% 0 0;
 }
 
 header {
@@ -255,11 +248,20 @@ header nav .nav-link .icon {
 }
 
 header form#search {
+  height: 40%;
   margin-right: 3%;
 }
 
-header form#search * {
-  height: 40%;
+header form#search > * {
+  height: 100%;
+}
+
+header form#search button {
+  background-color: #cccccc;
+}
+
+header form#search button i {
+  font-size: 0.75rem;
 }
 
 .movie-slides {
@@ -302,7 +304,7 @@ header form#search * {
 
 .movie-slides .slide button.watch-list {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   z-index: 2;
   color: #ffffff;

@@ -182,7 +182,7 @@ form {
                     margin-right: 3%;
                 }
             }
-            button {margin: 0;}
+            button {margin: 0 1% 0 0;}
         }
     }
 }
@@ -223,10 +223,14 @@ header {
         }
     }
     form#search {
+        height: 40%;
         margin-right: 3%;
 
-        * {
-            height: 40%;
+        > * {height: 100%;}
+        button {
+            background-color: #cccccc;
+
+            i {font-size: 0.75rem;}
         }
     }
 }
@@ -260,7 +264,7 @@ header {
         img {height: 100%;}
         button.watch-list {
             position: absolute;
-            bottom: 0;
+            top: 0;
             left: 0;
             z-index: 2;
             color: #ffffff;

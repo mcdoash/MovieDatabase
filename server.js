@@ -21,7 +21,6 @@
 */
 
 const express = require("express");
-const fs = require("fs");
 const pug = require("pug");
 
 let app = express();
@@ -39,48 +38,61 @@ testMovie.avgRating = getAverage(testMovie.reviews);
 //get test person & user data
 let testPerson = require("./example-data/example-person.json");
 let testUser = require("./example-data/example-user.json");
+testUser.recommended = exampleMovies;
 
-let loggedIn = false; //dummy logged-in state
+//dummy ession data
+let session = {loggedIn: false, user: testUser};
 
 
 /* Get Homepage */
 app.get("/", function(req, res) {
-  res.statusCode = 200;
-  if(loggedIn)
-    res.write(pug.renderFile("views/pages/homepage.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Movie Database", user: testUser}));
+  if(session.loggedIn)
+    res.status(200)
+    .send(pug.renderFile("views/pages/homepage.pug", {
+      session: session, 
+      title: "Movie Database", 
+      user: testUser}));
   else
-    res.write(pug.renderFile("views/pages/index.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Movie Database"}));
-  return;
+    res.status(200)
+    .send(pug.renderFile("views/pages/index.pug", {
+      session: session, 
+      title: "Movie Database"}));
 });
 
 
 /*Get login page*/
 app.get("/login", function(req, res) {
-  res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/signin.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Log In"}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/signin.pug", {
+    session: session, 
+    title: "Log In"}));
 });
 
 
 /*Login user and redirect to homepage*/
 app.post("/login", function(req, res) {
-  res.statusCode = 200;
   //simulate logged-in in user
-  loggedIn = true;
+  session.loggedIn = true;
   testUser.username = "currentUser";
-  res.redirect("/");
+  res.statusCode = 200;
+  res.redirect("/"); 
   return;
 });
 
 
 /*Logout user and redirect to homepage*/
 app.get("/logout", function(req, res) {
-  res.statusCode = 200;
-  //simulate no user logged in
-  loggedIn = false;
-  testUser.username = "testUser";
-  res.redirect("/");
-  return;
+  //simulate logging off user
+  if(session.loggedIn) {
+    session.loggedIn = false;
+    testUser.username = "testUser";
+    res.statusCode = 200;
+    res.redirect("/");
+    return;
+  }
+  else {
+    res.redirect("/401");
+  }
 });
 
 
@@ -91,40 +103,46 @@ app.get("/movies", function(req, res) {
   //query params will be handled later
   if(Object.keys(req.query).length)
     title = "Search Results";
-    
-  res.statusCode = 200;
 
   //show first 10 movies for now
-  res.write(pug.renderFile("views/pages/movie-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: title, movies: exampleMovies.slice(0, 10)}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/movie-list.pug", {
+    session: session, 
+    title: title, 
+    movies: exampleMovies.slice(0, 10)}));
 });
 
 
 /*View a particular movie*/
 app.get("/movies/:movieid", function(req, res) {
-    res.statusCode = 200;
-    res.write(pug.renderFile("views/pages/movie.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testMovie.Title, movie: testMovie}));
-	  return;
+    res.status(200)
+    .send(pug.renderFile("views/pages/movie.pug", {
+      session: session, 
+      title: testMovie.Title, 
+      movie: testMovie}));
 });
 
 
 /*View a particular movie's reviews*/
 app.get("/movies/:movieid/reviews", function(req, res) {
-  res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/review-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Reviews for " + testMovie.Title, 
-        type: "movies", 
-        id: testMovie.id,
-        average: testMovie.avgRating, 
-        reviewList: testMovie.reviews}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/review-list.pug", {
+    session: session, 
+    title: "Reviews for " + testMovie.Title, 
+    type: "movies", 
+    id: testMovie.id,
+    average: testMovie.avgRating, 
+    reviewList: testMovie.reviews}));
 });
 
 
 /*View a particular person*/
 app.get("/people/:personid", function(req, res) {
-  res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/person.pug", {session: {loggedIn: loggedIn, user: testUser}, title: testPerson.name, person: testPerson}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/person.pug", {
+    session: session, 
+    title: testPerson.name, 
+    person: testPerson}));
 });
 
 
@@ -134,9 +152,11 @@ app.get("/users/:userid", function(req, res) {
   let thisUser = {...testUser};
   thisUser.username = req.params.userid;
 
-  res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/user.pug", {session: {loggedIn: loggedIn, user: testUser}, title: thisUser.username, user: thisUser}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/user.pug", {
+    session: session, 
+    title: thisUser.username, 
+    user: thisUser}));
 });
 
 
@@ -146,9 +166,12 @@ app.get("/users/:userid/watchlist", function(req, res) {
   let thisUser = {...testUser};
   thisUser.username = req.params.userid;
 
-  res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/movie-list.pug", {session: {loggedIn: loggedIn, user: testUser}, title: thisUser.username + "'s Watchlist", movies: exampleMovies, user: thisUser.username}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/movie-list.pug", {
+    session: session, 
+    title: thisUser.username + "'s Watchlist", 
+    movies: exampleMovies, 
+    user: thisUser.username}));
 });
 
 
@@ -158,41 +181,47 @@ app.get("/users/:userid/reviews", function(req, res) {
   let thisUser = {...testUser};
   thisUser.username = req.params.userid;
 
-  res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/review-list.pug", {session: {loggedIn: loggedIn, user: testUser}, 
-        title: testUser.username + "'s Reviews", 
-        type: "users", 
-        id: thisUser.username, 
-        reviewList: thisUser.reviews}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/review-list.pug", {
+    session: session, 
+    title: testUser.username + "'s Reviews", 
+    type: "users", 
+    id: thisUser.username, 
+    reviewList: thisUser.reviews}));
 });
 
 
 /*View the contribution page*/
 app.get("/contribute", function(req, res) {
-  res.statusCode = 200;
-  res.write(pug.renderFile("views/pages/contribute.pug", {session: {loggedIn: loggedIn, user: testUser}, title: "Contribute"}));
-  return;
+  res.status(200)
+  .send(pug.renderFile("views/pages/contribute.pug", {
+    session: session, 
+    title: "Contribute",
+    people: []})); //people array for autocompletion
 });
 
 
 /*Show the 404 page*/
 app.get("/404", function(req, res) {
-    res.write(pug.renderFile("views/pages/404.pug", {session: {loggedIn: loggedIn, user: testUser}}));
-    return;
+    res.status(404)
+    .send(pug.renderFile("views/pages/404.pug", {session: session}));
+});
+
+
+/*Show the 401 page*/
+app.get("/401", function(req, res) {
+  res.status(401)
+  .send(pug.renderFile("views/pages/401.pug", {session: session}));
 });
 
 
 /*Send 404 if any other request is made*/
 app.use(function(req, res) {
-  res.statusCode = 404;
-
-  if(req.accepts("html")) {
+if(req.accepts("html")) {
     res.redirect("/404");
   }
   else if(req.accepts("json")) {
-    res.send({error: "Resource not found"});
-    return;
+    res.status(404).send({error: "Resource not found"});
   }
 });
 

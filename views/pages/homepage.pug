@@ -7,9 +7,27 @@ block content
     section#welcome
         h1 Welcome, #{session.user.username}!
         
-        .notifications
+        #alerts
             h2 Your Notifications
+            each alert in user.alerts
+                .alert
+                    button.dismiss
+                        i(class="icon fas fa-times")
 
-    section#recommended 
-        h1 Your Recommended Movies
+                    if alert.type == "person"
+                        h3 
+                            a(href="/people/" + alert.sender.id) #{alert.sender.name} 
+                            | was in a new movie!
+                        p Check out #{alert.item.title}
+                            a(href="/movies/" + alert.item.id)  here.
+
+                    else if alert.type == "user"
+                        h3 
+                            a(href="/users/" + alert.sender.username) #{alert.sender.username} 
+                            |wrote a new review!
+                        p See their review for #{alert.item.movie.title}
+                            a(href="/users/" + alert.sender.username + "/reviews/" + alert.item.id)  here.
+
+    section#movie-list 
+        h2 Your Recommended Movies
         +movie-slideshow(session.user.recommended)

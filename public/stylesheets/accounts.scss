@@ -5,14 +5,28 @@ section#signin-form {padding: 4%;}
 section#welcome {
     padding: 4%;
 
-    .notifications {
-        
+    #alerts {
+        margin: 1% 2%;
+
+        .alert{
+            margin: 2%;
+            padding: 2%;
+            position: relative;
+            background-color: #dddddd;
+
+            .dismiss {
+                position: absolute;
+                right: 2%;
+                font-size: 1.5rem;
+                background-color: transparent;
+            }
+        }
     }
 }
 
-section#recommended {
+section#movie-list {
     padding: 4% 0;
     background-color: #cccccc;
 
-    h1 {padding: 0 4% 2%;}
+    h2 {padding: 0 3% 2%;}
 }

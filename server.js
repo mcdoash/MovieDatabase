@@ -27,7 +27,6 @@ let app = express();
 app.set("view engine", "pug");
 
 app.use(express.static("public"));
-app.use(express.json());
 
 /*Test Data*/
 //get test movie data
@@ -40,7 +39,7 @@ let testPerson = require("./example-data/example-person.json");
 let testUser = require("./example-data/example-user.json");
 testUser.recommended = exampleMovies;
 
-//dummy ession data
+//dummy session data
 let session = {loggedIn: false, user: testUser};
 
 
@@ -108,7 +107,8 @@ app.get("/movies", function(req, res) {
   res.status(200)
   .send(pug.renderFile("views/pages/movie-list.pug", {
     session: session, 
-    title: title, 
+    title: title,
+    type: "search", 
     movies: exampleMovies.slice(0, 10)}));
 });
 
@@ -169,7 +169,8 @@ app.get("/users/:userid/watchlist", function(req, res) {
   res.status(200)
   .send(pug.renderFile("views/pages/movie-list.pug", {
     session: session, 
-    title: thisUser.username + "'s Watchlist", 
+    title: thisUser.username + "'s Watchlist",
+    type: "watchlist", 
     movies: exampleMovies, 
     user: thisUser.username}));
 });
@@ -191,6 +192,28 @@ app.get("/users/:userid/reviews", function(req, res) {
 });
 
 
+/*View a particular review of a user*/
+app.get("/users/:userid/reviews/:reviewID", function(req, res) {
+  //simulate different users
+  let thisUser = {...testUser};
+  thisUser.username = req.params.userid;
+  
+  let review = thisUser.reviews[req.params.reviewID];
+  if(review) {
+    res.status(200)
+    .send(pug.renderFile("views/pages/review-list.pug", {
+      session: session, 
+      title: testUser.username + "'s Review of " + review.movie.title, 
+      type: "users", 
+      id: thisUser.username, 
+      reviewList: [review]}));
+  }
+  else {
+    res.redirect("/404");
+  }
+});
+
+
 /*View the contribution page*/
 app.get("/contribute", function(req, res) {
   res.status(200)
@@ -201,17 +224,31 @@ app.get("/contribute", function(req, res) {
 });
 
 
+/*View the advanced search page*/
+app.get("/search", function(req, res) {
+  res.status(200)
+  .send(pug.renderFile("views/pages/search.pug", {
+    session: session, 
+    title: "Advanced Search",
+    people: []})); //people array for autocompletion
+});
+
+
 /*Show the 404 page*/
 app.get("/404", function(req, res) {
     res.status(404)
-    .send(pug.renderFile("views/pages/404.pug", {session: session}));
+    .send(pug.renderFile("views/pages/404.pug", {
+      session: session, 
+      title: "404"}));
 });
 
 
 /*Show the 401 page*/
 app.get("/401", function(req, res) {
   res.status(401)
-  .send(pug.renderFile("views/pages/401.pug", {session: session}));
+  .send(pug.renderFile("views/pages/401.pug", {
+    session: session, 
+    title: "401"}));
 });
 
 

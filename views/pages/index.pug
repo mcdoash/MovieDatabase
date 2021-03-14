@@ -1,5 +1,13 @@
 extends ../partials/layout
 
+block css
+    +css("accounts")
+
 block content
     section#welcome
         h1 Welcome to the Movie Database!
+        p Create an account to write reviews, contribute to our database, get notifications from people you follow, and save movies to your watchlist.
+
+    section#movie-list 
+        h2 Our Most Popular Movies
+        +movie-slideshow(session.user.recommended)

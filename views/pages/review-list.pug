@@ -7,7 +7,11 @@ block content
     section#reviews
         a#back(href="/" + type + "/" + id)
             i(class="icon fas fa-caret-left")
-            | Back
+            if type == "movies"
+                | Back to movie
+            if type == "users"
+                | Back to profile
+
         h2 #{title} 
             if average
                 span (#{average}/10)
@@ -15,6 +19,6 @@ block content
         #review-list
             each review in reviewList
                 if type == "movies"
-                    +review(("/users/" + review.author), review.author, review)
+                    +review(("/users/" + review.author), review.author, )
                 else if type == "users"
                     +review(("/movies/" + review.movie.id), review.movie.title, review)

@@ -86,21 +86,6 @@ button {
         outline: none;
         border: none;
     }
-    &.shadow {
-        margin: 0 1%;
-        padding: 5px 10px;
-        display: inline-block;
-        vertical-align: middle;
-        cursor: pointer;
-        background-color: #dddddd;
-        box-shadow: 2px 2px 2px rgba($color: #000000, $alpha: 0.6);
-        transition: background-color 0.3s linear;
-    
-        &:hover {
-            opacity: 1;
-            background-color: #eeeeee;
-        }
-    }
     &.watch-list {
         width: 100%;
         text-align: center;
@@ -108,6 +93,23 @@ button {
         background-color: #aaaaaa;
     }
 }
+a.shadow, button.shadow  {
+    margin: 0 1%;
+    padding: 5px 10px;
+    display: inline-block;
+    vertical-align: middle;
+    cursor: pointer;
+    background-color: #dddddd;
+    box-shadow: 2px 2px 2px rgba($color: #000000, $alpha: 0.6);
+    transition: background-color 0.3s linear;
+
+    &:hover {
+        opacity: 1;
+        background-color: #eeeeee;
+    }
+}
+
+
 .icon {
     vertical-align: middle;
 }

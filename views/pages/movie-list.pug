@@ -6,13 +6,16 @@ block css
 block content
     //-temporary session handling
     - let removeBtns = false
-    if type == watchlist && session.loggedIn
+    if type == "watchlist" && session.loggedIn
         if session.user.username == user
             - removeBtns = true
             
-    h1 #{title}
-
     section#movie-list
+        .title
+            h1 #{title}
+            if type == "search"
+                a#advanced.shadow(href="/search") Advanced Search
+
         each movie in movies
             .movie
                 a.poster(href="/movies/" + movie.id)

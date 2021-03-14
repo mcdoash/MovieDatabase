@@ -7,6 +7,7 @@ block content
     if !session.loggedIn
         section#error
             h1 You must be a user to contribute!
+            p User's can choose to contribute to our database by adding a new person or movie.
     else if session.user.type != "contributor"
         section#error
             h1 You must be a contributor to continue.
@@ -45,6 +46,7 @@ block content
                         label(for="genre") Genres:
                         input(id="genre" type="text" name="genre" required)
 
+                    //-autocompletion for people will be implemented later
                     .form-section
                         label(for="writers") Writers:
                         input(id="writers" type="text" name="writers" required)

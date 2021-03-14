@@ -95,7 +95,14 @@ button:active {
   border: none;
 }
 
-button.shadow {
+button.watch-list {
+  width: 100%;
+  text-align: center;
+  font-size: 1.25rem;
+  background-color: #aaaaaa;
+}
+
+a.shadow, button.shadow {
   margin: 0 1%;
   padding: 5px 10px;
   display: inline-block;
@@ -106,16 +113,9 @@ button.shadow {
   transition: background-color 0.3s linear;
 }
 
-button.shadow:hover {
+a.shadow:hover, button.shadow:hover {
   opacity: 1;
   background-color: #eeeeee;
-}
-
-button.watch-list {
-  width: 100%;
-  text-align: center;
-  font-size: 1.25rem;
-  background-color: #aaaaaa;
 }
 
 .icon {
@@ -346,12 +346,19 @@ header form#search button i {
   }
 }
 
-h1 {
+section#search-form {
   padding: 4%;
 }
 
 section#movie-list {
   padding: 0 3% 3%;
+  position: relative;
+}
+
+section#movie-list .title > * {
+  margin: 4% 1%;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 section#movie-list .movie:not(:last-of-type) {

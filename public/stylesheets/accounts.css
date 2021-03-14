@@ -95,7 +95,14 @@ button:active {
   border: none;
 }
 
-button.shadow {
+button.watch-list {
+  width: 100%;
+  text-align: center;
+  font-size: 1.25rem;
+  background-color: #aaaaaa;
+}
+
+a.shadow, button.shadow {
   margin: 0 1%;
   padding: 5px 10px;
   display: inline-block;
@@ -106,16 +113,9 @@ button.shadow {
   transition: background-color 0.3s linear;
 }
 
-button.shadow:hover {
+a.shadow:hover, button.shadow:hover {
   opacity: 1;
   background-color: #eeeeee;
-}
-
-button.watch-list {
-  width: 100%;
-  text-align: center;
-  font-size: 1.25rem;
-  background-color: #aaaaaa;
 }
 
 .icon {
@@ -354,11 +354,29 @@ section#welcome {
   padding: 4%;
 }
 
-section#recommended {
+section#welcome #alerts {
+  margin: 1% 2%;
+}
+
+section#welcome #alerts .alert {
+  margin: 2%;
+  padding: 2%;
+  position: relative;
+  background-color: #dddddd;
+}
+
+section#welcome #alerts .alert .dismiss {
+  position: absolute;
+  right: 2%;
+  font-size: 1.5rem;
+  background-color: transparent;
+}
+
+section#movie-list {
   padding: 4% 0;
   background-color: #cccccc;
 }
 
-section#recommended h1 {
-  padding: 0 4% 2%;
+section#movie-list h2 {
+  padding: 0 3% 2%;
 }

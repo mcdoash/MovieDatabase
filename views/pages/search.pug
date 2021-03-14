@@ -1,0 +1,24 @@
+extends ../partials/layout
+
+block css
+    +css("search")
+
+block content
+    section#search-form
+        h1 Advanced Search
+        
+        form.standard(name="advanced-search" action="/movies" method="get") 
+            .form-section
+                label(for="title") Title:
+                input(id="title" type="text" name="title")
+
+            .form-section
+                label(for="genre") Genres:
+                input(id="genre" type="text" name="genre")
+
+            .form-section
+                label(for="actors") Actors:
+                input(id="actors" type="text" name="actors")
+
+            .form-section
+                    button Search

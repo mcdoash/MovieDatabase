@@ -95,6 +95,26 @@ app.get("/logout", function(req, res) {
 });
 
 
+/*View the contribution page*/
+app.get("/contribute", function(req, res) {
+  res.status(200)
+  .send(pug.renderFile("views/pages/contribute.pug", {
+    session: session, 
+    title: "Contribute",
+    people: []})); //people array for autocompletion
+});
+
+
+/*View the advanced search page*/
+app.get("/search", function(req, res) {
+  res.status(200)
+  .send(pug.renderFile("views/pages/search.pug", {
+    session: session, 
+    title: "Advanced Search",
+    people: []})); //people array for autocompletion
+});
+
+
 /*View a list of movies*/
 app.get("/movies", function(req, res) {
   let title = "Most Popular Movies";
@@ -103,12 +123,16 @@ app.get("/movies", function(req, res) {
   if(Object.keys(req.query).length)
     title = "Search Results";
 
+  //dummy pagination data
+  let section = {total: exampleMovies.length,start: 0, end: 10}
+
   //show first 10 movies for now
   res.status(200)
   .send(pug.renderFile("views/pages/movie-list.pug", {
     session: session, 
     title: title,
     type: "search", 
+    section: section,
     movies: exampleMovies.slice(0, 10)}));
 });
 
@@ -166,11 +190,15 @@ app.get("/users/:userid/watchlist", function(req, res) {
   let thisUser = {...testUser};
   thisUser.username = req.params.userid;
 
+  //dummy pagination data
+  let section = {total: 15, start: 0, end: 10}
+
   res.status(200)
   .send(pug.renderFile("views/pages/movie-list.pug", {
     session: session, 
     title: thisUser.username + "'s Watchlist",
     type: "watchlist", 
+    section: section,
     movies: exampleMovies, 
     user: thisUser.username}));
 });
@@ -211,26 +239,6 @@ app.get("/users/:userid/reviews/:reviewID", function(req, res) {
   else {
     res.redirect("/404");
   }
-});
-
-
-/*View the contribution page*/
-app.get("/contribute", function(req, res) {
-  res.status(200)
-  .send(pug.renderFile("views/pages/contribute.pug", {
-    session: session, 
-    title: "Contribute",
-    people: []})); //people array for autocompletion
-});
-
-
-/*View the advanced search page*/
-app.get("/search", function(req, res) {
-  res.status(200)
-  .send(pug.renderFile("views/pages/search.pug", {
-    session: session, 
-    title: "Advanced Search",
-    people: []})); //people array for autocompletion
 });
 
 

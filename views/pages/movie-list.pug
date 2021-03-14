@@ -12,7 +12,7 @@ block content
             
     section#movie-list
         .title
-            h1 #{title}
+            h1 #{title} (#{section.total} results)
             if type == "search"
                 a#advanced.shadow(href="/search") Advanced Search
 
@@ -34,4 +34,11 @@ block content
                             //- #{movie.reviews.length}
                         p <b>Average Rating:</b> 
                             //- #{movie.avgReview}
-        
+    
+    //pagination buttons
+    if section.total > (section.end - section.start)
+        #page-btns
+            if section.start > 0
+                button#back.shadow Back
+            if section.end < section.total
+                button#next.shadow Next

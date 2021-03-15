@@ -19,7 +19,7 @@ block content
                 h2 Add a Person
                 form.standard(name="add-person") 
                     .form-section
-                        label(for="name") Person's Name:
+                        label.required(for="name") Person's Name:
                         input(id="name" type="text" name="name" required)
                         button Add
 
@@ -27,37 +27,42 @@ block content
                 h2 Add a Movie
                 form.standard(name="add-movie") 
                     .form-section
-                        label(for="title") Title:
+                        label.required(for="title") Title:
                         input(id="title" type="text" name="title" required)
 
                     .form-section
-                        label(for="released") Release Date:
+                        label.required(for="released") Release Date:
                         input(id="released" type="date" name="released" required)
 
                     .form-section
-                        label(for="runtime") Runtime:
+                        label.required(for="runtime") Runtime:
                         input(id="runtime" type="number" name="runtime" min="0" step="1" required)
 
                     .form-section
-                        label(for="plot") Plot:
+                        label.required(for="plot") Plot:
                         textarea(id="plot" name="plot" rows="5" cols="33" required)
 
                     .form-section
-                        label(for="genre") Genres:
+                        label.required(for="genre") Genres:
                         input(id="genre" type="text" name="genre" required)
 
                     //-autocompletion for people will be implemented later
                     .form-section
-                        label(for="writers") Writers:
+                        label.required(for="writers") Writers:
                         input(id="writers" type="text" name="writers" required)
 
                     .form-section
-                        label(for="directors") Directors:
+                        label.required(for="directors") Directors:
                         input(id="directors" type="text" name="directors" required)
 
                     .form-section
-                        label(for="actors") Actors:
+                        label.required(for="actors") Actors:
                         input(id="actors" type="text" name="actors" required)
+
+                    //- may add other fields such as poster later
+                        .form-section
+                            label(for="poster") Poster:
+                            input(type="file" id="poster" name="poster")
 
                     .form-section
                         button Add

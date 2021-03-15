@@ -65,11 +65,11 @@ block content
             h3 Add a Review
             form.standard(name="new-review")
                 .form-section
-                    label(for="score") Score:<sup>*</sup>
+                    label.required(for="score") Score:
                     input(type="number" placeholder="/10" name="score" min="0" max="10" step="1" required)
                 
                 .form-section
-                    label(for="name-input") Summary:
+                    label(for="summary") Summary:
                     input(type="text" name="summary" placeholder="Summary" required)
 
                 .form-section

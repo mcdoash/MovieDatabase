@@ -5,7 +5,8 @@ block css
 
 block content
     h1 #{person.name}
-    +followBtn
+    if session.loggedIn
+        +followBtn
 
     section#works(class="columns")
         if person.moviesDirected

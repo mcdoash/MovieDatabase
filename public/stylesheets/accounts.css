@@ -188,6 +188,11 @@ form.standard .form-section label {
   font-weight: bold;
 }
 
+form.standard .form-section label.required::after {
+  content: "*";
+  color: #b80f0f;
+}
+
 form.standard .form-section input, form.standard .form-section textarea {
   margin-bottom: 1%;
   display: inline-block;

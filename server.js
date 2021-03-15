@@ -1,25 +1,3 @@
-/*
-{
-  Title: 'The Ballad of Cable Hogue',
-  Year: '1970',
-  Rated: 'R',
-  Released: '18 Mar 1970',
-  Runtime: '121 min',
-  Genre: [ 'Comedy', 'Drama', 'Romance', 'Western' ],
-  Director: [ 'Sam Peckinpah' ],
-  Writer: [ 'John Crawford', 'Edmund Penney' ],
-  Actors: [
-    'Jason Robards',
-    'Stella Stevens',
-    'David Warner',
-    'Strother Martin'
-  ],
-  Plot: 'A hobo accidentally stumbles onto a water spring, and creates a profitable way station in the middle of the desert.',
-  Awards: '1 win & 1 nomination.',
-  Poster: 'https://m.media-amazon.com/images/M/MV5BMTQwMjkwNjE0Ml5BMl5BanBnXkFtZTgwOTU5ODIyMTE@._V1_SX300.jpg'
-}
-*/
-
 const express = require("express");
 const pug = require("pug");
 
@@ -101,7 +79,7 @@ app.get("/contribute", function(req, res) {
   .send(pug.renderFile("views/pages/contribute.pug", {
     session: session, 
     title: "Contribute",
-    people: []})); //people array for autocompletion
+    people: []})); //eventual people array for autocompletion
 });
 
 
@@ -245,22 +223,24 @@ app.get("/users/:userid/reviews/:reviewID", function(req, res) {
 /*Show the 404 page*/
 app.get("/404", function(req, res) {
     res.status(404)
-    .send(pug.renderFile("views/pages/404.pug", {
+    .send(pug.renderFile("views/pages/error.pug", {
       session: session, 
-      title: "404"}));
+      title: "404",
+      error: "404: Resource Not Found"}));
 });
 
 
 /*Show the 401 page*/
 app.get("/401", function(req, res) {
   res.status(401)
-  .send(pug.renderFile("views/pages/401.pug", {
+  .send(pug.renderFile("views/pages/error.pug", {
     session: session, 
-    title: "401"}));
+    title: "401",
+    error: "401: Non-Authorized Request"}));
 });
 
 
-/*Send 404 if any other request is made*/
+/*Send 404 if any other request is made for now*/
 app.use(function(req, res) {
 if(req.accepts("html")) {
     res.redirect("/404");

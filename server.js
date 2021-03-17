@@ -6,16 +6,6 @@ app.set("view engine", "pug");
 
 app.use(express.static("public"));
 
-let moviesRouter = require("./movies-router");
-app.use("/movies", moviesRouter);
-
-let usersRouter = require("./users-router");
-//app.use("/users", usersRouter);
-
-let peopleRouter = require("./people-router");
-//app.use("/people", peopleRouter);
-
-
 /*Test Data*/
 //get test movie data
 let exampleMovies = require("./movie-data/movie-data-10.json");
@@ -100,6 +90,51 @@ app.get("/search", function(req, res) {
     session: session, 
     title: "Advanced Search",
     people: []})); //people array for autocompletion
+});
+
+
+/*View a list of movies*/
+app.get("/movies", function(req, res) {
+  let title = "Most Popular Movies";
+
+  //query params will be handled later
+  if(Object.keys(req.query).length)
+    title = "Search Results";
+
+  //dummy pagination data
+  let section = {total: exampleMovies.length,start: 0, end: 10}
+
+  //show first 10 movies for now
+  res.status(200)
+  .send(pug.renderFile("views/pages/movie-list.pug", {
+    session: session, 
+    title: title,
+    type: "search", 
+    section: section,
+    movies: exampleMovies.slice(0, 10)}));
+});
+
+
+/*View a particular movie*/
+app.get("/movies/:movieid", function(req, res) {
+    res.status(200)
+    .send(pug.renderFile("views/pages/movie.pug", {
+      session: session, 
+      title: testMovie.Title, 
+      movie: testMovie}));
+});
+
+
+/*View a particular movie's reviews*/
+app.get("/movies/:movieid/reviews", function(req, res) {
+  res.status(200)
+  .send(pug.renderFile("views/pages/review-list.pug", {
+    session: session, 
+    title: "Reviews for " + testMovie.Title, 
+    type: "movies", 
+    id: testMovie.id,
+    average: testMovie.avgRating, 
+    reviewList: testMovie.reviews}));
 });
 
 
@@ -215,6 +250,13 @@ if(req.accepts("html")) {
   }
 });
 
+
+/*Calculate a movie's average score*/
+function getAverage(reviews) {
+  let scores = reviews.map(review => (review.score));
+  let avg = scores.reduce((a, b) => a + b) / scores.length;
+  return avg.toFixed(1);
+}
 
 //start server
 app.listen(3000);

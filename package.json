@@ -1,0 +1,10 @@
+{
+  "name": "comp2406-project-check-in-server",
+  "version": "1.0.0",
+  "description": "COMP2406 PROJECT CHECK-IN Ashley McDonald 101119938",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.17.1",
+    "pug": "^3.0.0"
+  }
+}

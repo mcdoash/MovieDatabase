@@ -5,7 +5,10 @@ const pug = require("pug");
 app.set("view engine", "pug");
 
 const mongoose = require("mongoose");
+const ObjectId= require('mongoose').Types.ObjectId
+
 let Movie = require("./models/movie-model");
+
 mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true});
 let db = mongoose.connection;
 
@@ -123,20 +126,31 @@ app.get("/movies", function(req, res) {
       movies: result.slice(0, 10)
     }));
   });
-
-  /*show first 10 movies for now
-  
-    */
 });
 
 
 /*View a particular movie*/
 app.get("/movies/:movieid", function(req, res) {
+  let id;
+  try {
+    id = new ObjectId(req.params.movieid);
+  }
+  catch(err) {
+    res.status(404).send({error: "Movie not found"});
+    return;
+  }
+  Movie.findById(req.params.movieid, function(err, result){
+    if(err){
+      res.status(500).send("Error reading movie from database.");
+      console.log(err);
+			return;
+    }
     res.status(200)
     .send(pug.renderFile("views/pages/movie.pug", {
       session: session, 
       title: testMovie.Title, 
-      movie: testMovie}));
+      movie: result}));
+  });
 });
 
 

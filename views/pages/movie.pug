@@ -10,14 +10,14 @@ block content
                 +watchBtn("add")
 
         #info
-            h1 #{movie.title} <span>(#{movie.released.getYear()})</span>
+            h1 #{movie.title} <span>(#{movie.released.getFullYear()})</span>
 
             if movie.rated != "Not Rated"
                 #rating 
-                    h2 #{movie.rated}
+                    h2 #{movie.rating}
 
             #movie-data
-                p <b>Release Date:</b> #{movie.released}
+                p <b>Release Date:</b> #{movie.released.toDateString()}
                 p <b>Runtime:</b> #{movie.runtime}
                 if movie.awards
                     p <b>Awards:</b> #{movie.awards}
@@ -50,7 +50,8 @@ block content
 
     section#reviews
         h2 Reviews
-            span (#{movie.avgRating}/10)
+            if movie.reviews.length
+                span (#{movie.avgRating}/10)
         #review-list
             if movie.reviews.length
                 //-show first 5 reviews

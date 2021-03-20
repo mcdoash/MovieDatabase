@@ -1,3 +1,9 @@
+mixin css(name)
+    link(rel="stylesheet" href="/stylesheets/" + name + ".css")
+
+mixin script(name)
+    script(type="text/javascript", src="/scripts/" + name + ".js")
+
 mixin followBtn
     button.shadow
         i(class="icon fas fa-plus")
@@ -11,9 +17,6 @@ mixin watchBtn(type, style="watch-list")
         else if type == "remove"
             i(class="icon fas fa-minus")
             |  Remove from List
-
-mixin css(name)
-    link(rel="stylesheet" href="/stylesheets/" + name + ".css")
 
 mixin review(href, title, review)
     .review(id=review.id)

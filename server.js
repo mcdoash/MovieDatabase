@@ -1,8 +1,13 @@
 const express = require("express");
-const pug = require("pug");
-
 let app = express();
+
+const pug = require("pug");
 app.set("view engine", "pug");
+
+const mongoose = require("mongoose");
+let Movie = require("./models/movie-model");
+mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true});
+let db = mongoose.connection;
 
 app.use(express.static("public"));
 
@@ -104,14 +109,24 @@ app.get("/movies", function(req, res) {
   //dummy pagination data
   let section = {total: exampleMovies.length,start: 0, end: 10}
 
-  //show first 10 movies for now
-  res.status(200)
-  .send(pug.renderFile("views/pages/movie-list.pug", {
-    session: session, 
-    title: title,
-    type: "search", 
-    section: section,
-    movies: exampleMovies.slice(0, 10)}));
+  Movie.find(function(err, result){
+    if(err){
+      res.status(500).send("Error reading movies from database.");
+      console.log(err);
+			return;
+    }
+    res.status(200).send(pug.renderFile("views/pages/movie-list.pug", {
+      session: session, 
+      title: title,
+      type: "search", 
+      section: section,
+      movies: result.slice(0, 10)
+    }));
+  });
+
+  /*show first 10 movies for now
+  
+    */
 });
 
 
@@ -259,5 +274,9 @@ function getAverage(reviews) {
 }
 
 //start server
-app.listen(3000);
-console.log("Server running on port 3000");
+db.on("error", console.error.bind(console, "Connection error."));
+
+db.once("open", function() {
+  app.listen(3000);
+  console.log("Server running on port 3000");
+});

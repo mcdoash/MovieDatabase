@@ -5,46 +5,46 @@ block css
 
 block content
     section#movie-info
-        #poster(class="image" style="background-image: url('" + movie.Poster+ "');")
+        #poster(class="image" style="background-image: url('" + movie.poster+ "');")
             if session.loggedIn
                 +watchBtn("add")
 
         #info
-            h1 #{movie.Title} <span>(#{movie.Year})</span>
+            h1 #{movie.title} <span>(#{movie.released.getYear()})</span>
 
-            if movie.Rated != "Not Rated"
+            if movie.rated != "Not Rated"
                 #rating 
-                    h2 #{movie.Rated}
+                    h2 #{movie.rated}
 
             #movie-data
-                p <b>Release Date:</b> #{movie.Released}
-                p <b>Runtime:</b> #{movie.Runtime}
-                if movie.Awards
-                    p <b>Awards:</b> #{movie.Awards}
+                p <b>Release Date:</b> #{movie.released}
+                p <b>Runtime:</b> #{movie.runtime}
+                if movie.awards
+                    p <b>Awards:</b> #{movie.awards}
             
-            p#plot #{movie.Plot}
+            p#plot #{movie.plot}
             
             #genres
-                each genre in movie.Genre
+                each genre in movie.genre
                     button.shadow
                         a(href="/movies?genre=" + genre) #{genre}
 
     section#people
         .people
             h2 Actors
-            each actor in movie.Actors
+            each actor in movie.actors
                 .person
                     a(href="/people/" + actor) #{actor}
 
         .people
             h2 Directors
-            each director in movie.Director
+            each director in movie.directors
                 .person
                     a(href="/people/" + director) #{director}
 
         .people
             h2 Writers
-            each writer in movie.Writer
+            each writer in movie.writers
                 .person
                     a(href="/people/" + writer) #{writer}
 

@@ -19,21 +19,21 @@ block content
         each movie in movies
             .movie
                 a.poster(href="/movies/" + movie.id)
-                    img(src=movie.Poster alt=movie.Title + "'s poster." onerror="this.onerror=null;this.src='/images/default-img.jpg';")
+                    img(src=movie.poster alt=movie.title + "'s poster." onerror="this.onerror=null;this.src='/images/default-img.jpg';")
                 .movie-info
                     h2
-                        a(href="/movies/" + movie.id) #{movie.Title}
+                        a(href="/movies/" + movie._id) #{movie.title}
                         if removeBtns
                             +watchBtn("remove", "shadow")
-                    p <b>Release Date:</b> #{movie.Released}
-                    p <b>Runtime:</b> #{movie.Runtime}
-                    p <b>Rating:</b> #{movie.Rated}
+                    p <b>Release Date:</b> #{movie.released.toDateString()}
+                    p <b>Runtime:</b> #{movie.runtime}
+                    p <b>Rating:</b> #{movie.rating}
                     
                     .review-info
                         p <b>Number of Reviews:</b> 
-                            //- #{movie.reviews.length}
+                            #{movie.reviews.length}
                         p <b>Average Rating:</b> 
-                            //- #{movie.avgReview}
+                            #{movie.avgReview}
     
     //-pagination buttons
     if section.total > (section.end - section.start)

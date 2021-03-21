@@ -64,7 +64,8 @@ let movieSchema = Schema({
 /*Search query for all valid search params*/
 movieSchema.query.filterMovies = function(params){
 	return this.where("title").regex(new RegExp(".*" + params.title + ".*", "i"))
-    .where("actors").regex(new RegExp(".*" + params.actors + ".*", "i"));
+    .where("actors").regex(new RegExp(".*" + params.actors + ".*", "i"))
+    .where("genre").regex(new RegExp(".*" + params.genre + ".*", "i"));
 }
 
 /*Find all movies that satisfy search params*/

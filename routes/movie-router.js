@@ -2,7 +2,6 @@ const express = require('express');
 let router = express.Router();
 
 const mongoose = require("mongoose");
-const ObjectId= require("mongoose").Types.ObjectId
 let Movie = require("../models/movie-model");
 
 //dummy session data
@@ -10,12 +9,28 @@ let testUser = require("../example-data/example-user.json");
 let session = {loggedIn: false, user: testUser};
 
 router.get("/", queryParser, loadMovies, sendMovies);
-router.get("/:movieid", loadSingleMovie);
+router.get("/:movieid", sendSingleMovie);
+
+
+/*Get a particular movie*/
+router.param("movieid", function(req, res, next, value) {
+    Movie.findById(value, function(err, result){
+        if(err) {
+            res.redirect("/404");
+            return;
+        }
+        req.movie = result;
+        next();
+        return;
+    });
+});
+
 
 /*
 
 */
 function queryParser(req, res, next) {
+    //ensure page is a number and default to 1 is undefined
     try {
         if(!req.query.page || req.query.page < 1) 
             req.query.page = 1;
@@ -24,11 +39,11 @@ function queryParser(req, res, next) {
     catch {
         req.query.page = 1;
     }
-    if(!req.query.title)
-        req.query.title = "";
-    //console.log(req.query.actors);
-    if(!req.query.actors)
-        req.query.actors = "";
+
+    //set other undefined query params to empty string
+    if(!req.query.title) req.query.title = "";
+    if(!req.query.actors) req.query.actors = "";
+    if(!req.query.genre) req.query.genre = "";
 
     next();
     return;
@@ -49,46 +64,26 @@ function loadMovies(req, res, next) {
 }
 
 function sendMovies(req, res, next) {
-    let title = "Most Popular Movies";
-  
-    //query params will be handled later
-    if(Object.keys(req.query).length)
-      title = "Search Results";
-
-    //pagination data
+    //define pagination data
     let section = {total: res.resultNum, page: req.query.page}
   
     res.status(200).render("../views/pages/movie-list.pug", {
         session: session, 
-        title: title,
-        type: "search", 
+        title: "Search Movies",
+        type: req.type, 
         section: section,
         movies: res.movies
     });
 }
   
-  
-/*View a particular movie*/
-function loadSingleMovie(req, res) {
-    let id;
-    try {
-      id = new ObjectId(req.params.movieid);
-    }
-    catch(err) {
-      res.status(404).send({error: "Movie not found"});
-      return;
-    }
-    Movie.findById(req.params.movieid, function(err, result){
-      if(err){
-        res.status(500).send("Error reading movie from database.");
-        console.log(err);
-              return;
-      }
-      res.status(200)
+
+/*Show a particular movie*/
+function sendSingleMovie(req, res) {
+    res.status(200)
       .render("../views/pages/movie.pug", {
         session: session, 
-        title: result.title, 
-        movie: result});
+        title: req.movie.title, 
+        movie: req.movie
     });
 }
   

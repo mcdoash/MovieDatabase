@@ -26,25 +26,25 @@ function queryParser(req, res, next) {
     }
     if(!req.query.title)
         req.query.title = "";
+    //console.log(req.query.actors);
+    if(!req.query.actors)
+        req.query.actors = "";
 
     next();
     return;
 }
 
 function loadMovies(req, res, next) {
-    Movie.find()
-    .where("title").regex(new RegExp(".*" + req.query.title + ".*", "i"))
-    .limit(10)
-    .skip((req.query.page - 1) * 10)
-    .exec(function(err, results){
-		if(err){
-			res.status(500).send("Error reading movies.");
-			console.log(err);
-			return;
-		}
-        res.movies = results;
-		next();
-		return;
+    Movie.getMovieNum(req.query, function(err, results){
+		if(err) throw err
+        res.resultNum = results;
+		
+        Movie.getMovies(req.query, function(err, results){
+            if(err) throw err
+            res.movies = results;
+            next();
+            return;
+        });
 	});
 }
 
@@ -54,9 +54,9 @@ function sendMovies(req, res, next) {
     //query params will be handled later
     if(Object.keys(req.query).length)
       title = "Search Results";
-  
-    //dummy pagination data
-    let section = {total: res.movies.length, start: 0, end: 10}
+
+    //pagination data
+    let section = {total: res.resultNum, page: req.query.page}
   
     res.status(200).render("../views/pages/movie-list.pug", {
         session: session, 

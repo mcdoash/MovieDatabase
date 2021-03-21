@@ -60,4 +60,31 @@ let movieSchema = Schema({
     }
 });
 
+
+/*Search query for all valid search params*/
+movieSchema.query.filterMovies = function(params){
+	return this.where("title").regex(new RegExp(".*" + params.title + ".*", "i"))
+    .where("actors").regex(new RegExp(".*" + params.actors + ".*", "i"));
+}
+
+/*Find all movies that satisfy search params*/
+movieSchema.statics.getMovies = function(params, callback){
+    this.find()
+    .filterMovies(params)
+    .limit(10)
+    .skip((params.page - 1) * 10)
+    .sort("rating")
+    .select("-plot -directors -writers -actors -similarMovies")
+	.exec(callback);
+}
+
+/*Return the count of movies that satisfy search params*/
+movieSchema.statics.getMovieNum = function(params, callback){
+    this.find()
+    .filterMovies(params)
+    .countDocuments()
+	.exec(callback);
+}
+
+
 module.exports = mongoose.model("Movie", movieSchema);

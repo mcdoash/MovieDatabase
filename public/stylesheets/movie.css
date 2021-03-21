@@ -420,6 +420,7 @@ section#movie-info #info span {
 
 section#movie-info #info #rating {
   width: 4rem;
+  min-width: fit-content;
   height: 4rem;
   padding: 2%;
   position: absolute;

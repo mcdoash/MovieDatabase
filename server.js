@@ -5,14 +5,14 @@ const pug = require("pug");
 app.set("view engine", "pug");
 
 const mongoose = require("mongoose");
-const ObjectId= require('mongoose').Types.ObjectId
-
-let Movie = require("./models/movie-model");
 
 mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true});
 let db = mongoose.connection;
 
 app.use(express.static("public"));
+
+let movieRouter = require("./routes/movie-router");
+app.use("/movies", movieRouter);
 
 /*Test Data*/
 //get test movie data
@@ -100,71 +100,6 @@ app.get("/search", function(req, res) {
     people: []})); //people array for autocompletion
 });
 
-
-/*View a list of movies*/
-app.get("/movies", function(req, res) {
-  let title = "Most Popular Movies";
-
-  //query params will be handled later
-  if(Object.keys(req.query).length)
-    title = "Search Results";
-
-  //dummy pagination data
-  let section = {total: exampleMovies.length,start: 0, end: 10}
-
-  Movie.find(function(err, result){
-    if(err){
-      res.status(500).send("Error reading movies from database.");
-      console.log(err);
-			return;
-    }
-    res.status(200).send(pug.renderFile("views/pages/movie-list.pug", {
-      session: session, 
-      title: title,
-      type: "search", 
-      section: section,
-      movies: result.slice(0, 10)
-    }));
-  });
-});
-
-
-/*View a particular movie*/
-app.get("/movies/:movieid", function(req, res) {
-  let id;
-  try {
-    id = new ObjectId(req.params.movieid);
-  }
-  catch(err) {
-    res.status(404).send({error: "Movie not found"});
-    return;
-  }
-  Movie.findById(req.params.movieid, function(err, result){
-    if(err){
-      res.status(500).send("Error reading movie from database.");
-      console.log(err);
-			return;
-    }
-    res.status(200)
-    .send(pug.renderFile("views/pages/movie.pug", {
-      session: session, 
-      title: testMovie.Title, 
-      movie: result}));
-  });
-});
-
-
-/*View a particular movie's reviews*/
-app.get("/movies/:movieid/reviews", function(req, res) {
-  res.status(200)
-  .send(pug.renderFile("views/pages/review-list.pug", {
-    session: session, 
-    title: "Reviews for " + testMovie.Title, 
-    type: "movies", 
-    id: testMovie.id,
-    average: testMovie.avgRating, 
-    reviewList: testMovie.reviews}));
-});
 
 
 /*View a particular person*/

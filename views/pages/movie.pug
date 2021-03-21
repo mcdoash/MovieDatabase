@@ -11,8 +11,8 @@ block content
 
         #info
             h1 #{movie.title} <span>(#{movie.released.getFullYear()})</span>
-
-            if movie.rated != "Not Rated"
+            
+            if movie.rating != "Not Rated"
                 #rating 
                     h2 #{movie.rating}
 

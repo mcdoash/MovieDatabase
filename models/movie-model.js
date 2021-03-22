@@ -39,23 +39,8 @@ let movieSchema = Schema({
         type: String, 
         default: "/images/default-img.jpg"
     },
-    reviews: {
-        type: [Schema.Types.ObjectId]
-    },
-    directors: {
-        type: [String], 
-        required: [true, "Movie needs at least one director."]
-    },
-    writers: {
-        type: [String], 
-        required: [true, "Movie needs at least one writer."]
-    },
-    actors: {
-        type: [String], 
-        required: [true, "Movie needs at least one actor."]
-    },
     similarMovies: {
-        type: [Schema.Types.ObjectId], 
+        type: [{type: Schema.Types.ObjectId, ref: "Movie"}], 
         required: [true, "Movie needs at least one similar movie."]
     }
 });

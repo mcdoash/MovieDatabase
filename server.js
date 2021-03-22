@@ -14,6 +14,10 @@ app.use(express.static("public"));
 let movieRouter = require("./routes/movie-router");
 app.use("/movies", movieRouter);
 
+/*
+let userRouter = require("./routes/user-router");
+app.use("/users", userRouter);*/
+
 /*Test Data*/
 //get test movie data
 let exampleMovies = require("./movie-data/movie-data-10.json");

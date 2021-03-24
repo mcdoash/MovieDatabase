@@ -88,20 +88,19 @@ movieSchema.methods.hasActor = function(actor, callback) {
 }
 
 movieSchema.methods.getActors = function(actor, callback) {
+    let movie = this._id;
     //see if any people match the query
     this.model("Person").find({name: new RegExp(actor, 'i')}, function(err, results) {
         if(err) console.log(err);
         else if(!results) console.log("person dne");
         else {
             //see if this person is in this movie
-            results.forEach(result => {
-                console.log(result._id);
-                Role.where("movie").equals(this._id)
-                /*.where("person").equals(result)*/
-                .exec(function(err, result) {
-                    if(err) console.log(err);
-                    else console.log(result);
-                });
+            Role.where("movie").equals(movie)
+            .where("person").equals(results)
+            .exec(function(err, result) {
+                if(err) console.log(err);
+                else console.log(result);
+
             });
         }
     });

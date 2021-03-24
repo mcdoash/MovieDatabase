@@ -1,0 +1,7 @@
+node_modules/
+moviedb/
+
+.DS_Store
+.DS_Store?
+._*
+.Trashes

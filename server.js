@@ -6,7 +6,7 @@ app.set("view engine", "pug");
 
 const mongoose = require("mongoose");
 
-mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true});
+mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true});
 let db = mongoose.connection;
 
 app.use(express.static("public"));

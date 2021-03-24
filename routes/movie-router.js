@@ -66,15 +66,10 @@ function loadMovies(req, res, next) {
 }
 
 function test(req, res, next) {
-    /*Person.find({name: new RegExp("Albert", 'i')}, function(err, results) {
-        results.forEach(result => {
-            console.log(result.name);
-            Role.findRole(res.movies[0], result, function(err, result) {
-                if(err) console.log(err);
-                console.log(result);
-            });
-        });
-    });*/
+    res.movies[0].getActors("Albert", function(err, result) {
+        if(err) console.log(err);
+        console.log(result);
+    });
     next();
     return;
 }

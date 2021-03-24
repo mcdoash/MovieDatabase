@@ -74,20 +74,23 @@ movieSchema.statics.getMovieNum = function(params, callback) {
 	.exec(callback);
 }
 
-movieSchema.methods.hasActor = function(actor, callback) {
-    Person.find({name: new RegExp(actor, 'i')}, function(err, results) {
-        results.forEach(result => {
-            console.log(result.name);
-            Role.findRole(this, result, function(err, result) {
+movieSchema.statics.getActors = function(actor, callback) {
+    let Movie = this;
+    //see if any people match the query
+    this.model("Person").find({name: new RegExp(actor, 'i')}, function(err, people) {
+        if(err) console.log(err);
+        else if(!people) console.log("person dne");
+        else {
+            Movie.find(function(err, movies) {
                 if(err) console.log(err);
-                if(result) return true;
-            });    
-        return false;
-        });
+                //see if this person is in this getRoles
+                Role.getRoles(movies, people, callback);  
+            });
+        }
     });
 }
 
-movieSchema.methods.getActors = function(actor, callback) {
+movieSchema.methods.hasActor = function(actor, callback) {
     let movie = this._id;
     //see if any people match the query
     this.model("Person").find({name: new RegExp(actor, 'i')}, function(err, results) {
@@ -95,13 +98,10 @@ movieSchema.methods.getActors = function(actor, callback) {
         else if(!results) console.log("person dne");
         else {
             //see if this person is in this movie
-            Role.where("movie").equals(movie)
-            .where("person").equals(results)
-            .exec(function(err, result) {
+            Role.roleExists(movie, results, function(err, result) {
                 if(err) console.log(err);
-                else console.log(result);
-
-            });
+                if(result) console.log(result);
+            });    
         }
     });
 }

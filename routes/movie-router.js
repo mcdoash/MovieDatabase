@@ -66,7 +66,11 @@ function loadMovies(req, res, next) {
 }
 
 function test(req, res, next) {
-    res.movies[0].getActors("Albert", function(err, result) {
+    /*res.movies[0].getActors("Albert", function(err, result) {
+        if(err) console.log(err);
+        console.log(result);
+    });*/
+    Movie.getActors("Albert", function(err, result) {
         if(err) console.log(err);
         console.log(result);
     });

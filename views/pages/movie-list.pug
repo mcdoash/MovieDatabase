@@ -12,9 +12,7 @@ block content
             
     section#movie-list
         .title
-            h1 #{title}
-                if type == "search"
-                    |  (#{section.total} results)
+            h1 #{title} (#{section.total} results)
             a#advanced.shadow(href="/search") Advanced Search
 
         each movie in movies
@@ -26,15 +24,14 @@ block content
                         a(href="/movies/" + movie._id) #{movie.title}
                         if removeBtns
                             +watchBtn("remove", "shadow")
+                    
+                    .review-info
+                        p <b>Average Score:</b> 
+                            #{movie.avgReview}
+
                     p <b>Release Date:</b> #{movie.released.toDateString()}
                     p <b>Runtime:</b> #{movie.runtime}
                     p <b>Rating:</b> #{movie.rating}
-                    
-                    .review-info
-                        p <b>Number of Reviews:</b> 
-                            #{movie.reviews.length}
-                        p <b>Average Rating:</b> 
-                            #{movie.avgReview}
     
     //-pagination buttons
     if section.total > 10

@@ -3,18 +3,20 @@ let router = express.Router();
 
 const mongoose = require("mongoose");
 let Movie = require("../models/movie-model");
+let Role = require("../models/role-model");
+let Person = require("../models/person-model");
 
 //dummy session data
 let testUser = require("../example-data/example-user.json");
 let session = {loggedIn: false, user: testUser};
 
-router.get("/", queryParser, loadMovies, sendMovies);
+router.get("/", queryParser, loadMovies, test, sendMovies);
 router.get("/:movieid", sendSingleMovie);
 
 
 /*Get a particular movie*/
 router.param("movieid", function(req, res, next, value) {
-    Movie.findById(value, function(err, result){
+    Movie.findById(value, function(err, result) {
         if(err) {
             res.redirect("/404");
             return;
@@ -61,6 +63,20 @@ function loadMovies(req, res, next) {
             return;
         });
 	});
+}
+
+function test(req, res, next) {
+    /*Person.find({name: new RegExp("Albert", 'i')}, function(err, results) {
+        results.forEach(result => {
+            console.log(result.name);
+            Role.findRole(res.movies[0], result, function(err, result) {
+                if(err) console.log(err);
+                console.log(result);
+            });
+        });
+    });*/
+    next();
+    return;
 }
 
 function sendMovies(req, res, next) {

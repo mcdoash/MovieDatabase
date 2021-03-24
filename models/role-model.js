@@ -19,4 +19,9 @@ let roleSchema = Schema({
     }
 });
 
+
+roleSchema.statics.roleExists = function(movie, person, callback){
+    this.exists({$and: [{movie: movie}, {person: person}]}, callback);
+}
+
 module.exports = mongoose.model("Role", roleSchema);

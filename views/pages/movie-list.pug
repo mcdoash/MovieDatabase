@@ -2,6 +2,8 @@ extends ../partials/layout
 
 block css
     +css("search")
+block scripts
+    +script("search")
 
 block content
     //-temporary session handling
@@ -37,6 +39,6 @@ block content
     if section.total > 10
         #page-btns
             if section.page > 1
-                button#back.shadow Back
+                button#back.shadow(onclick="goToPage(" + (section.page - 1) + ")") Back
             if (section.page * 10) < section.total
-                button#next.shadow Next
+                button#next.shadow(onclick="goToPage(" + (section.page + 1) + ")") Next

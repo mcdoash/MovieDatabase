@@ -52,14 +52,17 @@ function queryParser(req, res, next) {
 }
 
 function loadMovies(req, res, next) {
-    Movie.getActors(req.query, function(err, results){
-        if(err) throw err
-        console.log(results);
-        res.movies = results;
-        res.resultNum = results.length;
-        next();
-        return;
-    });
+    Movie.getMovieNum(req.query, function(err, results){
+		if(err) throw err
+        res.resultNum = results;
+		
+        Movie.getMovies(req.query, function(err, results){
+            if(err) throw err
+            res.movies = results;
+            next();
+            return;
+        });
+	});
 }
 
 

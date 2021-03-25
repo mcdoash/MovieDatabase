@@ -74,7 +74,40 @@ movieSchema.statics.getMovieNum = function(params, callback) {
 	.exec(callback);
 }
 
-movieSchema.statics.getActors = function(actor, callback) {
+movieSchema.statics.getActors = function(params, callback) {
+    console.log(params);
+    let Movie = this;
+    if(params.actor === "") {
+        console.log("hm");
+        Movie.getMovies(params, callback);
+        return
+    }
+    //see if any people match the query
+    this.model("Person").find({name: new RegExp(params.actor, 'i')}, function(err, people) {
+        if(err) console.log(err);
+        else {
+            Movie.getMovies(params, function(err, movies) {
+                if(err) console.log(err);
+                let response = [];
+                movies.forEach(movie => {
+                    Role.roleExists(movie, people, function(err, result) {
+                        if(err) console.log(err);
+                        response.push(movie);
+                    }); 
+                });
+                console.log(response);
+            });
+        }
+    });
+}
+/**
+ * if(err) console.log(err);
+                //see if this person is in this getRoles
+                Role.idk(movies, people, function(err, results) {
+                    if(err) console.log(err);
+                    Movie.find({"_id": results}, callback);
+                });  */
+movieSchema.statics.help = function(actor, callback) {
     let Movie = this;
     //see if any people match the query
     this.model("Person").find({name: new RegExp(actor, 'i')}, function(err, people) {
@@ -84,7 +117,7 @@ movieSchema.statics.getActors = function(actor, callback) {
             Movie.find(function(err, movies) {
                 if(err) console.log(err);
                 //see if this person is in this getRoles
-                Role.getRoles(movies, people, callback);  
+                Role.idk(movies, people, callback);  
             });
         }
     });

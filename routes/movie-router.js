@@ -10,7 +10,7 @@ let Person = require("../models/person-model");
 let testUser = require("../example-data/example-user.json");
 let session = {loggedIn: false, user: testUser};
 
-router.get("/", queryParser, loadMovies, test, sendMovies);
+router.get("/", queryParser, loadMovies, sendMovies);
 router.get("/:movieid", sendSingleMovie);
 
 
@@ -52,31 +52,16 @@ function queryParser(req, res, next) {
 }
 
 function loadMovies(req, res, next) {
-    Movie.getMovieNum(req.query, function(err, results){
-		if(err) throw err
-        res.resultNum = results;
-		
-        Movie.getMovies(req.query, function(err, results){
-            if(err) throw err
-            res.movies = results;
-            next();
-            return;
-        });
-	});
+    Movie.getActors(req.query, function(err, results){
+        if(err) throw err
+        console.log(results);
+        res.movies = results;
+        res.resultNum = results.length;
+        next();
+        return;
+    });
 }
 
-function test(req, res, next) {
-    /*res.movies[0].getActors("Albert", function(err, result) {
-        if(err) console.log(err);
-        console.log(result);
-    });*/
-    Movie.getActors("Albert", function(err, result) {
-        if(err) console.log(err);
-        console.log(result);
-    });
-    next();
-    return;
-}
 
 function sendMovies(req, res, next) {
     //define pagination data

@@ -30,8 +30,8 @@ roleSchema.statics.getRoles = function(movie, person, callback){
 
 roleSchema.statics.idk = function(movie, person, callback){
     this.find({$and: [{movie: movie}, {person: person}]})
-    .populate("person", "name")
-    .populate("movie", "title")
+    .distinct("movie")
+    .populate()
     .exec(callback);
 }
 

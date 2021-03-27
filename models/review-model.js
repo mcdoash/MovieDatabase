@@ -26,4 +26,16 @@ let reviewSchema = Schema({
     }
 });
 
+reviewSchema.statics.getUserReviews = function(userId, callback) {
+    this.find({author: userId})
+    .populate({path: "movie", select: "title id"})
+    .exec(callback);
+}
+
+reviewSchema.statics.getReview = function(id, callback) {
+    this.findById(id)
+    .populate({path: "movie", select: "title id"})
+    .exec(callback);
+}
+
 module.exports = mongoose.model("Review", reviewSchema);

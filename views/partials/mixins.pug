@@ -33,8 +33,8 @@ mixin movie-slideshow(slides, watchBtns=false)
             .slide
                 if watchBtns
                     +watchBtn("remove")
-                a(href="/movies/" + slide.id)
-                    img(src=slide.Poster alt=slide.Title + "'s poster.")
+                a(href="/movies/" + slide._id)
+                    img(src=slide.poster alt=slide.title + "'s poster." onerror="this.onerror=null;this.src='/images/default-img.jpg';")
         // will implement scrolling movies later
         button.show-next
             i(class="icon fas fa-chevron-right")

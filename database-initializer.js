@@ -15,6 +15,10 @@ for(let i=0; i<20; i++) {
     let u = new User();
     u.username = faker.internet.userName();
     u.password = faker.internet.password();
+    u.moviesWatched = [];
+    u.peopleFollowed = [];
+    u.usersFollowed = [];
+    u.followers = [];
     userList.push(u);
 }
 
@@ -32,6 +36,7 @@ let peopleList = [];
 peopleSet.forEach(person => {
     let p = new Person();
     p.name = person;
+    p.followers = [];
     peopleList.push(p);
 });
 
@@ -69,7 +74,44 @@ function createRole(person, movie, type) {
     r.person = personObj._id;
 }
 
+//set user's following and watchlist
+userList.forEach(user => {
+    let movieNum = Math.floor(Math.random() * 50);
+    let moviesAdded = 0;
+    while(moviesAdded < movieNum) {
+        let i = Math.floor(Math.random() * movieList.length);
+        if(!user.moviesWatched.includes(movieList[i]._id)) {
+            user.moviesWatched.push(movieList[i]._id);
+            moviesAdded++;
+            console.log("movie # " + moviesAdded);
+        }
+    }
 
+    let personNum = Math.floor(Math.random() * 30);
+    let peopleAdded = 0;
+    while(peopleAdded < personNum) {
+        let i = Math.floor(Math.random() * peopleList.length);
+        if(!user.peopleFollowed.includes(peopleList[i]._id)) {
+            user.peopleFollowed.push(peopleList[i]._id);
+            peopleList[i].followers.push(user._id);
+            peopleAdded++;
+        }
+    }
+
+    let userNum = Math.floor(Math.random() * userList.length);
+    console.log("add " + userNum + " users.");
+    let usersAdded = 0;
+    while(usersAdded < userNum) {
+        let i = Math.floor(Math.random() * userList.length);
+
+        if(!user.usersFollowed.includes(userList[i]._id) && userList[i]._id != user._id) {
+            user.usersFollowed.push(userList[i]._id);
+            userList[i].followers.push(user._id);
+            usersAdded++;
+        }
+    }
+});
+console.log(userList);
 
 //make some fake reviews
 let reviewList = [];

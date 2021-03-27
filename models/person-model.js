@@ -9,10 +9,11 @@ let personSchema = Schema({
     },
     topCollabs: {
        type: [Schema.Types.ObjectId]
-    }/*,
+    },
     followers: {
-       type: [Schema.Types.ObjectId]
-    }*/
+       type: [Schema.Types.ObjectId],
+       ref: "User"
+    }
 });
 
 module.exports = mongoose.model("Person", personSchema);

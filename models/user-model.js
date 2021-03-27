@@ -46,4 +46,13 @@ let userSchema = Schema({
     }]
 });
 
+userSchema.statics.findByUsername = function(username, callback) {
+    this.findOne({username: new RegExp(username, 'i')})
+    .select("-password")
+    .populate({path: "moviesWatched", select: "id title poster"})
+    .populate({path: "peopleFollowed", select: "id name"})
+    .populate({path: "usersFollowed", select: "id username"})
+    .exec(callback);
+}
+
 module.exports = mongoose.model("User", userSchema);

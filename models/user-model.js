@@ -15,33 +15,33 @@ let userSchema = Schema({
         type: String,
         default: "regular"
     },
-    reviews: {
-        type: [Schema.Types.ObjectId]
-    },
     moviesWatched: {
-        type: [Schema.Types.ObjectId]
+        type: [{type: Schema.Types.ObjectId, ref: "Movie"}]
     },
     usersFollowed: {
-        type: [Schema.Types.ObjectId]
+        type: [{type: Schema.Types.ObjectId, ref: "User"}]
     },
     peopleFollowed: {
-        type: [Schema.Types.ObjectId]
+        type: [{type: Schema.Types.ObjectId, ref: "Person"}]
     },
     followers: {
-        type: [Schema.Types.ObjectId]
+        type: [{type: Schema.Types.ObjectId, ref: "User"}]
     },
     alerts: [{
-        type: {
-            id: String,
+        id: {
             type: String,
-            sender: Schema.Types.ObjectId,
-            item: Schema.Types.ObjectId
+            required: true
         },
-        required: {
-            id: true,
-            type: true,
-            sender: true,
-            item: true
+        type: {
+            type: String,
+        },
+        sender: {
+            type: Schema.Types.ObjectId,
+            required: true
+        },
+        item: {
+            type: Schema.Types.ObjectId,
+            required: true
         }
     }]
 });

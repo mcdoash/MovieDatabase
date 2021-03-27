@@ -3,11 +3,13 @@ const Schema = mongoose.Schema;
 
 let reviewSchema = Schema({
     movie: {
-        type: Schema.Types.ObjectId,
+        type: Schema.Types.ObjectId, 
+        ref: "Movie", 
         required: true
     },
     author: {
-        type: Schema.Types.ObjectId,
+        type: Schema.Types.ObjectId, 
+        ref: "User", 
         required: true
     },
     score: {

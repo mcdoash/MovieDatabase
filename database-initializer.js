@@ -1,22 +1,23 @@
 const mongoose = require("mongoose");
 const Movie = require("./models/movie-model");
-//const User = require("./models/user-model");
+const User = require("./models/user-model");
+const Review = require("./models/review-model");
 const Person = require("./models/person-model");
 const Role = require("./models/role-model");
 
-
 const faker = require("faker");
-
 let movies = require("./movie-data/movie-data-100.json");
 
-/*build some fake users
+
+//build some fake users
 let userList = [];
-for(let i=0; i<50; i++) {
+for(let i=0; i<20; i++) {
     let u = new User();
-    u.username = faker.internet.userName;
-    u.password = faker.internet.password;
+    u.username = faker.internet.userName();
+    u.password = faker.internet.password();
+    userList.push(u);
 }
-console.log(userList);*/
+
 
 //get all people from movies
 let peopleSet = new Set();
@@ -34,6 +35,66 @@ peopleSet.forEach(person => {
     peopleList.push(p);
 });
 
+
+//get all movies from data
+let movieList = [];
+let roleList = [];
+
+movies.forEach(movie => {
+    let m = new Movie();
+    m.title = movie.Title;
+    m.released = movie.Released;
+    m.plot = movie.Plot;
+    m.rating = movie.Rated;
+    m.runtime = movie.Runtime;
+    m.genre = movie.Genre;
+    m.awards = movie.Awards;
+    m.poster = movie.Poster;
+
+    //create roles for each person
+    movie.Director.forEach(person => {createRole(person, m._id, "director");});
+    movie.Writer.forEach(person => {createRole(person, m._id, "writer");});
+    movie.Actors.forEach(person => {createRole(person, m._id, "actor");});
+    
+    m.similarMovies = m;
+    movieList.push(m);
+});
+
+function createRole(person, movie, type) {
+    let r = new Role();
+    r.movie = movie;
+    r.type = type;
+    
+    let personObj = peopleList.find(p => p.name === person);
+    r.person = personObj._id;
+}
+
+
+
+//make some fake reviews
+let reviewList = [];
+for(let i=0; i<200; i++) {
+    let r = new Review();
+
+    //assign a random movie
+    let movieIndex = Math.floor(Math.random() * movieList.length);
+    r.movie = movieList[movieIndex]._id;
+
+    //assign a random user
+    let userIndex = Math.floor(Math.random() * userList.length);
+    r.author = userList[userIndex]._id;
+
+    r.score = Math.floor(Math.random() * 10 + 1);
+
+    //decide review type
+    if(Math.random() > 0.5) {
+        r.summary = faker.lorem.sentence();
+        r.text = faker.lorem.paragraphs($nb = 2);
+    }
+    reviewList.push(r);
+}
+
+
 mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true});
 let db = mongoose.connection;
 
@@ -47,64 +108,29 @@ db.once("open", function() {
         }
         console.log("Recreating database.");
 
-        let finishedPeople = 0;
-		peopleList.forEach(person => {
-			person.save(function(err,result){
-                if(err) throw err;
-                finishedPeople++;
+		Person.insertMany(peopleList, function(err,result){
+            if(err) throw err;
+            console.log("All people saved.");
+        });
 
-				if(finishedPeople >= peopleList.length){
-                    console.log("All people saved.");
-                    saveMovies();
-				}
-			})
-		});
+        Movie.insertMany(movieList, function(err,result){
+            if(err) throw err;
+            console.log("All movies saved.");
+        });
+
+        Role.insertMany(roleList, function(err,result){
+            if(err) throw err;
+            console.log("All roles saved.");
+        });
+
+        User.insertMany(userList, function(err,result){
+            if(err) throw err;
+            console.log("All users saved.");
+        });
+
+        Review.insertMany(reviewList, function(err,result){
+            if(err) throw err;
+            console.log("All reviews saved.");
+        });
     });
 });
-
-function saveMovies() {
-    let finishedMovies = 0;
-    movies.forEach(movie => {
-        let m = new Movie();
-        m.title = movie.Title;
-        m.released = movie.Released;
-        m.plot = movie.Plot;
-        m.rating = movie.Rated;
-        m.runtime = movie.Runtime;
-        m.genre = movie.Genre;
-        m.awards = movie.Awards;
-        m.poster = movie.Poster;
-
-        //create roles for each person
-        movie.Director.forEach(person => {createRole(person, m._id, "director");});
-        movie.Writer.forEach(person => {createRole(person, m._id, "writer");});
-        movie.Actors.forEach(person => {createRole(person, m._id, "actor");});
-        
-        m.similarMovies = m;
-
-        m.save(function(err, result) {
-            if(err) throw err;
-            finishedMovies++;
-
-            if(finishedMovies >= movies.length)
-                console.log("All movies saved.");
-        });
-    });
-}
-
-function createRole(person, movie, type) {
-    let r = new Role();
-    r.movie = movie;
-    r.type = type;
-    
-    Person.findOne({name: person})
-    .select("_id")
-    .exec(function(err, result){
-        if(err) throw err
-        r.person = result._id;
-
-        r.save(function(err, result) {
-            if(err) throw err;
-        });
-    });
-}

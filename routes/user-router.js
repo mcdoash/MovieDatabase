@@ -14,6 +14,7 @@ let fakeSession = {loggedIn: false, user: testUser};
 
 
 router.get("/:userid", getReviews, sendUser);
+router.get("/:userid/watchlist", getWatchlist, sendWatchlist);
 router.get("/:userid/reviews", getReviews, sendReviewList);
 router.get("/:userid/reviews/:reviewID", getOneReview, sendSingleReview);
 
@@ -21,7 +22,7 @@ router.get("/:userid/reviews/:reviewID", getOneReview, sendSingleReview);
 /*Get a particular user*/
 router.param("userid", function(req, res, next, value) {
   User.findByUsername(value, function(err, result) {
-      if(err) {
+      if(err || !result) {
           res.redirect("/404");
           return;
       }
@@ -61,25 +62,25 @@ function sendUser(req, res, next) {
     user: res.user});
 }
   
+/*fully populate a user's watchlist*/
+function getWatchlist(req, res, next) {
+  res.user.populateMovies(function(err, result) {
+    if(err) console.log(err);
+    res.user = result;
+    next();
+    return;
+  });
+}
   
-  /*View a particular user's watchlist*/
-function sendWatchList(req, res) {
-  //simulate different users
-  let thisUser = {...testUser};
-  thisUser.username = req.params.userid;
-
-  //dummy pagination data
-  let section = {total: 15, start: 0, end: 10}
-
-  res.status(200)
-  .send(pug.renderFile("views/pages/movie-list.pug", {
-    session: session, 
-    title: thisUser.username + "'s Watchlist",
-    type: "watchlist", 
-    section: section,
-    movies: exampleMovies, 
-    user: thisUser.username
-  }));
+/*View a particular user's watchlist*/
+function sendWatchlist(req, res) {
+  res.status(200).render("pages/movie-list", {
+    session: fakeSession, 
+    title: res.user.username + "'s Watchlist",
+    type: "watchlist",
+    movies: res.user.moviesWatched, 
+    user: res.user.username
+  });
 }
 
 

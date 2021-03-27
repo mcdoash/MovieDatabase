@@ -55,4 +55,9 @@ userSchema.statics.findByUsername = function(username, callback) {
     .exec(callback);
 }
 
+userSchema.methods.populateMovies = function(callback) {
+    this.populate({path: "moviesWatched", select: "-plot -similarMovies"})
+    .execPopulate(callback);
+}
+
 module.exports = mongoose.model("User", userSchema);

@@ -13,7 +13,8 @@ let userSchema = Schema({
     },
     type: {
         type: String,
-        default: "regular"
+        default: "regular",
+        enum: ["regular", "contributor"]
     },
     moviesWatched: {
         type: [{type: Schema.Types.ObjectId, ref: "Movie"}]
@@ -58,6 +59,10 @@ userSchema.statics.findByUsername = function(username, callback) {
 userSchema.methods.populateMovies = function(callback) {
     this.populate({path: "moviesWatched", select: "-plot -similarMovies"})
     .execPopulate(callback);
+}
+
+userSchema.statics.login = function(username, password, callback) {
+    this.findOne({$and: [{username: username}, {password: password}]}, callback);
 }
 
 module.exports = mongoose.model("User", userSchema);

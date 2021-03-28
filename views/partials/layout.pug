@@ -18,7 +18,7 @@ html(lang="en")
             nav
                 a.nav-link(href="/movies") Movies
                 a.nav-link(href="/contribute") Contribute
-                if session.loggedIn
+                if session && session.loggedIn
                     .nav-link.drop-btn
                         i(class="icon fas fa-user-circle")
                         | Account

@@ -70,7 +70,7 @@ function sendMovies(req, res, next) {
     //define pagination data
     let section = {total: res.resultNum, page: req.query.page}
   
-    res.status(200).render("../views/pages/movie-list.pug", {
+    res.status(200).render("pages/movie-list", {
         session: session, 
         title: "Search Movies",
         type: req.type, 

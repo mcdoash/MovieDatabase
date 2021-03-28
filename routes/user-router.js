@@ -57,7 +57,7 @@ function getReviews(req, res, next) {
 /*View a particular user*/
 function sendUser(req, res, next) {
   res.status(200).render("pages/user.pug", {
-    session: fakeSession, 
+    session: req.session, 
     title: res.user.username, 
     user: res.user});
 }

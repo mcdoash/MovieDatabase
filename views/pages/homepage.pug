@@ -9,25 +9,29 @@ block content
         
         #alerts
             h2 Your Notifications
-            each alert in user.alerts
+            if user.alerts.length == 0
                 .alert
-                    button.dismiss
-                        i(class="icon fas fa-times")
+                    p No current alerts.
+            else
+                each alert in user.alerts
+                    .alert
+                        button.dismiss
+                            i(class="icon fas fa-times")
 
-                    if alert.type == "person"
-                        h3 
-                            a(href="/people/" + alert.sender.id) #{alert.sender.name} 
-                            | was in a new movie!
-                        p Check out #{alert.item.title}
-                            a(href="/movies/" + alert.item.id)  here.
+                        if alert.type == "person"
+                            h3 
+                                a(href="/people/" + alert.sender.id) #{alert.sender.name} 
+                                | was in a new movie!
+                            p Check out #{alert.item.title}
+                                a(href="/movies/" + alert.item.id)  here.
 
-                    else if alert.type == "user"
-                        h3 
-                            a(href="/users/" + alert.sender.username) #{alert.sender.username} 
-                            |wrote a new review!
-                        p See their review for #{alert.item.movie.title}
-                            a(href="/users/" + alert.sender.username + "/reviews/" + alert.item.id)  here.
+                        else if alert.type == "user"
+                            h3 
+                                a(href="/users/" + alert.sender.username) #{alert.sender.username} 
+                                |wrote a new review!
+                            p See their review for #{alert.item.movie.title}
+                                a(href="/users/" + alert.sender.username + "/reviews/" + alert.item.id)  here.
 
     section#movie-list 
         h2 Your Recommended Movies
-        +movie-slideshow(session.user.recommended)
+        +movie-slideshow(recs)

@@ -15,6 +15,11 @@ for(let i=0; i<20; i++) {
     let u = new User();
     u.username = faker.internet.userName();
     u.password = faker.internet.password();
+
+    //choose random type
+    if(Math.floor(Math.random()) > 0.75) 
+        u.type = "contributor";
+    
     u.moviesWatched = [];
     u.peopleFollowed = [];
     u.usersFollowed = [];

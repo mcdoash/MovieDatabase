@@ -5,18 +5,33 @@ const pug = require("pug");
 app.set("view engine", "pug");
 
 const mongoose = require("mongoose");
-
 mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true});
 let db = mongoose.connection;
 
-app.use(express.static("public"));
+let User = require("./models/user-model");
+let Movie = require("./models/movie-model");
+
+
+const session = require("express-session");
+app.use(
+  session({
+    secret: "It's a secret to everybody.",
+    resave: true, 
+    saveUninitialized: false
+  })
+);
+
 
 let movieRouter = require("./routes/movie-router");
 app.use("/movies", movieRouter);
 
-/*
 let userRouter = require("./routes/user-router");
-app.use("/users", userRouter);*/
+app.use("/users", userRouter);
+
+app.use(express.static("public"));
+app.use(express.json());
+app.use(express.urlencoded({extended: true}));
+
 
 /*Test Data*/
 //get test movie data
@@ -30,51 +45,83 @@ let testUser = require("./example-data/example-user.json");
 testUser.recommended = exampleMovies;
 
 //dummy session data
-let session = {loggedIn: false, user: testUser};
+let fakeSession = {loggedIn: false, user: testUser};
+
+
+app.post("/login", login);
 
 
 /* Get Homepage */
 app.get("/", function(req, res) {
-  if(session.loggedIn)
-    res.status(200)
-    .send(pug.renderFile("views/pages/homepage.pug", {
-      session: session, 
-      title: "Movie Database", 
-      user: testUser}));
-  else
-    res.status(200)
-    .send(pug.renderFile("views/pages/index.pug", {
-      session: session, 
-      title: "Movie Database"}));
+  if(req.session.loggedIn) sendHomepage(req, res);
+  else sendIndex(req, res);
+  return;
 });
 
+function sendIndex(req, res) {
+  Movie.getPopular(function(err, result) {
+    if(err) console.log(err);
+    res.status(200).render("pages/index", {
+      session: req.session, 
+      title: "Movie Database",
+      movies: result
+    });
+  });
+}
+
+function sendHomepage(req, res) {
+  //change to recs
+  Movie.getPopular(function(err, result) {
+    if(err) console.log(err);
+    res.status(200).render("pages/homepage", {
+      session: req.session, 
+      title: "Movie Database", 
+      user: req.session.user,
+      recs: result
+    });
+  });
+}
 
 /*Get login page*/
 app.get("/login", function(req, res) {
-  res.status(200)
-  .send(pug.renderFile("views/pages/signin.pug", {
-    session: session, 
-    title: "Log In"}));
+  res.status(200).render("pages/signin", {
+    session: req.session, 
+    title: "Log In"
+  });
 });
 
 
 /*Login user and redirect to homepage*/
-app.post("/login", function(req, res) {
-  //simulate logged-in in user
-  session.loggedIn = true;
-  testUser.username = "currentUser";
-  res.statusCode = 200;
-  res.redirect("/"); 
-  return;
-});
+function login(req, res) {
+  if(req.session.loggedIn) {
+    console.log("Already logged in");
+    return;
+  }
+  
+  User.login(req.body.username, req.body.password, function(err, user) {
+    if(err) console.log(err);
+    if(user) {
+      req.session.loggedIn = true;
+      req.session.user = user;
+      console.log(user.username + " logged in.")
+      res.statusCode = 200;
+      res.redirect("/"); 
+      return;
+    }
+    else res.redirect("/401");
+    return;
+  });
+  
+}
 
 
 /*Logout user and redirect to homepage*/
 app.get("/logout", function(req, res) {
   //simulate logging off user
-  if(session.loggedIn) {
-    session.loggedIn = false;
-    testUser.username = "testUser";
+  if(req.session.loggedIn) {
+    console.log(req.session.user.username + " logged off.");
+    req.session.destroy();
+
     res.statusCode = 200;
     res.redirect("/");
     return;
@@ -116,78 +163,6 @@ app.get("/people/:personid", function(req, res) {
 });
 
 
-/*View a particular user*/
-app.get("/users/:userid", function(req, res) {
-  //simulate different users
-  let thisUser = {...testUser};
-  thisUser.username = req.params.userid;
-
-  res.status(200)
-  .send(pug.renderFile("views/pages/user.pug", {
-    session: session, 
-    title: thisUser.username, 
-    user: thisUser}));
-});
-
-
-/*View a particular user's watchlist*/
-app.get("/users/:userid/watchlist", function(req, res) {
-  //simulate different users
-  let thisUser = {...testUser};
-  thisUser.username = req.params.userid;
-
-  //dummy pagination data
-  let section = {total: 15, start: 0, end: 10}
-
-  res.status(200)
-  .send(pug.renderFile("views/pages/movie-list.pug", {
-    session: session, 
-    title: thisUser.username + "'s Watchlist",
-    type: "watchlist", 
-    section: section,
-    movies: exampleMovies, 
-    user: thisUser.username}));
-});
-
-
-/*View a particular user's reviews*/
-app.get("/users/:userid/reviews", function(req, res) {
-  //simulate different users
-  let thisUser = {...testUser};
-  thisUser.username = req.params.userid;
-
-  res.status(200)
-  .send(pug.renderFile("views/pages/review-list.pug", {
-    session: session, 
-    title: testUser.username + "'s Reviews", 
-    type: "users", 
-    id: thisUser.username, 
-    reviewList: thisUser.reviews}));
-});
-
-
-/*View a particular review of a user*/
-app.get("/users/:userid/reviews/:reviewID", function(req, res) {
-  //simulate different users
-  let thisUser = {...testUser};
-  thisUser.username = req.params.userid;
-  
-  let review = thisUser.reviews[req.params.reviewID];
-  if(review) {
-    res.status(200)
-    .send(pug.renderFile("views/pages/review-list.pug", {
-      session: session, 
-      title: testUser.username + "'s Review of " + review.movie.title, 
-      type: "users", 
-      id: thisUser.username, 
-      reviewList: [review]}));
-  }
-  else {
-    res.redirect("/404");
-  }
-});
-
-
 /*Show the 404 page*/
 app.get("/404", function(req, res) {
     res.status(404)
@@ -226,9 +201,9 @@ function getAverage(reviews) {
   return avg.toFixed(1);
 }
 
-//start server
 db.on("error", console.error.bind(console, "Connection error."));
 
+//start server
 db.once("open", function() {
   app.listen(3000);
   console.log("Server running on port 3000");

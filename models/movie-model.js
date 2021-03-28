@@ -55,6 +55,15 @@ movieSchema.query.filterMovies = function(params) {
     .where("genre").regex(new RegExp(".*" + params.genre + ".*", "i"));
 }
 
+/*Find top movies*/
+movieSchema.statics.getPopular = function(callback) {
+    this.find()
+    .limit(10)
+    .sort("rating")
+    .select("id title poster")
+	.exec(callback);
+}
+
 /*Find all movies that satisfy search params*/
 movieSchema.statics.getMovies = function(params, callback) {
     this.find()

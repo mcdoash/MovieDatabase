@@ -15,7 +15,7 @@ mixin followList(ownProfile, list)
 mixin followCol(list)
     .col
         each item in list
-            if item.id != undefined
+            if item.name != undefined
                 +followLink(ownProfile, "/people/", item.id, item.name)
             else
                 +followLink(ownProfile, "/users/", item.username)
@@ -42,7 +42,7 @@ block content
     
     if ownProfile
         h1 Your Profile
-        if user.type == "Regular"
+        if user.type == "regular"
             button.shadow Become a Contributor
         else
             button.shadow Become a Regular User

@@ -1,5 +1,6 @@
 node_modules/
 moviedb/
+*.min.css
 
 .DS_Store
 .DS_Store?

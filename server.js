@@ -44,9 +44,6 @@ let testPerson = require("./example-data/example-person.json");
 let testUser = require("./example-data/example-user.json");
 testUser.recommended = exampleMovies;
 
-//dummy session data
-let fakeSession = {loggedIn: false, user: testUser};
-
 
 app.post("/login", login);
 
@@ -146,7 +143,7 @@ app.get("/contribute", function(req, res) {
 app.get("/search", function(req, res) {
   res.status(200)
   .send(pug.renderFile("views/pages/search.pug", {
-    session: session, 
+    session: req.session, 
     title: "Advanced Search",
     people: []})); //people array for autocompletion
 });
@@ -164,34 +161,45 @@ app.get("/people/:personid", function(req, res) {
 
 
 /*Show the 404 page*/
-app.get("/404", function(req, res) {
+app.locals.send404 = function(req, res) {
+  if(req.accepts("html")) {
     res.status(404)
     .send(pug.renderFile("views/pages/error.pug", {
       session: session, 
       title: "404",
-      error: "404: Resource Not Found"}));
-});
+      error: "404: Resource Not Found"
+    }));
+  }
+  else if(req.accepts("json")) {
+    res.status(404).send({error: "Resource Not Found"});
+  }
+}
 
 
 /*Show the 401 page*/
-app.get("/401", function(req, res) {
-  res.status(401)
-  .send(pug.renderFile("views/pages/error.pug", {
-    session: session, 
-    title: "401",
-    error: "401: Non-Authorized Request"}));
-});
+app.locals.send401 = function(req, res) {
+  if(req.accepts("html")) {
+    res.status(401).render("pages/error.pug", {
+      session: session, 
+      title: "401",
+      error: "401: Non-Authorized Request"
+    });
+  }
+  else if(req.accepts("json")) {
+    res.status(401).send({error: "Non-Authorized Request"});
+  }
+}
 
 
-/*Send 404 if any other request is made for now*/
+/*Send 404 if any other request is made for now
 app.use(function(req, res) {
 if(req.accepts("html")) {
-    res.redirect("/404");
+  req.app.locals.send404(req, res);
   }
   else if(req.accepts("json")) {
     res.status(404).send({error: "Resource not found"});
   }
-});
+});*/
 
 
 /*Calculate a movie's average score*/

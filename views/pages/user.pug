@@ -16,23 +16,25 @@ mixin followCol(list)
     .col
         each item in list
             if item.name != undefined
-                +followLink(ownProfile, "/people/", item.id, item.name)
+                +followLink(ownProfile, "person", "/people/", item._id, item.name, item._id)
             else
-                +followLink(ownProfile, "/users/", item.username)
+                +followLink(ownProfile, "user",  "/users/", item._id, item.username, item.username)
 
 //-create a link to a person or user
-mixin followLink(removeBtns, link, id, name=id) 
+mixin followLink(removeBtns, type, href, id, name, link) 
     if removeBtns
         .col-link
-            button.remove(onclick="stopFollowing(" + id + ")")
+            button.remove(onclick="stopFollowing('" + type + "', '" + id + "')")
                 i(class="icon fas fa-minus-circle")
-            a(href=link + id) #{name}
+            a(href=href + link) #{name}
     else 
-        a.col-link(href=link + id) #{name}     
+        a.col-link(href=href + link) #{name}     
 
 
 block css
     +css("user")
+block scripts
+    +script("user")
 
 block content
     //-placeholder for handling sessions/current user profile

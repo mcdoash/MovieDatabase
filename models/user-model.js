@@ -65,4 +65,12 @@ userSchema.statics.login = function(username, password, callback) {
     this.findOne({$and: [{username: username}, {password: password}]}, callback);
 }
 
+userSchema.statics.removePerson = function(user, person, callback) {
+    this.updateOne({_id: user}, {$pull: {peopleFollowed: person}}, callback);
+}
+
+userSchema.statics.removeUser = function(user, otherUser, callback) {
+    this.updateOne({_id: user}, {$pull: {usersFollowed: otherUser}}, callback);
+}
+
 module.exports = mongoose.model("User", userSchema);

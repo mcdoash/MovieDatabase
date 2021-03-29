@@ -61,16 +61,26 @@ userSchema.methods.populateMovies = function(callback) {
     .execPopulate(callback);
 }
 
+userSchema.methods.getPeopleFollowed = function(callback){
+	this.model("Connection").find()
+    .where("follower").equals(this._id)
+    .where("type").equals("Person")
+	.populate({path: "followee", select: "id name"})
+	.exec(callback);
+};
+
+userSchema.methods.getUsersFollowed = function(callback){
+    //only get followee
+	this.model("Connection").find()
+    .where("follower").equals(this._id)
+    .where("type").equals("User")
+	.populate([{path: "followee", select: "id username"}])
+	.exec(callback);
+};
+
 userSchema.statics.login = function(username, password, callback) {
     this.findOne({$and: [{username: username}, {password: password}]}, callback);
 }
 
-userSchema.statics.removePerson = function(user, person, callback) {
-    this.updateOne({_id: user}, {$pull: {peopleFollowed: person}}, callback);
-}
-
-userSchema.statics.removeUser = function(user, otherUser, callback) {
-    this.updateOne({_id: user}, {$pull: {usersFollowed: otherUser}}, callback);
-}
 
 module.exports = mongoose.model("User", userSchema);

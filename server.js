@@ -191,6 +191,22 @@ app.locals.send401 = function(req, res) {
 }
 
 
+/*Show the 500 page*/
+app.locals.send500 = function(req, res) {
+  if(req.accepts("html")) {
+    res.status(500)
+    .send(pug.renderFile("views/pages/error.pug", {
+      session: session, 
+      title: "500",
+      error: "500: Internal Server Error"
+    }));
+  }
+  else if(req.accepts("json")) {
+    res.status(500).send({error: "Internal Server Error"});
+  }
+}
+
+
 /*Send 404 if any other request is made for now
 app.use(function(req, res) {
 if(req.accepts("html")) {

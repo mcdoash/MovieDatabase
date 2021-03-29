@@ -7,20 +7,15 @@ function stopFollowing(type, id) {
                 location.reload();
             }
             if(this.status == 401)
-                alert("Non-Authorized Request");
+                alert("Non-Authorized Request. Please log in to continue.");
             if(this.status == 404)
-                alert("Invalid request");
-            
+                alert("Invalid Request.");
+            if(this.status == 500)
+                alert("Server Error.");
 		}
 	}
     
-    let href = window.location.href + "/followed";
-    if(type === "user") 
-        href += "users/"
-    else if(type === "person")
-        href += "people/"
-    href += id;
-
+    let href = window.location.href + "/followlist/" + id;
 	req.open("DELETE", href);
 	req.send();
 }

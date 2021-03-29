@@ -4,21 +4,21 @@ let router = express.Router();
 const mongoose = require("mongoose");
 let User = require("../models/user-model");
 let Review = require("../models/review-model");
+let Connection = require("../models/connection-model");
 
 let testUser = require("../example-data/example-user.json");
 let exampleMovies = require("../movie-data/movie-data-10.json");
 testUser.recommended = exampleMovies;
 
 
-router.get("/:userID", getReviews, sendUser);
+router.get("/:userID", getReviews, getFollowing, sendUser);
 
 router.get("/:userID/watchlist", getWatchlist, sendWatchlist);
 
 router.get("/:userID/reviews", getReviews, sendReviewList);
 router.get("/:userID/reviews/:reviewID", getOneReview, sendSingleReview);
 
-router.delete("/:userID/followedpeople/:personID", auth, removePerson);
-router.delete("/:userID/followedusers/:otherUserID", auth, removeUser);
+router.delete("/:userID/followlist/:followeeID", auth, removeFollow);
 
 
 /*Get a particular user*/
@@ -57,10 +57,43 @@ function getOneReview(req, res, next) {
 
 function getReviews(req, res, next) {
   Review.getUserReviews(res.user._id, function(err, results) {
-    if(err) console.log(err);
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
     res.user.reviews = results;
     next();
     return;
+  });
+}
+
+function getFollowing(req, res, next) {
+  res.user.getPeopleFollowed(function(err, results) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.user.peopleFollowed = results.map(result => result.followee);
+
+    //get followed users if viewing own profile
+    if(req.session.loggedIn && req.session.user._id == res.user._id) {
+      res.user.getUsersFollowed(function(err, results) {
+        if(err) {
+          console.log(err);
+          req.app.locals.send500(req, res);
+          return;
+        }
+        res.user.usersFollowed = results.map(result => result.followee);
+        next();
+        return;
+      });
+    }
+    else {
+      next();
+      return;
+    }
   });
 }
 
@@ -118,25 +151,14 @@ function sendSingleReview(req, res) {
 }
 
 
-function removePerson(req, res, next) {
-  User.removePerson(res.user._id, req.params.personID, function(err, result) {
+function removeFollow(req, res, next) {
+  Connection.removeFollow(res.user._id, req.params.followeeID, function(err, result) {
     if(err) {
       console.log(err);
+      req.app.locals.send500(req, res);
       return;
     }
-    console.log(result);
-    res.status(200).send();
-  });
-}
-
-function removeUser(req, res, next) {
-  User.removeUser(res.user._id, req.params.otherUserID, function(err, result) {
-    if(err) {
-      console.log(err);
-      return;
-    }
-    console.log(result);
-    res.status(200).send();
+    res.sendStatus(200);
   });
 }
 

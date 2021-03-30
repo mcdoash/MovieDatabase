@@ -33,16 +33,8 @@ app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
 
-/*Test Data*/
-//get test movie data
-let exampleMovies = require("./movie-data/movie-data-10.json");
 let testMovie = require("./example-data/example-movie.json");
 testMovie.avgRating = getAverage(testMovie.reviews);
-
-//get test person & user data
-let testPerson = require("./example-data/example-person.json");
-let testUser = require("./example-data/example-user.json");
-testUser.recommended = exampleMovies;
 
 
 app.post("/login", login);
@@ -133,7 +125,7 @@ app.get("/logout", function(req, res) {
 app.get("/contribute", function(req, res) {
   res.status(200)
   .send(pug.renderFile("views/pages/contribute.pug", {
-    session: session, 
+    session: req.session, 
     title: "Contribute",
     people: []})); //eventual people array for autocompletion
 });
@@ -154,7 +146,7 @@ app.get("/search", function(req, res) {
 app.get("/people/:personid", function(req, res) {
   res.status(200)
   .send(pug.renderFile("views/pages/person.pug", {
-    session: session, 
+    session: req.session, 
     title: testPerson.name, 
     person: testPerson}));
 });
@@ -165,7 +157,7 @@ app.locals.send404 = function(req, res) {
   if(req.accepts("html")) {
     res.status(404)
     .send(pug.renderFile("views/pages/error.pug", {
-      session: session, 
+      session: req.session, 
       title: "404",
       error: "404: Resource Not Found"
     }));
@@ -180,7 +172,7 @@ app.locals.send404 = function(req, res) {
 app.locals.send401 = function(req, res) {
   if(req.accepts("html")) {
     res.status(401).render("pages/error.pug", {
-      session: session, 
+      session: req.session, 
       title: "401",
       error: "401: Non-Authorized Request"
     });
@@ -196,7 +188,7 @@ app.locals.send500 = function(req, res) {
   if(req.accepts("html")) {
     res.status(500)
     .send(pug.renderFile("views/pages/error.pug", {
-      session: session, 
+      session: req.session, 
       title: "500",
       error: "500: Internal Server Error"
     }));

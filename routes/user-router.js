@@ -6,10 +6,6 @@ let User = require("../models/user-model");
 let Review = require("../models/review-model");
 let Connection = require("../models/connection-model");
 
-let testUser = require("../example-data/example-user.json");
-let exampleMovies = require("../movie-data/movie-data-10.json");
-testUser.recommended = exampleMovies;
-
 
 router.get("/:userID", getReviews, getFollowing, sendUser);
 

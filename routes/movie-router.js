@@ -3,12 +3,7 @@ let router = express.Router();
 
 const mongoose = require("mongoose");
 let Movie = require("../models/movie-model");
-let Role = require("../models/role-model");
-let Person = require("../models/person-model");
 
-//dummy session data
-let testUser = require("../example-data/example-user.json");
-let session = {loggedIn: false, user: testUser};
 
 router.get("/", queryParser, loadMovies, sendMovies);
 router.get("/:movieid", sendSingleMovie);
@@ -71,7 +66,7 @@ function sendMovies(req, res, next) {
     let section = {total: res.resultNum, page: req.query.page}
   
     res.status(200).render("pages/movie-list", {
-        session: session, 
+        session: req.session, 
         title: "Search Movies",
         type: req.type, 
         section: section,
@@ -84,7 +79,7 @@ function sendMovies(req, res, next) {
 function sendSingleMovie(req, res) {
     res.status(200)
       .render("../views/pages/movie.pug", {
-        session: session, 
+        session: req.session, 
         title: req.movie.title, 
         movie: req.movie
     });
@@ -94,7 +89,7 @@ function sendSingleMovie(req, res) {
 router.get("/:movieid/reviews", function(req, res) {
     res.status(200)
     .render("../views/pages/review-list", {
-      session: session, 
+      session: req.session, 
       title: "Reviews for " + testMovie.Title, 
       type: "movies", 
       id: testMovie.id,

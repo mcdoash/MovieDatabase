@@ -28,6 +28,9 @@ app.use("/movies", movieRouter);
 let userRouter = require("./routes/user-router");
 app.use("/users", userRouter);
 
+let personRouter = require("./routes/person-router");
+app.use("/people", personRouter);
+
 app.use(express.static("public"));
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
@@ -136,17 +139,6 @@ app.get("/search", function(req, res) {
 });
 
 
-
-/*View a particular person*/
-app.get("/people/:personid", function(req, res) {
-  res.status(200)
-  .send(pug.renderFile("views/pages/person.pug", {
-    session: req.session, 
-    title: testPerson.name, 
-    person: testPerson}));
-});
-
-
 /*Show the 404 page*/
 app.locals.send404 = function(req, res) {
   if(req.accepts("html")) {
@@ -204,13 +196,6 @@ if(req.accepts("html")) {
   }
 });*/
 
-
-/*Calculate a movie's average score*/
-function getAverage(reviews) {
-  let scores = reviews.map(review => (review.score));
-  let avg = scores.reduce((a, b) => a + b) / scores.length;
-  return avg.toFixed(1);
-}
 
 db.on("error", console.error.bind(console, "Connection error."));
 

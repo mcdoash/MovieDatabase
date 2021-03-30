@@ -79,6 +79,7 @@ function createRole(person, movie, type) {
     
     let personObj = peopleList.find(p => p.name === person);
     r.person = personObj._id;
+    roleList.push(r);
 }
 
 //set user's following and watchlist

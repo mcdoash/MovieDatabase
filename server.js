@@ -32,11 +32,6 @@ app.use(express.static("public"));
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
-
-let testMovie = require("./example-data/example-movie.json");
-testMovie.avgRating = getAverage(testMovie.reviews);
-
-
 app.post("/login", login);
 
 

@@ -7,6 +7,7 @@ let Movie = require("../models/movie-model");
 
 router.get("/", queryParser, loadMovies, sendMovies);
 router.get("/:movieid", getPeople, getReviews, sendSingleMovie);
+router.get("/:movieid/reviews", getReviews, sendReviews);
 
 
 /*Get a particular movie*/
@@ -93,6 +94,8 @@ function getPeople(req, res, next) {
     });
 }
 
+//! get only first x
+/*Get a movie's reviews*/
 function getReviews(req, res, next) {
     res.movie.getReviews(function(err, result) {
         if(err) {
@@ -117,22 +120,16 @@ function sendSingleMovie(req, res) {
 }
   
 /*View a particular movie's reviews*/
-router.get("/:movieid/reviews", function(req, res) {
+function sendReviews(req, res) {
     res.status(200)
-    .render("../views/pages/review-list", {
+    .render("pages/review-list", {
       session: req.session, 
-      title: "Reviews for " + testMovie.Title, 
+      title: "Reviews for " + res.movie.title, 
       type: "movies", 
-      id: testMovie.id,
-      average: testMovie.avgRating, 
-      reviewList: testMovie.reviews});
-});
-  
-/*Calculate a movie's average score*/
-function getAverage(reviews) {
-    let scores = reviews.map(review => (review.score));
-    let avg = scores.reduce((a, b) => a + b) / scores.length;
-    return avg.toFixed(1);
+      id: res.movie.id,
+      reviewList: res.movie.reviews
+    });
 }
+
 
 module.exports = router;

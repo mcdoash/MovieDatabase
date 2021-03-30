@@ -23,7 +23,8 @@ let movieSchema = Schema({
     avgRating: {
         type: Number, 
         min: [0, "Average rating must be greater than 0."], 
-        max: [10, "Average rating cannot be larger than 10."]
+        max: [10, "Average rating cannot be larger than 10."],
+        get: a => a.toFixed(1)
     },
     runtime: {
         type: String, 

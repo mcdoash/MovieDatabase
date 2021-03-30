@@ -7,12 +7,13 @@ const Role = require("./models/role-model");
 const Connection = require("./models/connection-model");
 
 const faker = require("faker");
-let movies = require("./movie-data/movie-data-100.json");
+let movies = require("./movie-data/movie-data-1000.json");
 
 
 //build some fake users
+console.log("Creating users")
 let userList = [];
-for(let i=0; i<20; i++) {
+for(let i=0; i<100; i++) {
     let u = new User();
     u.username = faker.internet.userName();
     u.password = faker.internet.password();
@@ -29,8 +30,11 @@ for(let i=0; i<20; i++) {
 }
 userList[0].username = "TestUser";
 userList[0].password = "password";
+console.log("   Created " + userList.length + " users");
+
 
 //get all people from movies
+console.log("Creating people")
 let peopleSet = new Set();
 movies.forEach(movie => {
     movie.Actors.forEach(person => {peopleSet.add(person);});
@@ -46,22 +50,28 @@ peopleSet.forEach(person => {
     p.followers = [];
     peopleList.push(p);
 });
+console.log("   Created " + peopleList.length + " people");
 
 
 //get all movies from data
+console.log("Creating movies")
 let movieList = [];
 let roleList = [];
 
 movies.forEach(movie => {
     let m = new Movie();
     m.title = movie.Title;
-    m.released = movie.Released;
     m.plot = movie.Plot;
     m.rating = movie.Rated;
     m.runtime = movie.Runtime;
     m.genre = movie.Genre;
     m.awards = movie.Awards;
     m.poster = movie.Poster;
+
+    if(movie.Released != "N/A")
+        m.released = movie.Released;
+    else
+        m.released = movie.Year;
 
     //create roles for each person
     movie.Director.forEach(person => {createRole(person, m._id, "director");});
@@ -81,10 +91,12 @@ function createRole(person, movie, type) {
     r.person = personObj._id;
     roleList.push(r);
 }
+console.log("   Created " + movieList.length + " movies and " + roleList.length + " roles");
+
 
 //set user's following and watchlist
+console.log("Creating connections")
 let networkList = [];
-
 userList.forEach(user => {
     let movieNum = Math.floor(Math.random() * 20);
     let moviesAdded = 0;
@@ -129,40 +141,50 @@ userList.forEach(user => {
         }
     }
 });
+console.log("   Created " + networkList.length + " connections");
+
 
 //make some fake reviews
+console.log("Creating reviews")
 let reviewList = [];
-for(let i=0; i<200; i++) {
-    let r = new Review();
 
-    //assign a random movie
-    let x = Math.floor(Math.random() * movieList.length);
-    let movie = movieList[x];
-    r.movie = movie._id;
+movieList.forEach(movie => {
+    //pick a random amount of reviews
+    let n = Math.floor(Math.random() * 30);
+    //let userSet = new Set(); //only one review per person?
+    let totalScore = 0;
 
-    //assign a random user
-    x = Math.floor(Math.random() * userList.length);
-    user = userList[x];
-    r.author = user._id;
-    //add movie to authors watchlist if not already
-    if(!user.moviesWatched.includes(movie))
-        user.moviesWatched.push(movie);
-
-    r.score = Math.floor(Math.random() * 10 + 1);
-
-    //decide review type
-    if(Math.random() > 0.5) {
-        r.summary = faker.lorem.sentence();
-        r.text = faker.lorem.paragraphs($nb = 2);
+    for(let i=0; i<n; i++) {
+        let r = new Review();
+        r.movie = movie._id;
+    
+        //assign a random user
+        let x = Math.floor(Math.random() * userList.length);
+        user = userList[x];
+        r.author = user._id;
+        //add movie to authors watchlist if not already
+        if(!user.moviesWatched.includes(movie))
+            user.moviesWatched.push(movie);
+    
+        r.score = Math.floor(Math.random() * 10 + 1);
+        totalScore += r.score;
+    
+        //decide review type
+        if(Math.random() > 0.5) {
+            r.summary = faker.lorem.sentence();
+            r.text = faker.lorem.paragraphs($nb = 2);
+        }
+        reviewList.push(r);
     }
-    reviewList.push(r);
-}
+    if(n > 0) movie.avgRating = totalScore/n;
+});
+console.log("   Created " + reviewList.length + " reviews");
 
 
 mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true});
 let db = mongoose.connection;
 
-db.on("error", console.error.bind(console, "Connection error."));
+db.on("error", console.error.bind(console, "Connection error"));
 
 db.once("open", function() { 
     mongoose.connection.db.dropDatabase(function(err, result){
@@ -170,36 +192,62 @@ db.once("open", function() {
 			console.log("Error dropping database: " + err);
 			return;
         }
-        console.log("Recreating database.");
+        console.log("\nRecreating database");
+
+        let insertions = 0;
+        let totalInsertions = 6;
 
 		Person.insertMany(peopleList, function(err,result){
             if(err) throw err;
-            console.log("All people saved.");
+            console.log("All people saved");
+            insertions++;
+            if(insertions == totalInsertions)
+                endInit();
         });
 
         Movie.insertMany(movieList, function(err,result){
             if(err) throw err;
-            console.log("All movies saved.");
+            console.log("All movies saved");
+            insertions++;
+            if(insertions == totalInsertions)
+                endInit();
         });
 
         Role.insertMany(roleList, function(err,result){
             if(err) throw err;
-            console.log("All roles saved.");
+            console.log("All roles saved");
+            insertions++;
+            if(insertions == totalInsertions)
+                endInit();
         });
 
         User.insertMany(userList, function(err,result){
             if(err) throw err;
-            console.log("All users saved.");
+            console.log("All users saved");
+            insertions++;
+            if(insertions == totalInsertions)
+                endInit();
         });
 
         Review.insertMany(reviewList, function(err,result){
             if(err) throw err;
-            console.log("All reviews saved.");
+            console.log("All reviews saved");
+            insertions++;
+            if(insertions == totalInsertions)
+                endInit();
         });
 
         Connection.insertMany(networkList, function(err,result){
             if(err) throw err;
-            console.log("All connections saved.");
+            console.log("All connections saved");
+            insertions++;
+            if(insertions == totalInsertions)
+                endInit();
         });
     });
 });
+
+function endInit() {
+    console.log("\nAll resources saved")
+    mongoose.connection.close()
+}

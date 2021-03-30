@@ -34,19 +34,19 @@ block content
             h2 Actors
             each actor in movie.actors
                 .person
-                    a(href="/people/" + actor) #{actor}
+                    a(href="/people/" + actor._id) #{actor.name}
 
         .people
             h2 Directors
             each director in movie.directors
                 .person
-                    a(href="/people/" + director) #{director}
+                    a(href="/people/" + director._id) #{director.name}
 
         .people
             h2 Writers
             each writer in movie.writers
                 .person
-                    a(href="/people/" + writer) #{writer}
+                    a(href="/people/" + writer._id) #{writer.name}
 
     section#reviews
         h2 Reviews
@@ -56,7 +56,7 @@ block content
             if movie.reviews.length
                 //-show first 5 reviews
                 each review in movie.reviews.slice(0, 5)
-                    +review(("/users/" + review.author), review.author, review)
+                    +review(("/users/" + review.author.username), review.author.username, review)
                     
                 a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
             else
@@ -80,5 +80,5 @@ block content
                 button(id="submit-review") Submit
 
     section#similar-movies
-        h2 Movies Similar to #{movie.Title}
+        h2 Movies Similar to #{movie.title}
         +movie-slideshow(movie.similarMovies)

@@ -6,17 +6,17 @@ let Movie = require("../models/movie-model");
 
 
 router.get("/", queryParser, loadMovies, sendMovies);
-router.get("/:movieid", sendSingleMovie);
+router.get("/:movieid", getPeople, getReviews, sendSingleMovie);
 
 
 /*Get a particular movie*/
 router.param("movieid", function(req, res, next, value) {
-    Movie.findById(value, function(err, result) {
-        if(err) {
-            res.redirect("/404");
-            return;
+    Movie.getById(value, function(err, result) {
+        if(err || !result) {
+          req.app.locals.send404(req, res);
+          return;
         }
-        req.movie = result;
+        res.movie = result;
         next();
         return;
     });
@@ -75,13 +75,44 @@ function sendMovies(req, res, next) {
 }
   
 
+function getPeople(req, res, next) {
+    res.movie.getPeople(function(err, results) {
+        if(err) console.log(err);
+
+        let d = results.filter(role => role.type === "director");
+        res.movie.directors = d.map(role => role.person)
+
+        let w = results.filter(role => role.type === "writer");
+        res.movie.writers = w.map(role => role.person)
+
+        let s = results.filter(role => role.type === "actor");
+        res.movie.actors = s.map(role => role.person)
+
+        next();
+        return;
+    });
+}
+
+function getReviews(req, res, next) {
+    res.movie.getReviews(function(err, result) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+          }
+          res.movie.reviews = result;
+          next();
+          return;
+    });
+}
+
 /*Show a particular movie*/
 function sendSingleMovie(req, res) {
     res.status(200)
       .render("../views/pages/movie.pug", {
         session: req.session, 
-        title: req.movie.title, 
-        movie: req.movie
+        title: res.movie.title, 
+        movie: res.movie
     });
 }
   

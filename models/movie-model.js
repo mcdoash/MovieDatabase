@@ -48,6 +48,12 @@ let movieSchema = Schema({
 });
 
 
+movieSchema.statics.getById = function(id, callback) {
+    this.findById(id)
+    .populate({path: "similarMovies", select: "id poster title"})
+    .exec(callback);
+}
+
 /*Search query for all valid search params*/
 movieSchema.query.filterMovies = function(params) {
 	return this.where("title").regex(new RegExp(".*" + params.title + ".*", "i"))
@@ -82,6 +88,20 @@ movieSchema.statics.getMovieNum = function(params, callback) {
     .countDocuments()
 	.exec(callback);
 }
+
+movieSchema.methods.getPeople = function(callback){
+	this.model("Role").find()
+    .where("movie").equals(this._id)
+	.populate([{path: "person", select: "id name"}])
+	.exec(callback);
+};
+
+movieSchema.methods.getReviews = function(callback){
+	this.model("Review").find()
+    .where("movie").equals(this._id)
+	.populate([{path: "author", select: "id username"}])
+	.exec(callback);
+};
 
 movieSchema.statics.getActors = function(params, callback) {
     console.log(params);

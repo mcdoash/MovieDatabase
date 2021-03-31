@@ -19,12 +19,6 @@ let userSchema = Schema({
     moviesWatched: {
         type: [{type: Schema.Types.ObjectId, ref: "Movie"}]
     },
-    usersFollowed: {
-        type: [{type: Schema.Types.ObjectId, ref: "User"}]
-    },
-    peopleFollowed: {
-        type: [{type: Schema.Types.ObjectId, ref: "Person"}]
-    },
     followers: {
         type: [{type: Schema.Types.ObjectId, ref: "User"}]
     },

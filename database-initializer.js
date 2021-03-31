@@ -124,7 +124,7 @@ userList.forEach(user => {
         }
     }
 
-    let userNum = Math.floor(Math.random() * userList.length);
+    let userNum = Math.floor(Math.random() * 30);
     let usersAdded = 0;
 
     while(usersAdded < userNum) {

@@ -4,8 +4,8 @@ mixin css(name)
 mixin script(name)
     script(type="text/javascript", src="/scripts/" + name + ".js")
 
-mixin followBtn
-    button.shadow
+mixin followBtn(type, follower, followee)
+    button.shadow(onclick="startFollowing('" + type + "', '" + follower + "', '" + followee + "')")
         i(class="icon fas fa-plus")
         |  Follow
 

@@ -14,7 +14,12 @@ router.get("/:userID/watchlist", getWatchlist, sendWatchlist);
 router.get("/:userID/reviews", getReviews, sendReviewList);
 router.get("/:userID/reviews/:reviewID", getOneReview, sendSingleReview);
 
-router.delete("/:userID/followlist/:followeeID", auth, removeFollow);
+
+router.put("/:userID/followedUser/:followeeID", auth, addFollowedUser);
+router.delete("/:userID/followedUser/:followeeID", auth, removeFollow);
+
+router.put("/:userID/followedPeople/:followeeID", auth, addFollowedPerson);
+router.delete("/:userID/followedPeople/:followeeID", auth, removeFollow);
 
 
 /*Get a particular user*/
@@ -143,6 +148,29 @@ function sendSingleReview(req, res) {
     type: "users", 
     id: res.user.username, 
     reviewList: [res.review]
+  });
+}
+
+
+function addFollowedPerson(req, res, next) {
+  Connection.addFollow("Person", res.user._id, req.params.followeeID, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.sendStatus(200);
+  });
+}
+
+function addFollowedUser(req, res, next) {
+  Connection.addFollow("User", res.user._id, req.params.followeeID, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.sendStatus(200);
   });
 }
 

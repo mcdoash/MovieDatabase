@@ -2,11 +2,13 @@ extends ../partials/layout
 
 block css
     +css("people")
+block scripts
+    +script("follow")
 
 block content
     h1 #{person.name}
     if session.loggedIn
-        +followBtn
+        +followBtn("person", session.user.username, person._id)
 
     section#works(class="columns")
         if person.moviesDirected.length > 0

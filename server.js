@@ -5,7 +5,13 @@ const pug = require("pug");
 app.set("view engine", "pug");
 
 const mongoose = require("mongoose");
-mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true});
+mongoose.connect("mongodb://localhost/moviedb", {
+  useNewUrlParser: true, 
+  useUnifiedTopology: 
+  true, useCreateIndex: true,
+  useFindAndModify: false
+});
+
 let db = mongoose.connection;
 
 let User = require("./models/user-model");
@@ -57,16 +63,28 @@ function sendIndex(req, res) {
 }
 
 function sendHomepage(req, res) {
-  //change to recs
-  Movie.getPopular(function(err, result) {
-    if(err) console.log(err);
-    res.status(200).render("pages/homepage", {
-      session: req.session, 
-      title: "Movie Database", 
-      user: req.session.user,
-      recs: result
+  User.getInfo(req.session.username, function(err, user) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    //change to recs
+    Movie.getPopular(function(err, result) {
+      if(err) {
+        console.log(err);
+        req.app.locals.send500(req, res);
+        return;
+      }
+      res.status(200).render("pages/homepage", {
+        session: req.session, 
+        title: "Movie Database", 
+        user: user,
+        recs: result
+      });
     });
   });
+  
 }
 
 /*Get login page*/
@@ -85,12 +103,12 @@ function login(req, res) {
     return;
   }
   
-  User.login(req.body.username, req.body.password, function(err, user) {
+  User.login(req.body.username, req.body.password, function(err, result) {
     if(err) console.log(err);
-    if(user) {
+    if(result) {
       req.session.loggedIn = true;
-      req.session.user = user;
-      console.log(user.username + " logged in.")
+      req.session.username = result.username;
+      console.log(req.session.username + " logged in.")
       res.statusCode = 200;
       res.redirect("/"); 
       return;
@@ -106,7 +124,7 @@ function login(req, res) {
 app.get("/logout", function(req, res) {
   //simulate logging off user
   if(req.session.loggedIn) {
-    console.log(req.session.user.username + " logged off.");
+    console.log(req.session.username + " logged off.");
     req.session.destroy();
 
     res.statusCode = 200;
@@ -119,13 +137,22 @@ app.get("/logout", function(req, res) {
 });
 
 
+//!! only logged in users
 /*View the contribution page*/
 app.get("/contribute", function(req, res) {
-  res.status(200)
-  .send(pug.renderFile("views/pages/contribute.pug", {
-    session: req.session, 
-    title: "Contribute",
-    people: []})); //eventual people array for autocompletion
+  User.getType(req.session.username, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.status(200)
+    .send(pug.renderFile("views/pages/contribute.pug", {
+      session: req.session,
+      userType: result.type, 
+      title: "Contribute",
+      people: []})); //eventual people array for autocompletion
+    });
 });
 
 

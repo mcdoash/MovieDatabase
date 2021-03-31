@@ -8,6 +8,7 @@ let Connection = require("../models/connection-model");
 
 
 router.get("/:userID", getReviews, getFollowing, sendUser);
+router.patch("/:userID", auth, changeUserType);
 
 router.get("/:userID/watchlist", getWatchlist, sendWatchlist);
 
@@ -36,13 +37,31 @@ router.param("userID", function(req, res, next, value) {
 });
 
 function auth(req, res, next) {
-  if(!req.session.loggedIn || req.session.user._id != res.user._id) {
+  if(!req.session.loggedIn || req.session.username != res.user.username) {
     req.app.locals.send401(req, res);
     return;
   }
   else next();
   return;
 }
+
+
+function changeUserType(req, res, next) {
+  let newType = "contributor"
+  if(res.user.type == "contributor")
+    newType = "regular";
+
+  res.user.changeType(newType, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.user = result;
+    res.sendStatus(200);
+  });
+}
+
 
 function getOneReview(req, res, next) {
   Review.getReview(req.params.reviewID, function(err, results) {
@@ -79,7 +98,7 @@ function getFollowing(req, res, next) {
     res.user.peopleFollowed = results.map(result => result.followee);
 
     //get followed users if viewing own profile
-    if(req.session.loggedIn && req.session.user._id == res.user._id) {
+    if(req.session.loggedIn && req.session.username == res.user.username) {
       res.user.getUsersFollowed(function(err, results) {
         if(err) {
           console.log(err);

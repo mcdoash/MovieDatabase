@@ -23,7 +23,7 @@ html(lang="en")
                         i(class="icon fas fa-user-circle")
                         | Account
                         #account.drop-content
-                            a(href="/users/" + session.user.username) View Profile
+                            a(href="/users/" + session.username) View Profile
                             a(href="/logout") Sign Out
                             
                 else

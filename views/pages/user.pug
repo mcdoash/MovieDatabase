@@ -24,7 +24,7 @@ mixin followCol(list)
 mixin followLink(removeBtns, type, href, id, name, link) 
     if removeBtns
         .col-link
-            button.remove(onclick="stopFollowing('" + type + "', '" + session.user.username + "', '" + id + "')")
+            button.remove(onclick="stopFollowing('" + type + "', '" + session.username + "', '" + id + "')")
                 i(class="icon fas fa-minus-circle")
             a(href=href + link) #{name}
     else 
@@ -35,19 +35,21 @@ block css
     +css("user")
 block scripts
     +script("follow")
+    +script("user")
 
 block content
     //-placeholder for handling sessions/current user profile
     - let ownProfile = false
-    if session.loggedIn && session.user.username == user.username
+    if session.loggedIn && session.username == user.username
         - ownProfile = true
     
     if ownProfile
         h1 Your Profile
-        if user.type == "regular"
-            button.shadow Become a Contributor
-        else
-            button.shadow Become a Regular User
+        button.shadow(onclick="changeType('" + user.username + "')") 
+            if user.type == "regular"
+                | Become a Contributor
+            else
+                | Become a Regular User
     else
         h1 #{user.username}
         if session.loggedIn

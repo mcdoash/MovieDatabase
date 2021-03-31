@@ -19,9 +19,6 @@ let userSchema = Schema({
     moviesWatched: {
         type: [{type: Schema.Types.ObjectId, ref: "Movie"}]
     },
-    followers: {
-        type: [{type: Schema.Types.ObjectId, ref: "User"}]
-    },
     alerts: [{
         id: {
             type: String,
@@ -50,6 +47,11 @@ userSchema.statics.findByUsername = function(username, callback) {
     .exec(callback);
 }
 
+userSchema.methods.changeType = function(type, callback) {
+    this.type = type;
+    this.save(callback);
+}
+
 userSchema.methods.populateMovies = function(callback) {
     this.populate({path: "moviesWatched", select: "-plot -similarMovies"})
     .execPopulate(callback);
@@ -73,8 +75,25 @@ userSchema.methods.getUsersFollowed = function(callback){
 };
 
 userSchema.statics.login = function(username, password, callback) {
-    this.findOne({$and: [{username: username}, {password: password}]}, callback);
+    this.findOne()
+    .where("username").equals(username)
+    .where("password").equals(password)
+    .select("username")
+    .exec(callback);
 }
 
+userSchema.statics.getInfo = function(username, callback) {
+    this.findOne()
+    .where("username").equals(username)
+    .select("username alerts type")
+    .exec(callback);
+}
+
+userSchema.statics.getType = function(username, callback) {
+    this.findOne()
+    .where("username").equals(username)
+    .select("type")
+    .exec(callback);
+}
 
 module.exports = mongoose.model("User", userSchema);

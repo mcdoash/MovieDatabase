@@ -8,7 +8,7 @@ block content
         section#error
             h1 You must be a user to contribute!
             p User's can choose to contribute to our database by adding a new person or movie.
-    else if session.user.type != "contributor"
+    else if userType != "contributor"
         section#error
             h1 You must be a contributor to continue.
             button.shadow Become a contributor

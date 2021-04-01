@@ -355,6 +355,10 @@ h1 {
   padding: 4% 2% 0;
 }
 
+#content {
+  overflow: hidden;
+}
+
 section {
   padding: 2% 4%;
 }
@@ -374,6 +378,7 @@ section#contribute {
   display: flex;
   flex-wrap: wrap;
   overflow: hidden;
+  overflow: visible;
 }
 
 section#contribute .type {
@@ -391,4 +396,25 @@ section#contribute .type form {
 
 section#contribute .type form .form-section:not(:last-of-type) {
   margin-bottom: 2%;
+}
+
+section#contribute .type form .input-section {
+  display: inline-block;
+  position: relative;
+}
+
+section#contribute .type form .input-section .results {
+  max-height: 200px;
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  overflow-y: scroll;
+  background-color: #fcfcfc;
+}
+
+section#contribute .type form .input-section .results .result {
+  padding: 4% 2%;
+  font-size: 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid #aaaaaa;
 }

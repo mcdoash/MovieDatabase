@@ -2,6 +2,8 @@
 
 h1 {padding: 4% 2% 0;}
 
+#content {overflow: hidden;}
+
 section {
     padding: 2% 4%;
 
@@ -12,6 +14,7 @@ section {
     }
     &#contribute {
         @include flex;
+        overflow: visible;
 
         .type {
             flex: 1 1 0;
@@ -23,6 +26,26 @@ section {
 
                 .form-section:not(:last-of-type) {
                     margin-bottom: 2%;
+                }
+                .input-section {
+                    display: inline-block;
+                    position: relative;
+
+                    .results {
+                        max-height: 200px;
+                        position: absolute;
+                        left: 0;
+                        z-index: 1;
+                        overflow-y: scroll;
+                        background-color: #fcfcfc;
+                        
+                        .result {
+                            padding: 4% 2%;
+                            font-size: 1rem;
+                            cursor: pointer;
+                            border-bottom: 1px solid #aaaaaa;
+                        }
+                    }
                 }
             }
         }

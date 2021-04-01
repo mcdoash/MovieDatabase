@@ -3,6 +3,9 @@ extends ../partials/layout
 block css
     +css("contribute")
 
+block scripts
+    +script("contribute")
+
 block content
     if !session.loggedIn
         section#error
@@ -25,39 +28,45 @@ block content
 
             .type
                 h2 Add a Movie
-                form.standard(name="add-movie") 
+                form.standard(id="add-movie" name="add-movie") 
                     .form-section
                         label.required(for="title") Title:
-                        input(id="title" type="text" name="title" required)
+                        input(id="title" type="text" name="title" required value="New Movie")
 
                     .form-section
                         label.required(for="released") Release Date:
-                        input(id="released" type="date" name="released" required)
+                        input(id="released" type="date" name="released" required value="2020-01-01")
 
                     .form-section
                         label.required(for="runtime") Runtime:
-                        input(id="runtime" type="number" name="runtime" min="0" step="1" required)
+                        input(id="runtime" type="number" name="runtime" min="0" step="1" required value="100")
 
                     .form-section
                         label.required(for="plot") Plot:
                         textarea(id="plot" name="plot" rows="5" cols="33" required)
+                            | this is a test plot
 
                     .form-section
                         label.required(for="genre") Genres:
-                        input(id="genre" type="text" name="genre" required)
+                        input(id="genre" type="text" name="genre" required value="genre1, genre 2")
 
-                    //-autocompletion for people will be implemented later
                     .form-section
                         label.required(for="writers") Writers:
-                        input(id="writers" type="text" name="writers" required)
+                        .input-section
+                            input(id="writers" type="text" name="writers" required value="writer 1, writer 2")
+                            .results
 
                     .form-section
                         label.required(for="directors") Directors:
-                        input(id="directors" type="text" name="directors" required)
+                        .input-section
+                            input(id="directors" type="text" name="directors" required value="director 1, director 2")
+                            .results
 
                     .form-section
                         label.required(for="actors") Actors:
-                        input(id="actors" type="text" name="actors" required)
+                        .input-section#actor-input
+                            input(id="actors" type="text" name="actors" required value="actor 1, actor 2, actor 3, actor 4")
+                            .results
 
                     //- may add other fields such as poster later
                         .form-section
@@ -65,4 +74,7 @@ block content
                             input(type="file" id="poster" name="poster")
 
                     .form-section
-                        button Add
+                        button(type="submit") Add
+
+    script.
+        var people = !{JSON.stringify(people)}

@@ -16,6 +16,7 @@ let db = mongoose.connection;
 
 let User = require("./models/user-model");
 let Movie = require("./models/movie-model");
+let Person = require("./models/person-model");
 
 
 const session = require("express-session");
@@ -42,6 +43,7 @@ app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
 app.post("/login", login);
+app.get("/contribute", getPeople, sendContribute);
 
 
 /* Get Homepage */
@@ -137,23 +139,36 @@ app.get("/logout", function(req, res) {
 });
 
 
+function getPeople(req, res, next) {
+  Person.getPeople(function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.people = result;
+    next();
+    return;
+  })
+}
+
 //!! only logged in users
 /*View the contribution page*/
-app.get("/contribute", function(req, res) {
+function sendContribute(req, res) {
   User.getType(req.session.username, function(err, result) {
     if(err) {
       console.log(err);
       req.app.locals.send500(req, res);
       return;
     }
-    res.status(200)
-    .send(pug.renderFile("views/pages/contribute.pug", {
+    res.status(200).render("pages/contribute", {
       session: req.session,
       userType: result.type, 
       title: "Contribute",
-      people: []})); //eventual people array for autocompletion
+      people: res.people
     });
-});
+  });
+}
 
 
 /*View the advanced search page*/

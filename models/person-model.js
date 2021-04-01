@@ -9,12 +9,15 @@ let personSchema = Schema({
     },
     topCollabs: {
        type: [{type: Schema.Types.ObjectId, ref: "Person"}]
-    },
-    followers: {
-       type: [Schema.Types.ObjectId],
-       ref: "User"
     }
 });
+
+
+personSchema.statics.getPeople = function(callback) {
+    this.find({}, {"_id": 0})
+    .select("name")
+    .exec(callback);
+}
 
 personSchema.statics.getPerson = function(id, callback) {
     this.findById(id)

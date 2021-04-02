@@ -19,6 +19,20 @@ personSchema.statics.getPeople = function(callback) {
     .exec(callback);
 }
 
+personSchema.statics.checkPeople = function(people, callback) {
+    this.find()
+    .where("name").equals(people)
+    .select("_id")
+    .exec(callback);
+}
+
+personSchema.statics.searchPeople = function(value, callback) {
+    this.find({}, {"_id": 0})
+    .where("name").regex(new RegExp("^" + value, "i"))
+    .select("name")
+    .exec(callback);
+}
+
 personSchema.statics.getPerson = function(id, callback) {
     this.findById(id)
     .populate("topCollabs")

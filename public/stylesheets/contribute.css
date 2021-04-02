@@ -416,7 +416,7 @@ section#contribute .type form .input-section {
 }
 
 section#contribute .type form .input-section input {
-  width: 45%;
+  width: 100%;
 }
 
 section#contribute .type form .input-section .results {

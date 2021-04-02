@@ -169,5 +169,14 @@ movieSchema.methods.hasActor = function(actor, callback) {
     });
 }
 
+movieSchema.methods.createRoles = function(people, callback) {
+    let roles = [];
+    people.writers.forEach(person => roles.push({movie: this._id, person: person._id, type: "writer"}));
+    people.directors.forEach(person => roles.push({movie: this._id, person: person._id, type: "director"}));
+    people.actors.forEach(person => roles.push({movie: this._id, person: person._id, type: "actor"}));
+
+    this.model("Role").create(roles, callback);
+}
+
 
 module.exports = mongoose.model("Movie", movieSchema);

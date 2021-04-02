@@ -398,18 +398,36 @@ section#contribute .type form .form-section:not(:last-of-type) {
   margin-bottom: 2%;
 }
 
+section#contribute .type form .icon.add-person {
+  cursor: pointer;
+  color: #444444;
+  background-color: #dddddd;
+  transition: opacity 0.5s linear;
+}
+
+section#contribute .type form .icon.add-person:hover {
+  opacity: 0.5;
+}
+
 section#contribute .type form .input-section {
-  display: inline-block;
+  width: 100%;
+  margin-top: 1%;
   position: relative;
 }
 
+section#contribute .type form .input-section input {
+  width: 45%;
+}
+
 section#contribute .type form .input-section .results {
+  width: 100%;
   max-height: 200px;
   position: absolute;
   left: 0;
   z-index: 1;
   overflow-y: scroll;
   background-color: #fcfcfc;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25);
 }
 
 section#contribute .type form .input-section .results .result {

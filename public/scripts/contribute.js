@@ -1,20 +1,16 @@
-document.getElementById("add-movie").addEventListener("submit", submit);
+document.getElementById("add-person").addEventListener("submit", submitPerson);
+document.getElementById("add-movie").addEventListener("submit", submitMovie);
 
 let personInput = document.getElementsByClassName("person");
 for(let i=0; i<personInput.length; i++) {
     personInput[i].addEventListener("input", autofillPeople);
 }
-/*
+
+//add event listeners for 
 let sections = document.getElementsByClassName("input-section");
 for(let i=0; i<sections.length; i++) {
     sections[i].addEventListener("mouseleave", closeResults);
 }
-*/
-let personAdder = document.getElementsByClassName("add-person");
-for(let i=0; i<personAdder.length; i++) {
-    personAdder[i].addEventListener("click", addPersonInput);
-}
-
 
 /*Check if any people match current input*/
 function autofillPeople() {
@@ -86,8 +82,7 @@ function addPersonInput() {
     this.parentElement.appendChild(newInput);
 }
 
-
-function submit(){
+function submitMovie(){
     event.preventDefault();
     let data = formatData(new FormData(event.target));
     console.log(data);
@@ -130,4 +125,31 @@ function formatData(data) {
     dataObj.actors = dataObj.actors.split(", ");
 
     return JSON.stringify(dataObj);
+}
+
+function submitPerson(){
+    event.preventDefault();
+    let person = {};
+    person.name = document.forms["add-person"]["name"].value;
+    console.log(JSON.stringify(person));
+    
+	let req = new XMLHttpRequest();
+	req.onreadystatechange = function() {
+        if(this.readyState == 4) {
+            //redirect to new movie page
+            if(this.status == 201){
+                let personID = JSON.parse(this.responseText).id;
+
+                alert("Successfully created person.")
+                window.location.href = "/people/" + personID;
+            }
+            else {
+                let error = JSON.parse(this.responseText).error;
+                alert(error);
+            }
+		}
+	}
+	req.open("POST", "/people");
+	req.setRequestHeader("Content-Type", "application/json");
+	req.send(JSON.stringify(person));
 }

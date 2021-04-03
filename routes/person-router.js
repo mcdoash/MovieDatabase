@@ -4,7 +4,12 @@ let router = express.Router();
 const mongoose = require("mongoose");
 let Person = require("../models/person-model");
 
+router.use(express.json());
+router.use(express.urlencoded({extended: true}));
+
 router.get("/", sendPeople);
+router.post("/", createPerson); //auth
+
 router.get("/:personid", getRoles, sendPerson);
 
 /*Get a particular person*/
@@ -60,12 +65,23 @@ function getRoles(req, res, next) {
 
 /*View a particular person*/
 function sendPerson(req, res) {
-    res.status(200).render("pages/person", {
-      session: req.session, 
-      title: res.person.name, 
-      person: res.person
-    });
-  }
+  res.status(200).render("pages/person", {
+    session: req.session, 
+    title: res.person.name, 
+    person: res.person
+  });
+}
   
+function createPerson(req, res) {
+  Person.create(req.body, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    console.log("Created person " + req.body.name + ".")
+    res.status(201).send({id: result._id});
+  });
+}
 
 module.exports = router;

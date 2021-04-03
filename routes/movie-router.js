@@ -9,6 +9,7 @@ router.use(express.json());
 router.use(express.urlencoded({extended: true}));
 
 router.get("/", queryParser, loadMovies, sendMovies);
+//auth
 router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie);
 
 router.get("/:movieid", getPeople, getReviews, sendSingleMovie);
@@ -83,8 +84,11 @@ function sendMovies(req, res, next) {
 
 function getPeople(req, res, next) {
     res.movie.getPeople(function(err, results) {
-        if(err) console.log(err);
-        console.log(results);
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
 
         let d = results.filter(role => role.type === "director");
         res.movie.directors = d.map(role => role.person)
@@ -196,7 +200,7 @@ function saveMovie(req, res, next) {
             return;
         }
         res.movie = result;
-        console.log(result);
+        console.log("New movie '" + result.title + "' created.");
         next();
         return;
     });
@@ -205,11 +209,14 @@ function saveMovie(req, res, next) {
 function createRoles(req, res, next) {
     res.movie.createRoles(res.people, function(err, result) {
         if(err) {
-            //!! delete movie
             console.log(err);
-            req.app.locals.send500(req, res);
-            return;
+            Movie.findByIdAndDelete(res.movie._id, function(err, result) {
+                if(err) console.log(err);
+                req.app.locals.send500(req, res);
+                return;
+            });
         }
+        console.log(result.length + " roles created.");
         next();
         return;
     });

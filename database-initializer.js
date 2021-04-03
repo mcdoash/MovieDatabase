@@ -7,7 +7,7 @@ const Role = require("./models/role-model");
 const Connection = require("./models/connection-model");
 
 const faker = require("faker");
-let movies = require("./movie-data/movie-data-1000.json");
+let movies = require("./movie-data/movie-data-2500.json");
 
 
 //build some fake users
@@ -54,7 +54,7 @@ console.log("   Created " + peopleList.length + " people");
 
 
 //get all movies from data
-console.log("Creating movies")
+console.log("Creating movies & roles");//progress?
 let movieList = [];
 let roleList = [];
 
@@ -199,7 +199,7 @@ db.once("open", function() {
 
 		Person.insertMany(peopleList, function(err,result){
             if(err) throw err;
-            console.log("All people saved");
+            console.log("   All people saved");
             insertions++;
             if(insertions == totalInsertions)
                 endInit();
@@ -207,7 +207,7 @@ db.once("open", function() {
 
         Movie.insertMany(movieList, function(err,result){
             if(err) throw err;
-            console.log("All movies saved");
+            console.log("   All movies saved");
             insertions++;
             if(insertions == totalInsertions)
                 endInit();
@@ -215,7 +215,7 @@ db.once("open", function() {
 
         Role.insertMany(roleList, function(err,result){
             if(err) throw err;
-            console.log("All roles saved");
+            console.log("   All roles saved");
             insertions++;
             if(insertions == totalInsertions)
                 endInit();
@@ -223,7 +223,7 @@ db.once("open", function() {
 
         User.insertMany(userList, function(err,result){
             if(err) throw err;
-            console.log("All users saved");
+            console.log("   All users saved");
             insertions++;
             if(insertions == totalInsertions)
                 endInit();
@@ -231,7 +231,7 @@ db.once("open", function() {
 
         Review.insertMany(reviewList, function(err,result){
             if(err) throw err;
-            console.log("All reviews saved");
+            console.log("   All reviews saved");
             insertions++;
             if(insertions == totalInsertions)
                 endInit();
@@ -239,7 +239,7 @@ db.once("open", function() {
 
         Connection.insertMany(networkList, function(err,result){
             if(err) throw err;
-            console.log("All connections saved");
+            console.log("   All connections saved");
             insertions++;
             if(insertions == totalInsertions)
                 endInit();

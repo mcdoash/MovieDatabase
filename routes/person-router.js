@@ -4,6 +4,12 @@ let router = express.Router();
 const mongoose = require("mongoose");
 let Person = require("../models/person-model");
 
+router.use(express.json());
+router.use(express.urlencoded({extended: true}));
+
+router.get("/", sendPeople);
+router.post("/", createPerson); //auth
+
 router.get("/:personid", getRoles, sendPerson);
 
 /*Get a particular person*/
@@ -19,6 +25,23 @@ router.param("personid", function(req, res, next, value) {
     });
   });
 
+
+function sendPeople(req, res, next) {
+  let value = req.query.matching;
+  if(!value) value = {};
+
+  Person.searchPeople(value, function(err, results) {
+    if(err) {
+        console.log(err);
+        req.app.locals.send500(req, res);
+        return;
+    }
+    res.people = results.map(result => result.name);
+    res.status(200).send({results: res.people});
+  });
+}
+
+
 function getRoles(req, res, next) {
     res.person.getRoles(function(err, results) {
         if(err) {
@@ -27,13 +50,13 @@ function getRoles(req, res, next) {
             return;
         }
         let d = results.filter(role => role.type === "director");
-        res.person.moviesDirected = d.map(role => role.movie)
+        res.person.moviesDirected = d.map(role => role.movie);
 
         let w = results.filter(role => role.type === "writer");
-        res.person.moviesWritten = w.map(role => role.movie)
+        res.person.moviesWritten = w.map(role => role.movie);
 
         let s = results.filter(role => role.type === "actor");
-        res.person.moviesStarred = s.map(role => role.movie)
+        res.person.moviesStarred = s.map(role => role.movie);
 
         next();
         return;
@@ -42,12 +65,23 @@ function getRoles(req, res, next) {
 
 /*View a particular person*/
 function sendPerson(req, res) {
-    res.status(200).render("pages/person", {
-      session: req.session, 
-      title: res.person.name, 
-      person: res.person
-    });
-  }
+  res.status(200).render("pages/person", {
+    session: req.session, 
+    title: res.person.name, 
+    person: res.person
+  });
+}
   
+function createPerson(req, res) {
+  Person.create(req.body, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    console.log("Created person " + req.body.name + ".")
+    res.status(201).send({id: result._id});
+  });
+}
 
 module.exports = router;

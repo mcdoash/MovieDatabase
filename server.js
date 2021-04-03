@@ -43,7 +43,7 @@ app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
 app.post("/login", login);
-app.get("/contribute", getPeople, sendContribute);
+app.get("/contribute", sendContribute);
 
 
 /* Get Homepage */
@@ -139,20 +139,7 @@ app.get("/logout", function(req, res) {
 });
 
 
-function getPeople(req, res, next) {
-  Person.getPeople(function(err, result) {
-    if(err) {
-      console.log(err);
-      req.app.locals.send500(req, res);
-      return;
-    }
-    res.people = result;
-    next();
-    return;
-  })
-}
-
-//!! only logged in users
+//!! only logged in users - auth
 /*View the contribution page*/
 function sendContribute(req, res) {
   User.getType(req.session.username, function(err, result) {
@@ -164,8 +151,7 @@ function sendContribute(req, res) {
     res.status(200).render("pages/contribute", {
       session: req.session,
       userType: result.type, 
-      title: "Contribute",
-      people: res.people
+      title: "Contribute"
     });
   });
 }
@@ -176,8 +162,8 @@ app.get("/search", function(req, res) {
   res.status(200)
   .send(pug.renderFile("views/pages/search.pug", {
     session: req.session, 
-    title: "Advanced Search",
-    people: []})); //people array for autocompletion
+    title: "Advanced Search"
+  }));
 });
 
 

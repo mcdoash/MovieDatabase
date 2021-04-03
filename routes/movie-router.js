@@ -3,9 +3,14 @@ let router = express.Router();
 
 const mongoose = require("mongoose");
 let Movie = require("../models/movie-model");
+let Person = require("../models/person-model");
 
+router.use(express.json());
+router.use(express.urlencoded({extended: true}));
 
 router.get("/", queryParser, loadMovies, sendMovies);
+router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie);
+
 router.get("/:movieid", getPeople, getReviews, sendSingleMovie);
 router.get("/:movieid/reviews", getReviews, sendReviews);
 
@@ -79,6 +84,7 @@ function sendMovies(req, res, next) {
 function getPeople(req, res, next) {
     res.movie.getPeople(function(err, results) {
         if(err) console.log(err);
+        console.log(results);
 
         let d = results.filter(role => role.type === "director");
         res.movie.directors = d.map(role => role.person)
@@ -112,7 +118,7 @@ function getReviews(req, res, next) {
 /*Show a particular movie*/
 function sendSingleMovie(req, res) {
     res.status(200)
-      .render("../views/pages/movie.pug", {
+    .render("../views/pages/movie.pug", {
         session: req.session, 
         title: res.movie.title, 
         movie: res.movie
@@ -131,5 +137,86 @@ function sendReviews(req, res) {
     });
 }
 
+/*Make sure all inputed people names are real people*/
+function checkPeople(req, res, next) {
+    res.people = {};
+
+    //check and get writers
+    Person.checkPeople(req.body.writers, function(err, result) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
+        if(result.length != req.body.writers.length) {
+            res.status(400).send({error: "Invalid writer input."})
+            return
+        }
+        res.people.writers = result;
+
+        //check and get directors
+        Person.checkPeople(req.body.directors, function(err, result) {
+            if(err) {
+                console.log(err);
+                req.app.locals.send500(req, res);
+                return;
+            }
+            if(result.length != req.body.directors.length) {
+                res.status(400).send({error: "Invalid director input."})
+                return
+            }
+            res.people.directors = result;
+
+            //check and get actors
+            Person.checkPeople(req.body.actors, function(err, result) {
+                if(err) {
+                    console.log(err);
+                    req.app.locals.send500(req, res);
+                    return;
+                }
+                if(result.length != req.body.actors.length) {
+                    res.status(400).send({error: "Invalid actor input."})
+                    return
+                }
+                res.people.actors = result;
+                next();
+                return;
+            });
+        });
+    });
+}
+
+
+//similar movies
+function saveMovie(req, res, next) {
+    Movie.create(req.body, function(err, result) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
+        res.movie = result;
+        console.log(result);
+        next();
+        return;
+    });
+}
+
+function createRoles(req, res, next) {
+    res.movie.createRoles(res.people, function(err, result) {
+        if(err) {
+            //!! delete movie
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
+        next();
+        return;
+    });
+}
+
+function sendNewMovie(req, res) {
+    res.status(201).send({id: res.movie._id});
+}
 
 module.exports = router;

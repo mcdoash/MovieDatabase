@@ -20,11 +20,11 @@ block content
         section#contribute
             .type
                 h2 Add a Person
-                form.standard(name="add-person") 
+                form.standard(id="add-person" name="add-person") 
                     .form-section
                         label.required(for="name") Person's Name:
                         input(id="name" type="text" name="name" required)
-                        button Add
+                        button(type="submit") Add
 
             .type
                 h2 Add a Movie
@@ -52,21 +52,20 @@ block content
 
                     .form-section
                         label.required(for="writers") Writers:
-                        i.icon.add-person.fas.fa-plus-circle
                         .input-section
-                            input.person(id="writers" type="text" name="writers" list="writer-list" required value="writer 1")
-                            datalist#writer-list
+                            input.person(id="writers" type="text" name="writers" required)
+                            .results
 
                     .form-section
                         label.required(for="directors") Directors:
                         .input-section
-                            input.person(id="directors" type="text" name="directors" required value="director 1")
+                            input.person(id="directors" type="text" name="directors" required)
                             .results
 
                     .form-section
                         label.required(for="actors") Actors:
                         .input-section
-                            input.person(id="actors" type="text" name="actors" required value="actor 1")
+                            input.person(id="actors" type="text" name="actors" required)
                             .results
 
                     //- may add other fields such as poster later
@@ -76,6 +75,3 @@ block content
 
                     .form-section
                         button(type="submit") Add
-
-    script.
-        var people = !{JSON.stringify(people)}

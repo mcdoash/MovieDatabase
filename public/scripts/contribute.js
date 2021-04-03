@@ -110,13 +110,7 @@ function submitMovie(){
 function formatData(data) {
     //turn formdata into object
     var dataObj = {};
-    data.forEach((value, key) => {
-        console.log(key + ": " + value);
-        console.log();
-        dataObj[key] = value;
-    });
-    console.log(dataObj);
-    console.log("\n\n");
+    data.forEach((value, key) => dataObj[key] = value);
 
     //convert values to arrays
     dataObj.genre = dataObj.genre.split(", ");

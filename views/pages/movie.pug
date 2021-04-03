@@ -2,6 +2,8 @@ extends ../partials/layout
 
 block css
     +css("movie")
+block scripts
+    +script("reviews")
 
 block content
     section#movie-info
@@ -12,7 +14,7 @@ block content
         #info
             h1 #{movie.title} <span>(#{movie.released.getFullYear()})</span>
             
-            if movie.rating != "Not Rated" && movie.rating != "Approved"
+            if movie.rating != "Not Rated" && movie.rating.toLowerCase() != "approved"
                 #rating 
                     h2 #{movie.rating}
 
@@ -64,7 +66,7 @@ block content
 
         if session.loggedIn
             h3 Add a Review
-            form.standard(name="new-review")
+            form.standard(id="new-review" name="new-review")
                 .form-section
                     label.required(for="score") Score:
                     input(type="number" placeholder="/10" name="score" min="0" max="10" step="1" required)
@@ -77,7 +79,7 @@ block content
                     label(for="text") Review:
                     textarea(name="text" rows="5" cols="33")
 
-                button(id="submit-review") Submit
+                button(type="submit") Submit
 
     section#similar-movies
         h2 Movies Similar to #{movie.title}

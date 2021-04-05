@@ -93,16 +93,40 @@ movieSchema.statics.getMovieNum = function(params, callback) {
 movieSchema.methods.getPeople = function(callback){
 	this.model("Role").find()
     .where("movie").equals(this._id)
-	.populate([{path: "person", select: "id name"}])
+	.populate([{path: "person", select: "name"}])
 	.exec(callback);
 };
 
 movieSchema.methods.getReviews = function(callback){
 	this.model("Review").find()
     .where("movie").equals(this._id)
-	.populate([{path: "author", select: "id username"}])
+    .populate([{path: "author", select: "username"}])
+    .sort("-_id")
 	.exec(callback);
 };
+
+movieSchema
+
+movieSchema.methods.createReview = function(review, callback) {
+    review.movie = this;
+    this.model("Review").create(review, callback);
+}
+
+movieSchema.methods.updateAvg = function(callback) {
+    let movie = this;
+    this.model("Review").aggregate()
+    .match({movie: this._id})
+    .group({
+        _id: null, 
+        sum: { $sum: "$score"},
+        "num": { "$sum": 1}
+    })
+    .exec(function(err, result) {
+        let newAvg = result[0].sum/result[0].num;
+        movie.avgRating = newAvg;
+        movie.save(callback);
+    });
+}
 
 movieSchema.statics.getActors = function(params, callback) {
     console.log(params);

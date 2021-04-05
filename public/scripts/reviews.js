@@ -2,33 +2,33 @@ document.getElementById("new-review").addEventListener("submit", submitReview);
 
 function submitReview() {
     event.preventDefault();
-    let review = formatReview(new FormData(event.target));
-    console.log(review);
+    
+    //turn formdata into object
+    let data = new FormData(event.target);
+
+    var review = {};
+    data.forEach((value, key) => review[key] = value);
+    if(review.summary && !review.text ||
+      !review.summary && review.text) {
+        alert("A full review must contain both a summary and a full review text.");
+        return;
+    }
     
 	let req = new XMLHttpRequest();
 	req.onreadystatechange = function() {
         if(this.readyState == 4) {
-            //redirect to new movie page
             if(this.status == 201){
-                let personID = JSON.parse(this.responseText).id;
-
-                alert("Successfully created person.")
-                window.location.href = "/people/" + personID;
+                alert("Successfully created review.")
+                location.reload();
             }
             else {
                 let error = JSON.parse(this.responseText).error;
                 alert(error);
             }
 		}
-	}
-	req.open("POST", "/people");
+    }
+    let href = window.location + "/reviews" 
+	req.open("POST", href);
 	req.setRequestHeader("Content-Type", "application/json");
-	//req.send(review);
-}
-
-function formatReview(data) {
-    //turn formdata into object
-    var dataObj = {};
-    data.forEach((value, key) => dataObj[key] = value);
-    return JSON.stringify(dataObj);
+	req.send(JSON.stringify(review));
 }

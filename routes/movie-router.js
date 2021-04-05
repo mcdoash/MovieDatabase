@@ -4,6 +4,7 @@ let router = express.Router();
 const mongoose = require("mongoose");
 let Movie = require("../models/movie-model");
 let Person = require("../models/person-model");
+let User = require("../models/user-model");
 
 router.use(express.json());
 router.use(express.urlencoded({extended: true}));
@@ -14,6 +15,7 @@ router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie);
 
 router.get("/:movieid", getPeople, getReviews, sendSingleMovie);
 router.get("/:movieid/reviews", getReviews, sendReviews);
+router.post("/:movieid/reviews", auth, saveReview);
 
 
 /*Get a particular movie*/
@@ -224,6 +226,45 @@ function createRoles(req, res, next) {
 
 function sendNewMovie(req, res) {
     res.status(201).send({id: res.movie._id});
+}
+
+function auth(req, res, next) {
+    if(!req.session.loggedIn) {
+        req.app.locals.send401(req, res);
+        return;
+    }
+    User.findByUsername(req.session.username, function(err, result) {
+        if(err || !result) {
+            req.app.locals.send404(req, res);
+            return;
+        }
+        res.user = result;
+        next();
+        return;
+    });
+}
+
+
+function saveReview(req, res) {
+    let review = {...req.body};
+    review.author = res.user._id;
+    res.movie.createReview(review, function(err, result) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
+        res.movie.updateAvg(function(err, result) {
+            if(err) {
+                console.log(err);
+                req.app.locals.send500(req, res);
+                return;
+            }
+            console.log("New review for '" + res.movie.title + "' created.");
+            res.sendStatus(201);
+            return;
+        });
+    });
 }
 
 module.exports = router;

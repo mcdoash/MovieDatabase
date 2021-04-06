@@ -15,17 +15,18 @@ block content
             else
                 each alert in user.alerts
                     .alert
+                        - console.log(alert)
                         button.dismiss
                             i(class="icon fas fa-times")
 
-                        if alert.type == "person"
+                        if alert.senderType == "Person"
                             h3 
                                 a(href="/people/" + alert.sender.id) #{alert.sender.name} 
                                 | was in a new movie!
                             p Check out #{alert.item.title}
                                 a(href="/movies/" + alert.item.id)  here.
 
-                        else if alert.type == "user"
+                        else if alert.senderType == "User"
                             h3 
                                 a(href="/users/" + alert.sender.username) #{alert.sender.username} 
                                 |wrote a new review!

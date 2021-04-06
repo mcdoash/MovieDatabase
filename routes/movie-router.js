@@ -15,7 +15,7 @@ router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie);
 
 router.get("/:movieid", getPeople, getReviews, sendSingleMovie);
 router.get("/:movieid/reviews", getReviews, sendReviews);
-router.post("/:movieid/reviews", auth, saveReview);
+router.post("/:movieid/reviews", auth, saveReview, getFollowers, updateFollowers);
 
 
 /*Get a particular movie*/
@@ -245,7 +245,7 @@ function auth(req, res, next) {
 }
 
 
-function saveReview(req, res) {
+function saveReview(req, res, next) {
     let review = {...req.body};
     review.author = res.user._id;
     res.movie.createReview(review, function(err, result) {
@@ -254,6 +254,8 @@ function saveReview(req, res) {
             req.app.locals.send500(req, res);
             return;
         }
+        res.review = result;
+
         res.movie.updateAvg(function(err, result) {
             if(err) {
                 console.log(err);
@@ -261,9 +263,43 @@ function saveReview(req, res) {
                 return;
             }
             console.log("New review for '" + res.movie.title + "' created.");
-            res.sendStatus(201);
+            next();
             return;
         });
+    });
+}
+
+function getFollowers(req, res, next) {
+    res.user.getFollowers(function(err, results) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
+        res.followers = results.map(result => result.follower);
+        console.log(res.followers);
+        next();
+        return;
+    });
+}
+
+function updateFollowers(req, res) { 
+    let alert = {
+        senderType: "User",
+        sender: res.user._id,
+        itemType: "Review",
+        item: res.review._id
+    };
+    console.log("closer");
+    User.sendAlert(res.followers, alert, function(err, result) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
+        console.log("Alerting followers");
+        res.sendStatus(201);
+        return;
     });
 }
 

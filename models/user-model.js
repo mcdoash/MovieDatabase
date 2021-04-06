@@ -20,19 +20,24 @@ let userSchema = Schema({
         type: [{type: Schema.Types.ObjectId, ref: "Movie"}]
     },
     alerts: [{
-        id: {
+        senderType: {
             type: String,
+            enum: ["Person", "User"],
             required: true
         },
-        type: {
-            type: String,
-        },
         sender: {
-            type: Schema.Types.ObjectId,
+            type: Schema.Types.ObjectId, 
+            refPath: "alerts.senderType",
+            required: true
+        },
+        itemType: {
+            type: String,
+            enum: ["Review", "Movie"],
             required: true
         },
         item: {
             type: Schema.Types.ObjectId,
+            refPath: "alerts.itemType",
             required: true
         }
     }]
@@ -45,11 +50,6 @@ userSchema.statics.findByUsername = function(username, callback) {
     .populate({path: "peopleFollowed", select: "id name"})
     .populate({path: "usersFollowed", select: "id username"})
     .exec(callback);
-}
-
-userSchema.methods.changeType = function(type, callback) {
-    this.type = type;
-    this.save(callback);
 }
 
 userSchema.methods.populateMovies = function(callback) {
@@ -70,9 +70,20 @@ userSchema.methods.getUsersFollowed = function(callback){
 	this.model("Connection").find()
     .where("follower").equals(this._id)
     .where("type").equals("User")
-	.populate([{path: "followee", select: "id username"}])
+	.populate([{path: "followee", select: "username"}])
 	.exec(callback);
 };
+
+userSchema.methods.getFollowers = function(callback){
+	this.model("Connection").find()
+    .where("followee").equals(this._id)
+    .select("follower -_id")
+	.exec(callback);
+}
+
+userSchema.statics.sendAlert = function(recievers, alert, callback) {
+    this.updateMany({_id: recievers}, {$addToSet: {alerts: alert}}, callback);
+}
 
 userSchema.statics.login = function(username, password, callback) {
     this.findOne()
@@ -85,6 +96,18 @@ userSchema.statics.login = function(username, password, callback) {
 userSchema.statics.getInfo = function(username, callback) {
     this.findOne()
     .where("username").equals(username)
+    .populate({
+        path: "alerts.sender",
+        select: "name username"
+    })
+    .populate({
+        path: "alerts.item",
+        select: "movie title",
+        populate: {
+            path: "movie",
+            select: "title -_id"
+        }
+    })
     .select("username alerts type")
     .exec(callback);
 }
@@ -94,6 +117,11 @@ userSchema.statics.getType = function(username, callback) {
     .where("username").equals(username)
     .select("type")
     .exec(callback);
+}
+
+userSchema.methods.changeType = function(type, callback) {
+    this.type = type;
+    this.save(callback);
 }
 
 module.exports = mongoose.model("User", userSchema);

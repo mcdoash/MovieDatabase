@@ -28,8 +28,11 @@ for(let i=0; i<100; i++) {
     u.followers = [];
     userList.push(u);
 }
-userList[0].username = "TestUser";
+userList[0].username = "TestUser1";
 userList[0].password = "password";
+userList[1].username = "TestUser2";
+userList[1].password = "password";
+
 console.log("   Created " + userList.length + " users");
 
 

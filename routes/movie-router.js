@@ -277,7 +277,6 @@ function getFollowers(req, res, next) {
             return;
         }
         res.followers = results.map(result => result.follower);
-        console.log(res.followers);
         next();
         return;
     });
@@ -290,14 +289,12 @@ function updateFollowers(req, res) {
         itemType: "Review",
         item: res.review._id
     };
-    console.log("closer");
     User.sendAlert(res.followers, alert, function(err, result) {
         if(err) {
             console.log(err);
             req.app.locals.send500(req, res);
             return;
         }
-        console.log("Alerting followers");
         res.sendStatus(201);
         return;
     });

@@ -66,7 +66,7 @@ movieSchema.query.filterMovies = function(params) {
 movieSchema.statics.getPopular = function(callback) {
     this.find()
     .limit(10)
-    .sort("rating")
+    .sort("-avgRating")
     .select("id title poster")
 	.exec(callback);
 }
@@ -77,7 +77,7 @@ movieSchema.statics.getMovies = function(params, callback) {
     .filterMovies(params)
     .limit(10)
     .skip((params.page - 1) * 10)
-    .sort("rating")
+    .sort("-avgRating")
     .select("-plot -similarMovies")
 	.exec(callback);
 }
@@ -104,8 +104,6 @@ movieSchema.methods.getReviews = function(callback){
     .sort("-_id")
 	.exec(callback);
 };
-
-movieSchema
 
 movieSchema.methods.createReview = function(review, callback) {
     review.movie = this;

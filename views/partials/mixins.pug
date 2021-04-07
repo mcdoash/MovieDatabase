@@ -9,12 +9,13 @@ mixin followBtn(type, follower, followee)
         i(class="icon fas fa-plus")
         |  Follow
 
-mixin watchBtn(type, style="watch-list")
-    button(class=style)
-        if type == "add"
+mixin watchBtn(type, id, style="watch-list")
+    if type == "add"
+        button(class=style onclick="addToList('" + id + "')")
             i(class="icon fas fa-plus")
             |  Add to Watch List
-        else if type == "remove"
+    else if type == "remove"
+        button(class=style)
             i(class="icon fas fa-minus")
             |  Remove from List
 
@@ -35,6 +36,3 @@ mixin movie-slideshow(slides, watchBtns=false)
                     +watchBtn("remove")
                 a(href="/movies/" + slide._id)
                     img(src=slide.poster alt=slide.title + "'s poster." onerror="this.onerror=null;this.src='/images/default-img.jpg';")
-        // will implement scrolling movies later
-        button.show-next
-            i(class="icon fas fa-chevron-right")

@@ -85,6 +85,10 @@ userSchema.statics.sendAlert = function(recievers, alert, callback) {
     this.updateMany({_id: recievers}, {$addToSet: {alerts: alert}}, callback);
 }
 
+userSchema.methods.removeAlert = function(alertID, callback) {
+    this.updateOne({$pull: {alerts: {_id: alertID}}}, callback);
+}
+
 userSchema.statics.login = function(username, password, callback) {
     this.findOne()
     .where("username").equals(username)

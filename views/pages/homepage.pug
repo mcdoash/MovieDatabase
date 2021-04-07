@@ -2,6 +2,8 @@ extends ../partials/layout
 
 block css
     +css("accounts")
+block scripts
+    +script("alerts")
 
 block content
     section#welcome
@@ -15,8 +17,7 @@ block content
             else
                 each alert in user.alerts
                     .alert
-                        - console.log(alert)
-                        button.dismiss
+                        button.dismiss(id=alert._id)
                             i(class="icon fas fa-times")
 
                         if alert.senderType == "Person"
@@ -36,3 +37,6 @@ block content
     section#movie-list 
         h2 Your Recommended Movies
         +movie-slideshow(recs)
+
+    script.
+            var userID = !{JSON.stringify(user.username)}

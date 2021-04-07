@@ -85,7 +85,7 @@ function addPersonInput() {
 function submitMovie(){
     event.preventDefault();
     let data = formatData(new FormData(event.target));
-    console.log(data);
+    
 	let req = new XMLHttpRequest();
 	req.onreadystatechange = function() {
         if(this.readyState == 4) {

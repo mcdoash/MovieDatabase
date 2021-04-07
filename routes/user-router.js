@@ -15,16 +15,18 @@ router.get("/:userID/watchlist", getWatchlist, sendWatchlist);
 router.get("/:userID/reviews", getReviews, sendReviewList);
 router.get("/:userID/reviews/:reviewID", getOneReview, sendSingleReview);
 
-
-router.put("/:userID/followedUser/:followeeID", auth, addFollowedUser);
-router.delete("/:userID/followedUser/:followeeID", auth, removeFollow);
+router.put("/:userID/followedUsers/:followeeID", auth, addFollowedUser);
+router.delete("/:userID/followedUsers/:followeeID", auth, removeFollow);
 
 router.put("/:userID/followedPeople/:followeeID", auth, addFollowedPerson);
 router.delete("/:userID/followedPeople/:followeeID", auth, removeFollow);
 
+router.delete("/:userID/alerts/:alertID", auth, removeAlert);
+
 
 /*Get a particular user*/
 router.param("userID", function(req, res, next, value) {
+  console.log("1: " + value);
   User.findByUsername(value, function(err, result) {
       if(err || !result) {
         req.app.locals.send404(req, res);
@@ -182,7 +184,9 @@ function addFollowedPerson(req, res, next) {
   });
 }
 
+
 function addFollowedUser(req, res, next) {
+  console.log("2: " + res.user._id + " " + req.params.followeeID);
   Connection.addFollow("User", res.user._id, req.params.followeeID, function(err, result) {
     if(err) {
       console.log(err);
@@ -205,5 +209,17 @@ function removeFollow(req, res, next) {
   });
 }
 
+
+function removeAlert(req, res, next) {
+  res.user.removeAlert(req.params.alertID, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.sendStatus(200);
+    return;
+  });
+}
 
 module.exports = router;

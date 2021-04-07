@@ -53,7 +53,7 @@ block content
     else
         h1 #{user.username}
         if session.loggedIn
-            +followBtn("user", user.id)
+            +followBtn("user", session.username, user._id)
 
     section#watch-list
         h2 Recently Watched

@@ -29,18 +29,18 @@ app.use(
 );
 
 
-let movieRouter = require("./routes/movie-router");
-app.use("/movies", movieRouter);
-
-let userRouter = require("./routes/user-router");
-app.use("/users", userRouter);
-
-let personRouter = require("./routes/person-router");
-app.use("/people", personRouter);
-
 app.use(express.static("public"));
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
+
+
+let movieRouter = require("./routes/movie-router");
+let userRouter = require("./routes/user-router");
+let personRouter = require("./routes/person-router");
+app.use("/movies", movieRouter);
+app.use("/users", userRouter);
+app.use("/people", personRouter);
+
 
 app.post("/login", login);
 app.get("/contribute", sendContribute);
@@ -72,7 +72,7 @@ function sendHomepage(req, res) {
       return;
     }
     //change to recs
-    Movie.getPopular(function(err, result) {
+    user.getSuggestions(function(err, result) {
       if(err) {
         console.log(err);
         req.app.locals.send500(req, res);
@@ -115,7 +115,7 @@ function login(req, res) {
       res.redirect("/"); 
       return;
     }
-    else res.redirect("/401");
+    else req.app.locals.send401(req, res);
     return;
   });
   
@@ -134,7 +134,8 @@ app.get("/logout", function(req, res) {
     return;
   }
   else {
-    res.redirect("/401");
+    req.app.locals.send401(req, res);
+    return;
   }
 });
 

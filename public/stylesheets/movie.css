@@ -280,6 +280,7 @@ header form#search button i {
   overflow: hidden;
   white-space: nowrap;
   position: relative;
+  justify-content: center;
 }
 
 .movie-slides .slide {

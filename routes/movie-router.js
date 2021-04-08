@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 let Movie = require("../models/movie-model");
 let Person = require("../models/person-model");
 let User = require("../models/user-model");
+let Connection = require("../models/connection-model");
 
 router.use(express.json());
 router.use(express.urlencoded({extended: true}));
@@ -13,7 +14,7 @@ router.get("/", queryParser, loadMovies, sendMovies);
 //auth
 router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie);
 
-router.get("/:movieid", getPeople, getReviews, sendSingleMovie);
+router.get("/:movieid", getPeople, getReviews, getSimilar, sendSingleMovie);
 router.get("/:movieid/reviews", getReviews, sendReviews);
 router.post("/:movieid/reviews", auth, saveReview, getFollowers, updateFollowers);
 
@@ -116,6 +117,19 @@ function getReviews(req, res, next) {
             return;
           }
           res.movie.reviews = result;
+          next();
+          return;
+    });
+}
+
+function getSimilar(req, res, next) {
+    res.movie.getSimilar(function(err, result) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+          }
+          res.movie.similarMovies = result;
           next();
           return;
     });

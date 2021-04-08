@@ -81,7 +81,6 @@ movies.forEach(movie => {
     movie.Writer.forEach(person => {createRole(person, m._id, "writer");});
     movie.Actors.forEach(person => {createRole(person, m._id, "actor");});
     
-    m.similarMovies = m;
     movieList.push(m);
 });
 

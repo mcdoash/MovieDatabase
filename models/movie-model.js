@@ -41,10 +41,6 @@ let movieSchema = Schema({
     poster: {
         type: String, 
         default: "/images/default-img.jpg"
-    },
-    similarMovies: {
-        type: [{type: Schema.Types.ObjectId, ref: "Movie"}], 
-        required: [true, "Movie needs at least one similar movie."]
     }
 });
 
@@ -65,6 +61,17 @@ movieSchema.query.filterMovies = function(params) {
 /*Find top movies*/
 movieSchema.statics.getPopular = function(callback) {
     this.find()
+    .limit(10)
+    .sort("-avgRating")
+    .select("id title poster")
+	.exec(callback);
+}
+
+/*Find top movies*/
+movieSchema.methods.getSimilar = function(callback) {
+    this.model("Movie").find()
+    .where("genre").in(this.genre)
+    .where("_id").ne(this._id)
     .limit(10)
     .sort("-avgRating")
     .select("id title poster")
@@ -119,9 +126,12 @@ movieSchema.methods.updateAvg = function(callback) {
         sum: { $sum: "$score"},
         "num": { "$sum": 1}
     })
+    .project({
+        avg: {$divide: ["$sum", "$num"]},
+        _id: 0
+    })
     .exec(function(err, result) {
-        let newAvg = result[0].sum/result[0].num;
-        movie.avgRating = newAvg;
+        movie.avgRating = result[0].avg;
         movie.save(callback);
     });
 }

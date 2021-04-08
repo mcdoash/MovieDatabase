@@ -53,8 +53,15 @@ userSchema.statics.findByUsername = function(username, callback) {
 }
 
 userSchema.methods.populateMovies = function(callback) {
-    this.populate({path: "moviesWatched", select: "-plot -similarMovies"})
+    this.populate({path: "moviesWatched", select: "-plot"})
     .execPopulate(callback);
+}
+
+userSchema.methods.getSuggestions = function(callback) {
+    this.model("Movie").find()
+    .where("_id").ne(this.moviesWatched)
+    .limit(10)
+    .exec(callback);
 }
 
 userSchema.methods.getPeopleFollowed = function(callback){

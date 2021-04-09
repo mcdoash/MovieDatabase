@@ -153,7 +153,8 @@ let reviewList = [];
 movieList.forEach(movie => {
     //pick a random amount of reviews
     let n = Math.floor(Math.random() * 30);
-    //let userSet = new Set(); //only one review per person?
+    movie.reviewNum = n;
+    
     let totalScore = 0;
 
     for(let i=0; i<n; i++) {

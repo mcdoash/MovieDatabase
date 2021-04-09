@@ -26,6 +26,10 @@ let movieSchema = Schema({
         max: [10, "Average rating cannot be larger than 10."],
         get: a => a.toFixed(1)
     },
+    reviewNum: {
+        type: Number,
+        min: [0, "Cannot have less than zero reviews"]
+    },
     runtime: {
         type: String, 
         required: [true, "Movie needs a runtime."]
@@ -61,6 +65,7 @@ movieSchema.query.filterMovies = function(params) {
 /*Find top movies*/
 movieSchema.statics.getPopular = function(callback) {
     this.find()
+    .where("reviewNum").gte(10)
     .limit(10)
     .sort("-avgRating")
     .select("id title poster")
@@ -132,6 +137,7 @@ movieSchema.methods.updateAvg = function(callback) {
     })
     .exec(function(err, result) {
         movie.avgRating = result[0].avg;
+        movie.reviewNum++;
         movie.save(callback);
     });
 }

@@ -67,7 +67,7 @@ movieSchema.statics.getPopular = function(callback) {
     this.find()
     .where("reviewNum").gte(10)
     .limit(10)
-    .sort("-avgRating")
+    .sort("-avgRating -reviewNum")
     .select("id title poster")
 	.exec(callback);
 }
@@ -78,7 +78,7 @@ movieSchema.methods.getSimilar = function(callback) {
     .where("genre").in(this.genre)
     .where("_id").ne(this._id)
     .limit(10)
-    .sort("-avgRating")
+    .sort("-avgRating -reviewNum")
     .select("id title poster")
 	.exec(callback);
 }

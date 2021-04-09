@@ -53,16 +53,17 @@ block content
                     a(href="/people/" + writer._id) #{writer.name}
 
     section#reviews
-        h2 Reviews
-            if movie.reviews.length
+        h2 #{movie.reviewNum} Reviews
+            if movie.reviews.length > 0
                 span (#{movie.avgRating}/10)
         #review-list
-            if movie.reviews.length
+            if movie.reviews.length > 0
                 //-show first 5 reviews
                 each review in movie.reviews.slice(0, 5)
                     +review(("/users/" + review.author.username), review.author.username, review)
                     
-                a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
+                if movie.reviews.length > 5
+                    a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
             else
                 p No reviews yet!
 
@@ -71,7 +72,7 @@ block content
             form.standard(id="new-review" name="new-review")
                 .form-section
                     label.required(for="score") Score:
-                    input(type="number" placeholder="/10" name="score" min="0" max="10" step="1" required)
+                    input(type="number" placeholder="/10" name="score" min="1" max="10" step="1" required)
                 
                 .form-section
                     label(for="summary") Summary:

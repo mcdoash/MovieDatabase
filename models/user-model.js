@@ -76,7 +76,7 @@ userSchema.methods.getSuggestions = function(callback) {
         .where("_id").ne(this.moviesWatched)
         .where("genre").in(genres)
         .limit(10)
-        .sort("-avgRating")
+        .sort("-avgRating -reviewNum")
         .select("id title poster")
         .exec(callback);
     });

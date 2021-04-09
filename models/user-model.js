@@ -43,6 +43,11 @@ let userSchema = Schema({
     }]
 });
 
+
+userSchema.statics.usernameTaken = function(username, callback) {
+    this.exists({username: username}, callback);
+}
+
 userSchema.statics.findByUsername = function(username, callback) {
     this.findOne({username: new RegExp(username, 'i')})
     .select("-password")
@@ -58,10 +63,49 @@ userSchema.methods.populateMovies = function(callback) {
 }
 
 userSchema.methods.getSuggestions = function(callback) {
-    this.model("Movie").find()
-    .where("_id").ne(this.moviesWatched)
-    .limit(10)
-    .exec(callback);
+    let user = this;
+    //if no movies in watchlist, return most popular movies
+    if(this.moviesWatched.length == 0) {
+        this.model("Movie").getPopular(callback);
+        return;
+    }
+    //else return movies based on user's top watched genres
+    this.model("User").getTopGenres(this._id, function(err, genres) {
+        if(err) console.log(err);
+        user.model("Movie").find()
+        .where("_id").ne(this.moviesWatched)
+        .where("genre").in(genres)
+        .limit(10)
+        .sort("-avgRating")
+        .select("id title poster")
+        .exec(callback);
+    });
+}
+
+userSchema.statics.getTopGenres = function(id, callback) {
+    this.aggregate()
+    .match({_id: id})
+    .lookup({ //populate watchlist
+        from: "movies",
+        localField: "moviesWatched", 
+		foreignField: "_id", 
+		as: "movies"
+    })
+    .unwind("$movies")
+    .project({ //get genres
+        genres: "$movies.genre"
+    })
+    .unwind("$genres")
+    .group({ //get the number of each genre
+        "_id": "$genres", 
+        "count": {"$sum": 1}
+    })
+    .sort({count: -1})
+    .limit(3)
+    .exec(function(err, results) {
+        //return only the genre values
+        callback(err, results.map(result => result._id));
+    });
 }
 
 userSchema.methods.getPeopleFollowed = function(callback){
@@ -119,7 +163,7 @@ userSchema.statics.getInfo = function(username, callback) {
             select: "title -_id"
         }
     })
-    .select("username alerts type")
+    .select("username alerts type moviesWatched")
     .exec(callback);
 }
 

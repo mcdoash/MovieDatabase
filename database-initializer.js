@@ -50,18 +50,21 @@ let peopleList = [];
 peopleSet.forEach(person => {
     let p = new Person();
     p.name = person;
-    p.followers = [];
+    p.collabs = [];
     peopleList.push(p);
 });
 console.log("   Created " + peopleList.length + " people");
 
 
 //get all movies from data
-console.log("Creating movies & roles");//progress?
+console.log("Creating movies & roles, calculating collabs");
 let movieList = [];
 let roleList = [];
+let done = 0;
 
 movies.forEach(movie => {
+    let people = new Set();
+
     let m = new Movie();
     m.title = movie.Title;
     m.plot = movie.Plot;
@@ -77,11 +80,25 @@ movies.forEach(movie => {
         m.released = movie.Year;
 
     //create roles for each person
-    movie.Director.forEach(person => {createRole(person, m._id, "director");});
-    movie.Writer.forEach(person => {createRole(person, m._id, "writer");});
-    movie.Actors.forEach(person => {createRole(person, m._id, "actor");});
-    
+    movie.Director.forEach(person => {
+        createRole(person, m._id, "director");
+        people.add(person);
+    });
+    movie.Writer.forEach(person => {
+        createRole(person, m._id, "writer");
+        people.add(person);
+    });
+    movie.Actors.forEach(person => {
+        createRole(person, m._id, "actor");
+        people.add(person);
+    });
+    addCollabs(people);
+
     movieList.push(m);
+    done++;
+    if(done % 250 == 0) {
+        console.log("   " + (done/movies.length) + "%");
+    }
 });
 
 function createRole(person, movie, type) {
@@ -92,6 +109,25 @@ function createRole(person, movie, type) {
     let personObj = peopleList.find(p => p.name === person);
     r.person = personObj._id;
     roleList.push(r);
+}
+
+function addCollabs(people) {
+    people.forEach(person => {
+        people.forEach(collab => {
+            if(person != collab) {
+                let personObj = peopleList.find(p => p.name === person);
+                let collabObj = peopleList.find(c => c.name === collab);
+
+                if(!personObj.collabs.some(p => p.person == collabObj._id)) {
+                    personObj.collabs.push({person: collabObj._id});
+                }
+                else {
+                    let c = personObj.collabs.find(p => p.person == collabObj._id);
+                    c.count++;
+                }
+            }
+        });
+    });
 }
 console.log("   Created " + movieList.length + " movies and " + roleList.length + " roles");
 

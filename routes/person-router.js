@@ -3,6 +3,7 @@ let router = express.Router();
 
 const mongoose = require("mongoose");
 let Person = require("../models/person-model");
+let Collab = require("../models/collab-model");
 
 router.use(express.json());
 router.use(express.urlencoded({extended: true}));
@@ -14,7 +15,7 @@ router.get("/:personid", getRoles, sendPerson);
 
 /*Get a particular person*/
 router.param("personid", function(req, res, next, value) {
-    Person.getPerson(value, function(err, result) {
+    Collab.getPerson(value, function(err, result) {
         if(err || !result) {
           req.app.locals.send404(req, res);
           return;

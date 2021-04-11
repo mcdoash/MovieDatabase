@@ -31,9 +31,18 @@ personSchema.statics.searchPeople = function(value, callback) {
 }
 
 personSchema.statics.getPerson = function(id, callback) {
-    this.findById(id)
-    .populate("topCollabs")
-    .exec(callback);
+    this.model("Collab").find()
+    .where("person1").equals(id)
+    .sort("-count")
+    .limit(5)
+    .populate("person1")
+    .populate("person2")
+    .exec(function(err, result) {
+        if(err) console.log(err);
+        console.log(result);
+        //let person = result[0].person1;
+        //let person.topCollabs = ;
+    });
 }
 
 personSchema.methods.getRoles = function(callback){

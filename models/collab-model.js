@@ -19,4 +19,19 @@ let collabSchema = Schema({
     }
 });
 
+collabSchema.statics.getPerson = function(id, callback) {
+    this.find()
+    .where("person1").equals(id)
+    .sort("-count")
+    .limit(5)
+    .populate("person1")
+    .populate("person2")
+    .exec(function(err, results) {
+        if(err) console.log(err);
+        let person = results[0].person1;
+        person.topCollabs = results.map(result => result.person2);
+        callback(err, person);
+    });
+}
+
 module.exports = mongoose.model("Collab", collabSchema);

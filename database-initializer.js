@@ -47,11 +47,15 @@ movies.forEach(movie => {
 
 //create people
 let peopleList = [];
+let collabList = {};
+let personLookup = {}; //for quick id lookup 
 peopleSet.forEach(person => {
     let p = new Person();
     p.name = person;
     p.collabs = [];
     peopleList.push(p);
+    collabList[p.name] = {};
+    personLookup[p.name] = p.id;
 });
 console.log("   Created " + peopleList.length + " people");
 
@@ -96,8 +100,8 @@ movies.forEach(movie => {
 
     movieList.push(m);
     done++;
-    if(done % 250 == 0) {
-        console.log("   " + (done/movies.length) + "%");
+    if(done % (movies.length/10) == 0) {
+        console.log("   " + ((done/movies.length) * 100) + "%");
     }
 });
 
@@ -106,30 +110,41 @@ function createRole(person, movie, type) {
     r.movie = movie;
     r.type = type;
     
-    let personObj = peopleList.find(p => p.name === person);
-    r.person = personObj._id;
+    r.person = personLookup[person];
     roleList.push(r);
 }
 
+//update collaboration count
 function addCollabs(people) {
     people.forEach(person => {
+        //add each person as a collaborator
         people.forEach(collab => {
             if(person != collab) {
-                let personObj = peopleList.find(p => p.name === person);
-                let collabObj = peopleList.find(c => c.name === collab);
-
-                if(!personObj.collabs.some(p => p.person == collabObj._id)) {
-                    personObj.collabs.push({person: collabObj._id});
-                }
-                else {
-                    let c = personObj.collabs.find(p => p.person == collabObj._id);
-                    c.count++;
-                }
+                if(!collabList[person][collab])
+                    collabList[person][collab] = 1;
+                else 
+                    collabList[person][collab]++;
             }
         });
     });
 }
 console.log("   Created " + movieList.length + " movies and " + roleList.length + " roles");
+
+
+//set collab property of each person
+console.log("Saving collaborator lists")
+peopleList.forEach(person => {
+    for(const [collab, num] of Object.entries(collabList[person.name])) {
+        if(num > 1) {
+            test++;
+        }
+        let c = {
+            person: personLookup[collab],
+            count: num
+        };
+        person.collabs.push(c);
+    }
+});
 
 
 //set user's following and watchlist
@@ -287,6 +302,6 @@ db.once("open", function() {
 });
 
 function endInit() {
-    console.log("\nAll resources saved")
+    console.log("\nAll resources saved (finished)")
     mongoose.connection.close()
 }

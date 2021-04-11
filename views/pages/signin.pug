@@ -2,13 +2,14 @@ extends ../partials/layout
 
 block css
     +css("accounts")
+block scripts
+    +script("login")
 
 block content
     section#signin-form
         h1 Sign In/Register
         
-        //-both register and sign in activate a dummy logged-in state for now
-        form.standard(name="signin" action="/login" method="post") 
+        form.standard(id="signin" name="signin") 
             .form-section
                 label(for="username") Username:
                 input(type="text" name="username" placeholder="username" value="TestUser")
@@ -16,5 +17,5 @@ block content
                 label(for="password") Password:
                 input(type="text" name="password" placeholder="password" value="password")
             .form-section
-                button Log in
-                button Register
+                button#login(type="button") Log in
+                button#register(type="button" formaction="/users") Register

@@ -91,6 +91,10 @@ function sendHomepage(req, res) {
 
 /*Get login page*/
 app.get("/login", function(req, res) {
+  if(req.session.loggedIn) {
+    req.app.locals.send400(req, res);
+    return;
+  }
   res.status(200).render("pages/signin", {
     session: req.session, 
     title: "Log In"
@@ -101,26 +105,28 @@ app.get("/login", function(req, res) {
 /*Login user and redirect to homepage*/
 function login(req, res) {
   if(req.session.loggedIn) {
-    console.log("Already logged in");
+    req.app.locals.send400(req, res);
     return;
   }
-  
   User.login(req.body.username, req.body.password, function(err, result) {
-    if(err) console.log(err);
-    if(result) {
-      req.session.loggedIn = true;
-      req.session.username = result.username;
-      console.log(req.session.username + " logged in.")
-      res.statusCode = 200;
-      res.redirect("/"); 
-      return;
-    }
-    else req.app.locals.send401(req, res);
+    if(err) 
+      console.log(err);
+    else if(result) 
+      req.app.locals.logInUser(req, res, result);
+    else 
+      res.status(401).send({error: "Invalid credentials."});
     return;
   });
   
 }
 
+app.locals.logInUser = function(req, res, user) {
+  req.session.loggedIn = true;
+  req.session.username = user.username;
+  console.log(req.session.username + " logged in.")
+  res.sendStatus(200);
+  return;
+}
 
 /*Logout user and redirect to homepage*/
 app.get("/logout", function(req, res) {
@@ -171,15 +177,28 @@ app.get("/search", function(req, res) {
 /*Show the 404 page*/
 app.locals.send404 = function(req, res) {
   if(req.accepts("html")) {
-    res.status(404)
-    .send(pug.renderFile("views/pages/error.pug", {
+    res.status(404).render("pages/error", {
       session: req.session, 
       title: "404",
       error: "404: Resource Not Found"
-    }));
+    });
   }
   else if(req.accepts("json")) {
     res.status(404).send({error: "Resource Not Found"});
+  }
+}
+
+/*Show the 400 page*/
+app.locals.send400 = function(req, res) {
+  if(req.accepts("html")) {
+    res.status(404).render("pages/error", {
+      session: req.session, 
+      title: "400",
+      error: "400: Invalid Request"
+    });
+  }
+  else if(req.accepts("json")) {
+    res.status(400).send({error: "Invalid Request"});
   }
 }
 
@@ -194,7 +213,7 @@ app.locals.send401 = function(req, res) {
     });
   }
   else if(req.accepts("json")) {
-    res.status(401).send({error: "Non-Authorized Request"});
+    res.status(401).json({error: "Non-Authorized Request"});
   }
 }
 
@@ -215,15 +234,11 @@ app.locals.send500 = function(req, res) {
 }
 
 
-/*Send 404 if any other request is made for now
-app.use(function(req, res) {
-if(req.accepts("html")) {
+//Send 404 if any other get request is made 
+app.get("*", function(req, res) {
   req.app.locals.send404(req, res);
-  }
-  else if(req.accepts("json")) {
-    res.status(404).send({error: "Resource not found"});
-  }
-});*/
+  return;
+});
 
 
 db.on("error", console.error.bind(console, "Connection error."));

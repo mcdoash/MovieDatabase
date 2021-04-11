@@ -6,6 +6,7 @@ let User = require("../models/user-model");
 let Review = require("../models/review-model");
 let Connection = require("../models/connection-model");
 
+router.post("/", checkUser, createUser);
 
 router.get("/:userID", getReviews, getFollowing, sendUser);
 router.patch("/:userID", auth, changeUserType);
@@ -26,7 +27,6 @@ router.delete("/:userID/alerts/:alertID", auth, removeAlert);
 
 /*Get a particular user*/
 router.param("userID", function(req, res, next, value) {
-  console.log("1: " + value);
   User.findByUsername(value, function(err, result) {
       if(err || !result) {
         req.app.locals.send404(req, res);
@@ -45,6 +45,32 @@ function auth(req, res, next) {
   }
   else next();
   return;
+}
+
+
+function checkUser(req, res, next) {
+  User.usernameTaken(req.body.username, function(err, taken) {
+    if(err || taken) {
+      res.status(409).send({error: "Username taken. Please choose another."});
+      return;
+    }
+    next();
+    return;
+});
+}
+
+
+function createUser(req, res, next) {
+  User.create(req.body, function(err, result) {
+    if(err) {
+        console.log(err);
+        req.app.locals.send500(req, res);
+        return;
+    }
+    console.log("New user " + result.username + " registered.");
+    req.app.locals.logInUser(req, res, result);
+    return;
+  });
 }
 
 

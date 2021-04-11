@@ -6,13 +6,14 @@ let Movie = require("../models/movie-model");
 let Person = require("../models/person-model");
 let User = require("../models/user-model");
 let Connection = require("../models/connection-model");
+let Collab = require("../models/collab-model");
 
 router.use(express.json());
 router.use(express.urlencoded({extended: true}));
 
 router.get("/", queryParser, loadMovies, sendMovies);
 //auth
-router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie);
+router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs);
 
 router.get("/:movieid", getPeople, getReviews, getSimilar, sendSingleMovie);
 router.get("/:movieid/reviews", getReviews, sendReviews);
@@ -94,13 +95,13 @@ function getPeople(req, res, next) {
         }
 
         let d = results.filter(role => role.type === "director");
-        res.movie.directors = d.map(role => role.person)
+        res.movie.directors = d.map(role => role.person);
 
         let w = results.filter(role => role.type === "writer");
-        res.movie.writers = w.map(role => role.person)
+        res.movie.writers = w.map(role => role.person);
 
         let s = results.filter(role => role.type === "actor");
-        res.movie.actors = s.map(role => role.person)
+        res.movie.actors = s.map(role => role.person);
 
         next();
         return;
@@ -238,8 +239,25 @@ function createRoles(req, res, next) {
     });
 }
 
-function sendNewMovie(req, res) {
+function sendNewMovie(req, res, next) {
     res.status(201).send({id: res.movie._id});
+    next();
+    return;
+}
+
+function updateCollabs(req, res) {
+    //make an array of the ids of all the people in the movie
+    let people = [];
+    people = people.concat(res.people.directors);
+    people = people.concat(res.people.writers);
+    people = people.concat(res.people.actors);
+    people = people.map(person => person._id);
+
+    Collab.updateCollabs(people, function(err, result) {
+        if(err) console.log(err);
+        console.log(result);
+        return;
+    });
 }
 
 function auth(req, res, next) {

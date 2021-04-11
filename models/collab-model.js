@@ -34,4 +34,15 @@ collabSchema.statics.getPerson = function(id, callback) {
     });
 }
 
+//new
+collabSchema.statics.updateCollabs = function(people, callback) {
+    people.forEach(person => {
+        
+        this.updateMany()
+        .where("person1").equals(person)
+        .where("person2").in(people)
+        .exec(callback);
+    });
+}
+
 module.exports = mongoose.model("Collab", collabSchema);

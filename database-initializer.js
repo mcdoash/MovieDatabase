@@ -5,13 +5,14 @@ const Review = require("./models/review-model");
 const Person = require("./models/person-model");
 const Role = require("./models/role-model");
 const Connection = require("./models/connection-model");
+const Collab = require("./models/collab-model");
 
 const faker = require("faker");
 let movies = require("./movie-data/movie-data-2500.json");
 
 
 //build some fake users
-console.log("Creating users")
+console.log("Creating users");
 let userList = [];
 for(let i=0; i<100; i++) {
     let u = new User();
@@ -37,7 +38,7 @@ console.log("   Created " + userList.length + " users");
 
 
 //get all people from movies
-console.log("Creating people")
+console.log("Creating people");
 let peopleSet = new Set();
 movies.forEach(movie => {
     movie.Actors.forEach(person => {peopleSet.add(person);});
@@ -47,14 +48,14 @@ movies.forEach(movie => {
 
 //create people
 let peopleList = [];
-let collabList = {};
+let collabObjs = {};
 let personLookup = {}; //for quick id lookup 
 peopleSet.forEach(person => {
     let p = new Person();
     p.name = person;
     p.collabs = [];
     peopleList.push(p);
-    collabList[p.name] = {};
+    collabObjs[p.name] = {};
     personLookup[p.name] = p.id;
 });
 console.log("   Created " + peopleList.length + " people");
@@ -64,7 +65,6 @@ console.log("   Created " + peopleList.length + " people");
 console.log("Creating movies & roles, calculating collabs");
 let movieList = [];
 let roleList = [];
-let done = 0;
 
 movies.forEach(movie => {
     let people = new Set();
@@ -99,10 +99,6 @@ movies.forEach(movie => {
     addCollabs(people);
 
     movieList.push(m);
-    done++;
-    if(done % (movies.length/10) == 0) {
-        console.log("   " + ((done/movies.length) * 100) + "%");
-    }
 });
 
 function createRole(person, movie, type) {
@@ -120,10 +116,10 @@ function addCollabs(people) {
         //add each person as a collaborator
         people.forEach(collab => {
             if(person != collab) {
-                if(!collabList[person][collab])
-                    collabList[person][collab] = 1;
+                if(!collabObjs[person][collab])
+                    collabObjs[person][collab] = 1;
                 else 
-                    collabList[person][collab]++;
+                    collabObjs[person][collab]++;
             }
         });
     });
@@ -132,23 +128,22 @@ console.log("   Created " + movieList.length + " movies and " + roleList.length 
 
 
 //set collab property of each person
-console.log("Saving collaborator lists")
+console.log("Saving collaborator lists");
+let collabList = [];
 peopleList.forEach(person => {
-    for(const [collab, num] of Object.entries(collabList[person.name])) {
-        if(num > 1) {
-            test++;
-        }
-        let c = {
-            person: personLookup[collab],
-            count: num
-        };
-        person.collabs.push(c);
+    for(const [collab, num] of Object.entries(collabObjs[person.name])) {
+        let c = new Collab;
+        c.person1 = person._id;
+        c.person2 = personLookup[collab];
+        c.count = num;
+        collabList.push(c);
     }
 });
+console.log("   Created " + collabList.length + " collabs");
 
 
 //set user's following and watchlist
-console.log("Creating connections")
+console.log("Creating connections");
 let networkList = [];
 userList.forEach(user => {
     let movieNum = Math.floor(Math.random() * 20);
@@ -198,7 +193,7 @@ console.log("   Created " + networkList.length + " connections");
 
 
 //make some fake reviews
-console.log("Creating reviews")
+console.log("Creating reviews");
 let reviewList = [];
 
 movieList.forEach(movie => {
@@ -249,11 +244,19 @@ db.once("open", function() {
         console.log("\nRecreating database");
 
         let insertions = 0;
-        let totalInsertions = 6;
+        let totalInsertions = 7;
 
 		Person.insertMany(peopleList, function(err,result){
             if(err) throw err;
             console.log("   All people saved");
+            insertions++;
+            if(insertions == totalInsertions)
+                endInit();
+        });
+
+        Collab.insertMany(collabList, function(err,result){
+            if(err) throw err;
+            console.log("   All collabs saved");
             insertions++;
             if(insertions == totalInsertions)
                 endInit();

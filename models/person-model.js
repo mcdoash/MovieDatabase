@@ -6,16 +6,13 @@ let personSchema = Schema({
         type: String, 
         unique: true, 
         required: true
-    },
-    topCollabs: {
-       type: [{type: Schema.Types.ObjectId, ref: "Person"}]
     }
 });
 
 
 personSchema.statics.getPeople = function(callback) {
-    this.find({}, {"_id": 0})
-    .select("name")
+    this.find()
+    .select("name -_id")
     .exec(callback);
 }
 
@@ -45,5 +42,9 @@ personSchema.methods.getRoles = function(callback){
 	.populate([{path: "movie", select: "id title"}])
 	.exec(callback);
 };
+
+personSchema.statics.updateCollabs = function(people, callback) {
+
+}
 
 module.exports = mongoose.model("Person", personSchema);

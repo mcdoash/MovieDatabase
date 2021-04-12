@@ -31,8 +31,13 @@ block content
                             +watchBtn("remove", "shadow")
                     
                     .review-info
-                        p <b>Average Score:</b> 
-                            #{movie.avgReview}
+                        - let score
+                        if(movie.avgRating)
+                            - score = Math.round(movie.avgRating * 10) / 10 
+                        else
+                            - score = "N/A"
+                        p <b>Average Score:</b> #{score}
+                        p <b>Reviews:</b> #{movie.reviewNum}
 
                     p <b>Release Date:</b> #{movie.released.toDateString()}
                     p <b>Runtime:</b> #{movie.runtime}

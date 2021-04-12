@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 let Role = require("../models/role-model");
-let Person = require("../models/person-model");
 
 let movieSchema = Schema({
     title: {
@@ -51,15 +50,7 @@ let movieSchema = Schema({
 
 movieSchema.statics.getById = function(id, callback) {
     this.findById(id)
-    .populate({path: "similarMovies", select: "id poster title"})
     .exec(callback);
-}
-
-/*Search query for all valid search params*/
-movieSchema.query.filterMovies = function(params) {
-	return this.where("title").regex(new RegExp(".*" + params.title + ".*", "i"))
-    /*.where("actors").regex(new RegExp(".*" + params.actors + ".*", "i"))*/
-    .where("genre").regex(new RegExp(".*" + params.genre + ".*", "i"));
 }
 
 /*Find top movies*/
@@ -83,15 +74,125 @@ movieSchema.methods.getSimilar = function(callback) {
 	.exec(callback);
 }
 
-/*Find all movies that satisfy search params*/
 movieSchema.statics.getMovies = function(params, callback) {
+    //skip people search if not needed
+    if(params.person === "") {
+        this.searchMovies(params, callback);
+        return
+    }
+    
+    //create regex for multiple people
+    let personRegex = "";
+    if(Array.isArray(params.person)) {
+        params.person.forEach(person => {
+            personRegex += "\\b" + person + "\\b|";
+        });
+        personRegex = personRegex.slice(0, -1);
+    }
+    else  {
+        personRegex = "\\b" + params.person + "\\b"
+    }
+    
+    //create regex for multiple genres
+    let genreRegex = params.genre;
+    if(Array.isArray(params.genre)) {
+        genreRegex = params.genre.join("|");
+    }
+    
+    //search roles for matching results
+    this.model("Role").aggregate()
+    .lookup({ //populate people
+        from: "people",
+        localField: "person",
+        foreignField: "_id", 
+        as: "person"
+    })
+    .unwind("$person")
+    .match({ //find matching person
+        "person.name": {
+            $regex: personRegex, 
+            $options: "i"
+        }
+    })
+    .group({ //remove duplicates
+        _id: null, 
+        movie: {$addToSet: "$movie"}
+    })
+    .lookup({ //populate movies
+        from: "movies",
+        localField: "movie",
+        foreignField: "_id", 
+        as: "movie"
+    })
+    .unwind("$movie")
+    .match({ //filter movies
+        "movie.genre": {
+            $regex: genreRegex, 
+            $options: "i"
+        },
+        "movie.title": {
+            $regex: "\\b" + params.title + "\\b", 
+            $options: "i"
+        }
+    })
+    .sort("-movie.avgRating -movie.reviewNum")
+    .group({ //count results
+        _id: null, 
+        count: {$sum: 1},
+        movie: {$push: "$movie"}
+    })
+    .project({ //pagination
+        movies: {$slice: ["$movie", (params.page - 1) * 10, 10]},
+        count: "$count",
+        _id: 0
+    })
+    .exec(function(err, results) {
+        let response = {};
+        
+        //handle no results
+        if(!results.length) { 
+            response.movies = [];
+            response.resultNum = 0;
+        }
+        else {
+            response.movies = results[0].movies;
+            response.resultNum = results[0].count;
+        }
+        callback(err, response);
+    });
+}
+
+/*Find all movies that satisfy search params*/
+movieSchema.statics.searchMovies = function(params, callback) {
+    let Movie = this;
     this.find()
     .filterMovies(params)
     .limit(10)
     .skip((params.page - 1) * 10)
-    .sort("-avgRating")
-    .select("-plot -similarMovies")
-	.exec(callback);
+    .sort("-avgRating -reviewNum")
+    .select("-plot")
+	.exec(function(err, movies) {
+        //get the total count of matching movies
+        Movie.getMovieNum(params, function(err, num) {
+            let response = {};
+            response.movies = movies;
+            response.resultNum = num;
+
+            callback(err, response);
+        })
+    });
+}
+
+
+/*Search query for all valid search params*/
+movieSchema.query.filterMovies = function(params) {
+    let genreRegex = params.genre;
+    if(Array.isArray(params.genre)) {
+        genreRegex = params.genre.join("|");
+    }
+	return this
+    .where("title").regex(new RegExp("\\b" + params.title + "\\b", "i"))
+    .where("genre").regex(new RegExp(genreRegex, "i"))
 }
 
 /*Return the count of movies that satisfy search params*/
@@ -128,8 +229,8 @@ movieSchema.methods.updateAvg = function(callback) {
     .match({movie: this._id})
     .group({
         _id: null, 
-        sum: { $sum: "$score"},
-        "num": { "$sum": 1}
+        sum: {$sum: "$score"},
+        "num": {"$sum": 1}
     })
     .project({
         avg: {$divide: ["$sum", "$num"]},
@@ -139,71 +240,6 @@ movieSchema.methods.updateAvg = function(callback) {
         movie.avgRating = result[0].avg;
         movie.reviewNum++;
         movie.save(callback);
-    });
-}
-
-movieSchema.statics.getActors = function(params, callback) {
-    console.log(params);
-    let Movie = this;
-    if(params.actor === "") {
-        console.log("hm");
-        Movie.getMovies(params, callback);
-        return
-    }
-    //see if any people match the query
-    this.model("Person").find({name: new RegExp(params.actor, 'i')}, function(err, people) {
-        if(err) console.log(err);
-        else {
-            Movie.getMovies(params, function(err, movies) {
-                if(err) console.log(err);
-                let response = [];
-                movies.forEach(movie => {
-                    Role.roleExists(movie, people, function(err, result) {
-                        if(err) console.log(err);
-                        response.push(movie);
-                    }); 
-                });
-                console.log(response);
-            });
-        }
-    });
-}
-/**
- * if(err) console.log(err);
-                //see if this person is in this getRoles
-                Role.idk(movies, people, function(err, results) {
-                    if(err) console.log(err);
-                    Movie.find({"_id": results}, callback);
-                });  */
-movieSchema.statics.help = function(actor, callback) {
-    let Movie = this;
-    //see if any people match the query
-    this.model("Person").find({name: new RegExp(actor, 'i')}, function(err, people) {
-        if(err) console.log(err);
-        else if(!people) console.log("person dne");
-        else {
-            Movie.find(function(err, movies) {
-                if(err) console.log(err);
-                //see if this person is in this getRoles
-                Role.idk(movies, people, callback);  
-            });
-        }
-    });
-}
-
-movieSchema.methods.hasActor = function(actor, callback) {
-    let movie = this._id;
-    //see if any people match the query
-    this.model("Person").find({name: new RegExp(actor, 'i')}, function(err, results) {
-        if(err) console.log(err);
-        else if(!results) console.log("person dne");
-        else {
-            //see if this person is in this movie
-            Role.roleExists(movie, results, function(err, result) {
-                if(err) console.log(err);
-                if(result) console.log(result);
-            });    
-        }
     });
 }
 

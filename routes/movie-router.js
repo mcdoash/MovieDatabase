@@ -40,8 +40,9 @@ router.param("movieid", function(req, res, next, value) {
 function queryParser(req, res, next) {
     //ensure page is a number and default to 1 is undefined
     try {
-        if(!req.query.page || req.query.page < 1) 
+        if(!req.query.page || req.query.page < 1)  {
             req.query.page = 1;
+        }
         req.query.page = Number(req.query.page);
     }
     catch {
@@ -49,26 +50,34 @@ function queryParser(req, res, next) {
     }
 
     //set other undefined query params to empty string
-    if(!req.query.title) req.query.title = "";
-    if(!req.query.actors) req.query.actors = "";
-    if(!req.query.genre) req.query.genre = "";
+    if(!req.query.title) {
+        req.query.title = "";
+    }
+
+    if(!req.query.person)  {
+        req.query.person = "";
+    }
+
+    if(!req.query.genre)  {
+        req.query.genre = "";
+    }
 
     next();
     return;
 }
 
 function loadMovies(req, res, next) {
-    Movie.getMovieNum(req.query, function(err, results){
-		if(err) throw err
-        res.resultNum = results;
-		
-        Movie.getMovies(req.query, function(err, results){
-            if(err) throw err
-            res.movies = results;
-            next();
+   Movie.getMovies(req.query, function(err, results){
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
             return;
-        });
-	});
+        }
+        res.resultNum = results.resultNum;
+        res.movies = results.movies;
+        next();
+        return;
+    });
 }
 
 

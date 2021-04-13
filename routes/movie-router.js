@@ -242,7 +242,7 @@ function createRoles(req, res, next) {
                 return;
             });
         }
-        console.log(result.length + " roles created.");
+        console.log("  " + result.length + " roles created.");
         next();
         return;
     });
@@ -262,11 +262,8 @@ function updateCollabs(req, res) {
     people = people.concat(res.people.actors);
     people = people.map(person => person._id);
 
-    Collab.updateCollabs(people, function(err, result) {
-        if(err) console.log(err);
-        console.log(result);
-        return;
-    });
+    Collab.updateCollabs(people);
+    return;
 }
 
 function auth(req, res, next) {

@@ -35,6 +35,8 @@ block content
                     a.col-link(href="/movies/" + movie._id) #{movie.title}
                 if person.moviesStarred.length > 5
                     a.show-more(href="/movies/?actor=" + person._id) See all Starred Movies
+        if !person.moviesDirected.length && !person.moviesWritten.length && !person.moviesStarred.length
+            p They haven't starred in any movies yet!
 
     if person.topCollabs
         section#collabs

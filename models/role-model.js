@@ -5,34 +5,18 @@ let roleSchema = Schema({
     person: {
         type: Schema.Types.ObjectId, 
         ref: "Person", 
-        required: true
+        required: [true, "A role must have a person."]
     },
     movie: {
         type: Schema.Types.ObjectId, 
         ref: "Movie", 
-        required: true
+        required: [true, "A role must have a movie."]
     },
     type: {
         type: String,
         enum: ["actor", "director", "writer"],
-        required: true
+        required: [true, "A role must have a type."]
     }
 });
-
-
-roleSchema.statics.roleExists = function(movie, person, callback){
-    this.exists({$and: [{movie: movie}, {person: person}]}, callback);
-}
-
-roleSchema.statics.getRoles = function(movie, person, callback){
-    this.find({$and: [{movie: movie}, {person: person}]}, callback);
-}
-
-roleSchema.statics.idk = function(movie, person, callback){
-    this.find({$and: [{movie: movie}, {person: person}]})
-    .distinct("movie")
-    .populate()
-    .exec(callback);
-}
 
 module.exports = mongoose.model("Role", roleSchema);

@@ -20,6 +20,7 @@ let collabSchema = Schema({
     }
 });
 
+/*Get a person and populate their top collaborators*/
 collabSchema.statics.getPerson = function(id, callback) {
     this.find()
     .where("person1").equals(id)
@@ -28,7 +29,8 @@ collabSchema.statics.getPerson = function(id, callback) {
     .populate("person1")
     .populate("person2")
     .exec(function(err, results) {
-        if(!results.length) {
+        //if person has never been in a movie, they won't have any collabs
+        if(!results || !results.length) {
             Person.findById(id, callback);
         }
         else {
@@ -40,15 +42,15 @@ collabSchema.statics.getPerson = function(id, callback) {
     });
 }
 
-//update collaborator counts
+/*Update collaboration counts between a set of people*/
 collabSchema.statics.updateCollabs = function(people) {
     people.forEach(person => {
         people.forEach(collab => {
             if(person != collab) {
                 this.updateOne(
                     {person1: person, person2: collab},
-                    {$inc: {count: 1}},
-                    {upsert: true, multi : true}
+                    {$inc: {count: 1}}, //+=1
+                    {upsert: true} //create if DNE
                 )
                 .exec();
             }

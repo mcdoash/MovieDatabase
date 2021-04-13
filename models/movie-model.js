@@ -23,11 +23,13 @@ let movieSchema = Schema({
         type: Number, 
         min: [0, "Average rating must be greater than 0."], 
         max: [10, "Average rating cannot be larger than 10."],
+        default: 0, //0 = no reviews
         get: a => a.toFixed(1)
     },
     reviewNum: {
         type: Number,
-        min: [0, "Cannot have less than zero reviews"]
+        default: 0,
+        min: [0, "Cannot have negative reviews"]
     },
     runtime: {
         type: String, 
@@ -57,20 +59,20 @@ movieSchema.statics.getById = function(id, callback) {
 movieSchema.statics.getPopular = function(callback) {
     this.find()
     .where("reviewNum").gte(10)
-    .limit(10)
     .sort("-avgRating -reviewNum")
-    .select("id title poster")
+    .limit(10)
+    .select("title poster")
 	.exec(callback);
 }
 
-/*Find top movies*/
+/*Find movies with the same genre*/
 movieSchema.methods.getSimilar = function(callback) {
     this.model("Movie").find()
     .where("genre").in(this.genre)
     .where("_id").ne(this._id)
-    .limit(10)
     .sort("-avgRating -reviewNum")
-    .select("id title poster")
+    .limit(10)
+    .select("title poster")
 	.exec(callback);
 }
 
@@ -167,9 +169,9 @@ movieSchema.statics.searchMovies = function(params, callback) {
     let Movie = this;
     this.find()
     .filterMovies(params)
+    .sort("-avgRating -reviewNum")
     .limit(10)
     .skip((params.page - 1) * 10)
-    .sort("-avgRating -reviewNum")
     .select("-plot")
 	.exec(function(err, movies) {
         //get the total count of matching movies
@@ -203,36 +205,42 @@ movieSchema.statics.getMovieNum = function(params, callback) {
 	.exec(callback);
 }
 
+/*Get all people who were in the movie*/
 movieSchema.methods.getPeople = function(callback){
 	this.model("Role").find()
     .where("movie").equals(this._id)
-	.populate([{path: "person", select: "name"}])
+	.populate("person")
 	.exec(callback);
 };
 
+/*Get all reviews associated with the movie*/
 movieSchema.methods.getReviews = function(callback){
 	this.model("Review").find()
     .where("movie").equals(this._id)
     .populate([{path: "author", select: "username"}])
-    .sort("-_id")
+    .sort("-_id") //by creation date
 	.exec(callback);
 };
 
+/*Add a review to the movie*/
 movieSchema.methods.createReview = function(review, callback) {
     review.movie = this;
     this.model("Review").create(review, callback);
 }
 
+/*Update the movie's average and review number*/
 movieSchema.methods.updateAvg = function(callback) {
     let movie = this;
     this.model("Review").aggregate()
-    .match({movie: this._id})
-    .group({
+    .match({ //get all reviews for the movie
+        movie: this._id
+    })
+    .group({ //calc score sum and number
         _id: null, 
         sum: {$sum: "$score"},
         "num": {"$sum": 1}
     })
-    .project({
+    .project({ //calc average
         avg: {$divide: ["$sum", "$num"]},
         _id: 0
     })
@@ -243,10 +251,13 @@ movieSchema.methods.updateAvg = function(callback) {
     });
 }
 
+/*Create roles for each pereson in the movie*/
 movieSchema.methods.createRoles = function(people, callback) {
     let roles = [];
     people.writers.forEach(person => roles.push({movie: this._id, person: person._id, type: "writer"}));
+
     people.directors.forEach(person => roles.push({movie: this._id, person: person._id, type: "director"}));
+
     people.actors.forEach(person => roles.push({movie: this._id, person: person._id, type: "actor"}));
 
     this.model("Role").create(roles, callback);

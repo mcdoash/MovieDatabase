@@ -5,11 +5,11 @@ let userSchema = Schema({
     username: {
         type: String,
         unique: true,
-        required: true
+        required: [true, "User must have a username."]
     },
     password: {
         type: String,
-        required: true
+        required: [true, "User must have a password."]
     },
     type: {
         type: String,
@@ -23,31 +23,33 @@ let userSchema = Schema({
         senderType: {
             type: String,
             enum: ["Person", "User"],
-            required: true
+            required: [true, "Alert must specify sender type."]
         },
         sender: {
             type: Schema.Types.ObjectId, 
             refPath: "alerts.senderType",
-            required: true
+            required: [true, "Alert needs a sender."]
         },
         itemType: {
             type: String,
             enum: ["Review", "Movie"],
-            required: true
+            required: [true, "Alert must specify item type."]
         },
         item: {
             type: Schema.Types.ObjectId,
             refPath: "alerts.itemType",
-            required: true
+            required: [true, "Alert needs an item."]
         }
     }]
 });
 
 
+/*Return whether a user with the given username already exits*/
 userSchema.statics.usernameTaken = function(username, callback) {
     this.exists({username: username}, callback);
 }
 
+/*Return a user with the given username*/
 userSchema.statics.findByUsername = function(username, callback) {
     this.findOne({username: new RegExp(username, 'i')})
     .select("-password")
@@ -57,11 +59,13 @@ userSchema.statics.findByUsername = function(username, callback) {
     .exec(callback);
 }
 
+/*Populate a user's watch list*/
 userSchema.methods.populateMovies = function(callback) {
     this.populate({path: "moviesWatched", select: "-plot"})
     .execPopulate(callback);
 }
 
+/*Get a list of recommended movies for a user*/
 userSchema.methods.getSuggestions = function(callback) {
     let user = this;
     //if no movies in watchlist, return most popular movies
@@ -72,16 +76,18 @@ userSchema.methods.getSuggestions = function(callback) {
     //else return movies based on user's top watched genres
     this.model("User").getTopGenres(this._id, function(err, genres) {
         if(err) console.log(err);
+
         user.model("Movie").find()
         .where("_id").ne(this.moviesWatched)
         .where("genre").in(genres)
         .limit(10)
         .sort("-avgRating -reviewNum")
-        .select("id title poster")
+        .select("title poster")
         .exec(callback);
     });
 }
 
+/*Return a list of a user's top three watched genres*/
 userSchema.statics.getTopGenres = function(id, callback) {
     this.aggregate()
     .match({_id: id})
@@ -108,6 +114,7 @@ userSchema.statics.getTopGenres = function(id, callback) {
     });
 }
 
+/*Get a list of all the people a user follows*/
 userSchema.methods.getPeopleFollowed = function(callback){
 	this.model("Connection").find()
     .where("follower").equals(this._id)
@@ -116,6 +123,7 @@ userSchema.methods.getPeopleFollowed = function(callback){
 	.exec(callback);
 };
 
+/*Get a list of all the users a user follows*/
 userSchema.methods.getUsersFollowed = function(callback){
     //only get followee
 	this.model("Connection").find()
@@ -125,6 +133,7 @@ userSchema.methods.getUsersFollowed = function(callback){
 	.exec(callback);
 };
 
+/*Get a list of other users who follow the user*/
 userSchema.methods.getFollowers = function(callback){
 	this.model("Connection").find()
     .where("followee").equals(this._id)
@@ -132,14 +141,17 @@ userSchema.methods.getFollowers = function(callback){
 	.exec(callback);
 }
 
+/*Add an alert to a set of users' alert lists*/
 userSchema.statics.sendAlert = function(recievers, alert, callback) {
     this.updateMany({_id: recievers}, {$addToSet: {alerts: alert}}, callback);
 }
 
+/*Remove an alert from the user's alert list*/
 userSchema.methods.removeAlert = function(alertID, callback) {
     this.updateOne({$pull: {alerts: {_id: alertID}}}, callback);
 }
 
+/*Validate a login in request, if user with username and password exists*/
 userSchema.statics.login = function(username, password, callback) {
     this.findOne()
     .where("username").equals(username)
@@ -148,6 +160,8 @@ userSchema.statics.login = function(username, password, callback) {
     .exec(callback);
 }
 
+
+/*Get a user with all of their information*/
 userSchema.statics.getInfo = function(username, callback) {
     this.findOne()
     .where("username").equals(username)
@@ -163,10 +177,11 @@ userSchema.statics.getInfo = function(username, callback) {
             select: "title -_id"
         }
     })
-    .select("username alerts type moviesWatched")
+    .select("-password")
     .exec(callback);
 }
 
+/*Get a user and their type*/
 userSchema.statics.getType = function(username, callback) {
     this.findOne()
     .where("username").equals(username)
@@ -174,6 +189,7 @@ userSchema.statics.getType = function(username, callback) {
     .exec(callback);
 }
 
+/*Change the user's type*/
 userSchema.methods.changeType = function(type, callback) {
     this.type = type;
     this.save(callback);

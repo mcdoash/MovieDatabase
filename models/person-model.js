@@ -5,17 +5,11 @@ let personSchema = Schema({
     name: {
         type: String, 
         unique: true, 
-        required: true
+        required: [true, "A person must have a name."]
     }
 });
 
-
-personSchema.statics.getPeople = function(callback) {
-    this.find()
-    .select("name -_id")
-    .exec(callback);
-}
-
+/*Check if a set of people exists*/
 personSchema.statics.checkPeople = function(people, callback) {
     this.find()
     .where("name").equals(people)
@@ -23,13 +17,15 @@ personSchema.statics.checkPeople = function(people, callback) {
     .exec(callback);
 }
 
+/*Find all people whose name starts with a given query*/
 personSchema.statics.searchPeople = function(value, callback) {
-    this.find({}, {"_id": 0})
+    this.find()
     .where("name").regex(new RegExp("^" + value, "i"))
-    .select("name")
+    .select("-id name")
     .exec(callback);
 }
 
+/*Get a list of all the movies a person has appeared in*/
 personSchema.methods.getRoles = function(callback){
 	this.model("Role").find()
     .where("person").equals(this._id)

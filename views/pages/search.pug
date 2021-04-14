@@ -2,12 +2,16 @@ extends ../partials/layout
 
 block css
     +css("search")
+block scripts
+    +script("search")
 
 block content
     section#search-form
         h1 Advanced Search
-        
-        form.standard(name="advanced-search" action="/movies" method="get") 
+        p Enter genres and people as a comma separated list. Ex. "comedy, crime".
+        br
+
+        form.standard(id="advanced-search" name="advanced-search") 
             .form-section
                 label(for="title") Title:
                 input(id="title" type="text" name="title")
@@ -21,4 +25,4 @@ block content
                 input(id="person" type="text" name="person")
 
             .form-section
-                    button Search
+                    button(type="submit") Search

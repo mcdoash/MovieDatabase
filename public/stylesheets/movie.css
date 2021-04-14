@@ -97,9 +97,16 @@ button:active {
 
 button.watch-list {
   width: 100%;
+  padding: 5px 0;
   text-align: center;
   font-size: 1.25rem;
   background-color: #aaaaaa;
+  transition: background-color 0.3s linear;
+}
+
+button.watch-list:hover {
+  background-color: #cccccc;
+  opacity: 1;
 }
 
 a.shadow, button.shadow {
@@ -432,6 +439,14 @@ section#movie-info #info p#plot {
   margin: 2% 2% 2.5rem 2%;
   padding: 2%;
   background-color: #f2f2f2;
+}
+
+section#movie-info #info p#watchNum {
+  width: fit-content;
+  padding: 1% 2%;
+  font-size: 1.2rem;
+  font-weight: 500;
+  background-color: #dddddd;
 }
 
 section#movie-info #info #genres {

@@ -17,8 +17,9 @@ section#watch-list {
         display: inline-block;
     }
     .movie-slides {
-        width: 90%;
-        margin: 0 auto;
+        padding: 0 4%;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
     }
 }
 

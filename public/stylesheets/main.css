@@ -97,9 +97,16 @@ button:active {
 
 button.watch-list {
   width: 100%;
+  padding: 5px 0;
   text-align: center;
   font-size: 1.25rem;
   background-color: #aaaaaa;
+  transition: background-color 0.3s linear;
+}
+
+button.watch-list:hover {
+  background-color: #cccccc;
+  opacity: 1;
 }
 
 a.shadow, button.shadow {

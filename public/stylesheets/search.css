@@ -97,9 +97,16 @@ button:active {
 
 button.watch-list {
   width: 100%;
+  padding: 5px 0;
   text-align: center;
   font-size: 1.25rem;
   background-color: #aaaaaa;
+  transition: background-color 0.3s linear;
+}
+
+button.watch-list:hover {
+  background-color: #cccccc;
+  opacity: 1;
 }
 
 a.shadow, button.shadow {
@@ -270,33 +277,25 @@ header form#search button i {
 }
 
 .movie-slides {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
   width: 100%;
   overflow: hidden;
   white-space: nowrap;
   position: relative;
-}
-
-.movie-slides button.show-next {
-  width: 50px;
-  height: 75px;
-  position: absolute;
-  top: 40%;
-  right: 2%;
-  z-index: 2;
-  cursor: pointer;
-  opacity: 0.75;
-  background-color: #dddddd;
-}
-
-.movie-slides button.show-next:hover {
-  opacity: 0.9;
+  justify-content: center;
 }
 
 .movie-slides .slide {
-  height: 25vw;
+  width: 16vw;
   position: relative;
   display: inline-block;
   z-index: 1;
+  background-color: #000000;
 }
 
 .movie-slides .slide img:hover {
@@ -304,7 +303,7 @@ header form#search button i {
 }
 
 .movie-slides .slide img {
-  height: 100%;
+  width: 100%;
 }
 
 .movie-slides .slide button.watch-list {
@@ -405,6 +404,10 @@ section#movie-list .movie .movie-info p {
 
 section#movie-list .movie .movie-info .review-info {
   margin-bottom: 2%;
+}
+
+section#movie-list .movie .movie-info .review-info .watchNum {
+  font-weight: 500;
 }
 
 #page-btns {

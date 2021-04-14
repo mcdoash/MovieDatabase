@@ -11,7 +11,10 @@ block content
     section#movie-info
         #poster(class="image" style="background-image: url('" + movie.poster+ "');")
             if session.loggedIn
-                +watchBtn("add")
+                if session.watched
+                    +watchBtn("DELETE", movie._id, session.username)
+                else
+                    +watchBtn("PUT", movie._id, session.username)
 
         #info
             h1 #{movie.title} <span>(#{movie.released.getFullYear()})</span>

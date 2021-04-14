@@ -15,7 +15,7 @@ router.get("/", queryParser, loadMovies, sendMovies);
 //auth
 router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs);
 
-router.get("/:movieid", getPeople, getReviews, getSimilar, sendSingleMovie);
+router.get("/:movieid", getPeople, getReviews, getSimilar, checkWatched, sendSingleMovie);
 router.get("/:movieid/reviews", getReviews, sendReviews);
 router.post("/:movieid/reviews", auth, saveReview, getFollowers, updateFollowers);
 
@@ -144,6 +144,26 @@ function getSimilar(req, res, next) {
           return;
     });
 }
+
+function checkWatched(req, res, next) {
+    if(req.session.loggedIn) {
+        User.hasWatched(req.session.username, res.movie._id, function(err, result) {
+            if(err) {
+                console.log(err);
+                req.app.locals.send500(req, res);
+                return;
+            }
+            req.session.watched = result;
+            next();
+            return;
+        });
+    }
+    else {
+        next();
+        return;
+    }
+}
+
 
 /*Show a particular movie*/
 function sendSingleMovie(req, res) {

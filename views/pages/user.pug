@@ -35,7 +35,9 @@ block css
     +css("user")
 block scripts
     +script("follow")
-    +script("user")
+    if ownProfile
+        +script("user")
+        +script("watchlist")
 
 block content
     //-placeholder for handling sessions/current user profile
@@ -57,15 +59,15 @@ block content
 
     section#watch-list
         h2 Recently Watched
-        if user.moviesWatched
-            +movie-slideshow(user.moviesWatched.slice(0, 5), ownProfile)
+        if user.moviesWatched.length > 0
+            +movie-slideshow(user.moviesWatched.slice(0, 5), ownProfile, session.username)
             a.show-more(href="/users/" + user.username + "/watchlist") See all Watched Movies
         else
             p This user hasn't watched anything yet!
 
     section#reviews
         h2 Reviews Written
-        if user.reviews
+        if user.reviews.length > 0
             #review-list
                 each review in user.reviews.slice(0, 5)
                     +review(("/movies/" + review.movie.id), review.movie.title, review)

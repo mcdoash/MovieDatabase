@@ -12,6 +12,8 @@ router.get("/:userID", getReviews, getFollowing, sendUser);
 router.patch("/:userID", auth, changeUserType);
 
 router.get("/:userID/watchlist", getWatchlist, sendWatchlist);
+router.put("/:userID/watchlist/:movieID", addMovie);
+router.delete("/:userID/watchlist/:movieID", removeMovie);
 
 router.get("/:userID/reviews", getReviews, sendReviewList);
 router.get("/:userID/reviews/:reviewID", getOneReview, sendSingleReview);
@@ -33,6 +35,8 @@ router.param("userID", function(req, res, next, value) {
         return;
       }
       res.user = result;
+      //show most recent first
+      res.user.moviesWatched.reverse();
       next();
       return;
   });
@@ -90,7 +94,7 @@ function changeUserType(req, res, next) {
   });
 }
 
-
+/*Retrieve a specific review*/
 function getOneReview(req, res, next) {
   Review.getReview(req.params.reviewID, function(err, results) {
     if(err) {
@@ -103,6 +107,7 @@ function getOneReview(req, res, next) {
   });
 }
 
+/*Get all of a user's reviews*/
 function getReviews(req, res, next) {
   Review.getUserReviews(res.user._id, function(err, results) {
     if(err) {
@@ -116,6 +121,7 @@ function getReviews(req, res, next) {
   });
 }
 
+/*Get a user's following list*/
 function getFollowing(req, res, next) {
   res.user.getPeopleFollowed(function(err, results) {
     if(err) {
@@ -153,11 +159,15 @@ function sendUser(req, res, next) {
     user: res.user});
 }
   
-/*fully populate a user's watchlist*/
+/*Fully populate a user's watchlist*/
 function getWatchlist(req, res, next) {
   res.user.populateMovies(function(err, result) {
-    if(err) console.log(err);
-    res.user = result;
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.user = result; 
     next();
     return;
   });
@@ -199,6 +209,7 @@ function sendSingleReview(req, res) {
 }
 
 
+/*Add a followed person*/
 function addFollowedPerson(req, res, next) {
   Connection.addFollow("Person", res.user._id, req.params.followeeID, function(err, result) {
     if(err) {
@@ -206,20 +217,19 @@ function addFollowedPerson(req, res, next) {
       req.app.locals.send500(req, res);
       return;
     }
-    res.sendStatus(200);
+    res.sendStatus(201);
   });
 }
 
 
 function addFollowedUser(req, res, next) {
-  console.log("2: " + res.user._id + " " + req.params.followeeID);
   Connection.addFollow("User", res.user._id, req.params.followeeID, function(err, result) {
     if(err) {
       console.log(err);
       req.app.locals.send500(req, res);
       return;
     }
-    res.sendStatus(200);
+    res.sendStatus(201);
   });
 }
 
@@ -247,5 +257,30 @@ function removeAlert(req, res, next) {
     return;
   });
 }
+
+//movie dne?
+function addMovie(req, res) {
+  res.user.addMovie(req.params.movieID, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.sendStatus(201);
+  });
+}
+
+
+function removeMovie(req, res) {
+  res.user.removeMovie(req.params.movieID, function(err, result) {
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    res.sendStatus(200);
+  });
+}
+
 
 module.exports = router;

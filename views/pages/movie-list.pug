@@ -4,12 +4,14 @@ block css
     +css("search")
 block scripts
     +script("search")
+    if type == "watchlist" && session.loggedIn
+        if session.username == user
+            +script("watchlist")
 
 block content
-    //-temporary session handling
     - let removeBtns = false
     if type == "watchlist" && session.loggedIn
-        if session.user.username == user
+        if session.username == user
             - removeBtns = true
             
     section#movie-list
@@ -28,11 +30,11 @@ block content
                     h2
                         a(href="/movies/" + movie._id) #{movie.title}
                         if removeBtns
-                            +watchBtn("remove", "shadow")
+                            +watchBtn("DELETE", movie._id, session.username, "shadow")
                     
                     .review-info
                         - let score
-                        if(movie.avgRating)
+                        if(movie.avgRating != 0)
                             - score = Math.round(movie.avgRating * 10) / 10 
                         else
                             - score = "N/A"

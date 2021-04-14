@@ -9,13 +9,12 @@ mixin followBtn(type, follower, followee)
         i(class="icon fas fa-plus")
         |  Follow
 
-mixin watchBtn(type, id, style="watch-list")
-    if type == "add"
-        button(class=style onclick="addToList('" + id + "')")
+mixin watchBtn(type, id, username, style="watch-list")
+    button(class=style onclick="changeList('" + type + "', '" + id + "', '" + username + "')")
+        if type == "PUT"
             i(class="icon fas fa-plus")
             |  Add to Watch List
-    else if type == "remove"
-        button(class=style)
+        else if type == "DELETE"
             i(class="icon fas fa-minus")
             |  Remove from List
 
@@ -28,11 +27,11 @@ mixin review(href, title, review)
         if review.text
             p #{review.text}
 
-mixin movie-slideshow(slides, watchBtns=false)
+mixin movie-slideshow(slides, watchBtns=false, username=null)
     .movie-slides
         each slide in slides
             .slide
                 if watchBtns
-                    +watchBtn("remove")
+                    +watchBtn("DELETE", slide._id, username)
                 a(href="/movies/" + slide._id)
                     img(src=slide.poster alt=slide.title + "'s poster." onerror="this.onerror=null;this.src='/images/default-img.jpg';")

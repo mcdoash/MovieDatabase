@@ -49,21 +49,48 @@ userSchema.statics.usernameTaken = function(username, callback) {
     this.exists({username: username}, callback);
 }
 
+
 /*Return a user with the given username*/
 userSchema.statics.findByUsername = function(username, callback) {
     this.findOne({username: new RegExp(username, 'i')})
     .select("-password")
-    .populate({path: "moviesWatched", select: "id title poster"})
-    .populate({path: "peopleFollowed", select: "id name"})
-    .populate({path: "usersFollowed", select: "id username"})
+    .populate({
+        path: "moviesWatched", 
+        select: "title poster"
+    })
     .exec(callback);
 }
 
-/*Populate a user's watch list*/
+
+/*Populate a user's watch list with full movie info*/
 userSchema.methods.populateMovies = function(callback) {
-    this.populate({path: "moviesWatched", select: "-plot"})
+    this.populate({
+        path: "moviesWatched", 
+        select: "-plot", 
+    })
     .execPopulate(callback);
 }
+
+
+/*Add a movie to a user's watchlist*/
+userSchema.methods.addMovie = function(id, callback) {
+    this.updateOne({$addToSet: {moviesWatched: id}}, callback);
+}
+
+
+/*Remove a movie from a user's watchlist*/
+userSchema.methods.removeMovie = function(id, callback) {
+    this.updateOne({$pull: {moviesWatched: id}}, callback);
+}
+
+
+userSchema.statics.hasWatched = function(username, movie, callback) {
+    this.exists({$and: [
+        {username: username}, 
+        {moviesWatched: movie}
+    ]}, callback);
+}
+
 
 /*Get a list of recommended movies for a user*/
 userSchema.methods.getSuggestions = function(callback) {
@@ -86,6 +113,7 @@ userSchema.methods.getSuggestions = function(callback) {
         .exec(callback);
     });
 }
+
 
 /*Return a list of a user's top three watched genres*/
 userSchema.statics.getTopGenres = function(id, callback) {
@@ -114,6 +142,7 @@ userSchema.statics.getTopGenres = function(id, callback) {
     });
 }
 
+
 /*Get a list of all the people a user follows*/
 userSchema.methods.getPeopleFollowed = function(callback){
 	this.model("Connection").find()
@@ -122,6 +151,7 @@ userSchema.methods.getPeopleFollowed = function(callback){
 	.populate({path: "followee", select: "id name"})
 	.exec(callback);
 };
+
 
 /*Get a list of all the users a user follows*/
 userSchema.methods.getUsersFollowed = function(callback){
@@ -133,6 +163,7 @@ userSchema.methods.getUsersFollowed = function(callback){
 	.exec(callback);
 };
 
+
 /*Get a list of other users who follow the user*/
 userSchema.methods.getFollowers = function(callback){
 	this.model("Connection").find()
@@ -140,6 +171,7 @@ userSchema.methods.getFollowers = function(callback){
     .select("follower -_id")
 	.exec(callback);
 }
+
 
 /*Add an alert to a set of users' alert lists*/
 userSchema.statics.sendAlert = function(recievers, alert, callback) {
@@ -151,6 +183,7 @@ userSchema.methods.removeAlert = function(alertID, callback) {
     this.updateOne({$pull: {alerts: {_id: alertID}}}, callback);
 }
 
+
 /*Validate a login in request, if user with username and password exists*/
 userSchema.statics.login = function(username, password, callback) {
     this.findOne()
@@ -161,7 +194,7 @@ userSchema.statics.login = function(username, password, callback) {
 }
 
 
-/*Get a user with all of their information*/
+/*Get a user with & their alerts*/
 userSchema.statics.getInfo = function(username, callback) {
     this.findOne()
     .where("username").equals(username)
@@ -181,6 +214,7 @@ userSchema.statics.getInfo = function(username, callback) {
     .exec(callback);
 }
 
+
 /*Get a user and their type*/
 userSchema.statics.getType = function(username, callback) {
     this.findOne()
@@ -188,6 +222,7 @@ userSchema.statics.getType = function(username, callback) {
     .select("type")
     .exec(callback);
 }
+
 
 /*Change the user's type*/
 userSchema.methods.changeType = function(type, callback) {

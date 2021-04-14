@@ -73,6 +73,7 @@ function createUser(req, res, next) {
     }
     console.log("New user " + result.username + " registered.");
     req.app.locals.logInUser(req, res, result);
+    res.sendStatus(201);
     return;
   });
 }

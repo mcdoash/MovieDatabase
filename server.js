@@ -111,10 +111,13 @@ function login(req, res) {
   User.login(req.body.username, req.body.password, function(err, result) {
     if(err) 
       console.log(err);
-    else if(result) 
+    else if(result) {
       req.app.locals.logInUser(req, res, result);
-    else 
+      res.sendStatus(200);
+    }
+    else {
       res.status(401).send({error: "Invalid credentials."});
+    }
     return;
   });
   
@@ -125,7 +128,6 @@ app.locals.logInUser = function(req, res, user) {
   req.session.username = user.username;
   req.session.type = user.type;
   console.log(req.session.username + " logged in.")
-  res.sendStatus(200);
   return;
 }
 

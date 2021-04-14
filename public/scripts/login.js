@@ -16,6 +16,10 @@ function loginRequest() {
             if(this.status == 200){
                 window.location.href = "/";
             }
+            if(this.status == 201){
+                alert("Registration successful. Welcome " + username + "!")
+                window.location.href = "/";
+            }
             else {
                 let error = JSON.parse(this.responseText).error;
                 alert(error);

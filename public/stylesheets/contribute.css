@@ -97,9 +97,16 @@ button:active {
 
 button.watch-list {
   width: 100%;
+  padding: 5px 0;
   text-align: center;
   font-size: 1.25rem;
   background-color: #aaaaaa;
+  transition: background-color 0.3s linear;
+}
+
+button.watch-list:hover {
+  background-color: #cccccc;
+  opacity: 1;
 }
 
 a.shadow, button.shadow {
@@ -157,7 +164,7 @@ a.shadow:hover, button.shadow:hover {
   padding-bottom: 10%;
 }
 
-form input, form textarea {
+form input, form textarea, form select {
   padding: 5px 10px;
   outline: none;
   border: none;
@@ -182,7 +189,7 @@ form.standard .form-section {
 }
 
 form.standard .form-section label {
-  margin: 0 1%;
+  margin: 0 2%;
   display: inline-block;
   vertical-align: top;
   font-weight: bold;
@@ -270,33 +277,25 @@ header form#search button i {
 }
 
 .movie-slides {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
   width: 100%;
   overflow: hidden;
   white-space: nowrap;
   position: relative;
-}
-
-.movie-slides button.show-next {
-  width: 50px;
-  height: 75px;
-  position: absolute;
-  top: 40%;
-  right: 2%;
-  z-index: 2;
-  cursor: pointer;
-  opacity: 0.75;
-  background-color: #dddddd;
-}
-
-.movie-slides button.show-next:hover {
-  opacity: 0.9;
+  justify-content: center;
 }
 
 .movie-slides .slide {
-  height: 25vw;
+  width: 16vw;
   position: relative;
   display: inline-block;
   z-index: 1;
+  background-color: #000000;
 }
 
 .movie-slides .slide img:hover {
@@ -304,7 +303,7 @@ header form#search button i {
 }
 
 .movie-slides .slide img {
-  height: 100%;
+  width: 100%;
 }
 
 .movie-slides .slide button.watch-list {
@@ -381,45 +380,38 @@ section#contribute {
   overflow: visible;
 }
 
-section#contribute .type {
-  flex: 1 1 0;
+section#contribute .col {
+  width: 48%;
 }
 
-section#contribute .type:first-of-type {
+section#contribute .col:first-of-type {
   margin-right: 3%;
 }
 
-section#contribute .type form {
+section#contribute .col form {
   margin: 0;
   padding: 4%;
 }
 
-section#contribute .type form .form-section:not(:last-of-type) {
+section#contribute .col form hr {
+  margin-bottom: 3%;
+}
+
+section#contribute .col form .form-section:not(:last-of-type) {
   margin-bottom: 2%;
 }
 
-section#contribute .type form .icon.add-person {
-  cursor: pointer;
-  color: #444444;
-  background-color: #dddddd;
-  transition: opacity 0.5s linear;
-}
-
-section#contribute .type form .icon.add-person:hover {
-  opacity: 0.5;
-}
-
-section#contribute .type form .input-section {
+section#contribute .col form .input-section {
   width: 100%;
   margin-top: 1%;
   position: relative;
 }
 
-section#contribute .type form .input-section input {
+section#contribute .col form .input-section input {
   width: 100%;
 }
 
-section#contribute .type form .input-section .results {
+section#contribute .col form .input-section .results {
   width: 100%;
   max-height: 200px;
   position: absolute;
@@ -430,9 +422,18 @@ section#contribute .type form .input-section .results {
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25);
 }
 
-section#contribute .type form .input-section .results .result {
+section#contribute .col form .input-section .results .result {
   padding: 4% 2%;
   font-size: 1rem;
   cursor: pointer;
   border-bottom: 1px solid #aaaaaa;
+}
+
+@media only screen and (max-width: 800px) {
+  .col {
+    width: 100% !important;
+  }
+  .col:first-of-type {
+    margin-bottom: 10%;
+  }
 }

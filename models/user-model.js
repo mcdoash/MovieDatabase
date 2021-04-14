@@ -183,12 +183,12 @@ userSchema.methods.removeAlert = function(alertID, callback) {
 }
 
 
-/*Validate a login in request, if user with username and password exists*/
+/*Validate a login in request, return user with username and password if exists*/
 userSchema.statics.login = function(username, password, callback) {
     this.findOne()
     .where("username").equals(username)
     .where("password").equals(password)
-    .select("username")
+    .select("username type")
     .exec(callback);
 }
 

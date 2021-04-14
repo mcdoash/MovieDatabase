@@ -90,6 +90,7 @@ function changeUserType(req, res, next) {
       return;
     }
     res.user = result;
+    req.session.type = newType;
     res.sendStatus(200);
   });
 }

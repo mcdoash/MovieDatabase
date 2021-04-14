@@ -13,7 +13,7 @@ router.use(express.urlencoded({extended: true}));
 
 router.get("/", queryParser, loadMovies, sendMovies);
 //auth
-router.post("/", checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs);
+router.post("/", authContibute, checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs);
 
 router.get("/:movieid", getPeople, getReviews, getSimilar, checkWatched, sendSingleMovie);
 router.get("/:movieid/reviews", getReviews, sendReviews);
@@ -22,7 +22,7 @@ router.post("/:movieid/reviews", auth, saveReview, getFollowers, updateFollowers
 
 /*Get a particular movie*/
 router.param("movieid", function(req, res, next, value) {
-    Movie.getById(value, function(err, result) {
+    Movie.findById(value, function(err, result) {
         if(err || !result) {
           req.app.locals.send404(req, res);
           return;
@@ -187,6 +187,17 @@ function sendReviews(req, res) {
     });
 }
 
+
+
+function authContibute(req, res, next) {
+    if(!req.session.loggedIn || req.session.type != "contributor") {
+        res.status(401).send({error: "You must be a contributor to create a movie."});
+        return;
+    }
+    next();
+    return;
+}
+
 /*Make sure all inputed people names are real people*/
 function checkPeople(req, res, next) {
     res.people = {};
@@ -199,7 +210,7 @@ function checkPeople(req, res, next) {
             return;
         }
         if(result.length != req.body.writers.length) {
-            res.status(400).send({error: "Invalid writer input."})
+            res.status(400).send({error: "Invalid writer input."});
             return
         }
         res.people.writers = result;
@@ -212,7 +223,7 @@ function checkPeople(req, res, next) {
                 return;
             }
             if(result.length != req.body.directors.length) {
-                res.status(400).send({error: "Invalid director input."})
+                res.status(400).send({error: "Invalid director input."});
                 return
             }
             res.people.directors = result;
@@ -225,7 +236,7 @@ function checkPeople(req, res, next) {
                     return;
                 }
                 if(result.length != req.body.actors.length) {
-                    res.status(400).send({error: "Invalid actor input."})
+                    res.status(400).send({error: "Invalid actor input."});
                     return
                 }
                 res.people.actors = result;

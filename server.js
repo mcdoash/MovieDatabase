@@ -123,6 +123,7 @@ function login(req, res) {
 app.locals.logInUser = function(req, res, user) {
   req.session.loggedIn = true;
   req.session.username = user.username;
+  req.session.type = user.type;
   console.log(req.session.username + " logged in.")
   res.sendStatus(200);
   return;
@@ -149,17 +150,9 @@ app.get("/logout", function(req, res) {
 //!! only logged in users - auth
 /*View the contribution page*/
 function sendContribute(req, res) {
-  User.getType(req.session.username, function(err, result) {
-    if(err) {
-      console.log(err);
-      req.app.locals.send500(req, res);
-      return;
-    }
-    res.status(200).render("pages/contribute", {
-      session: req.session,
-      userType: result.type, 
-      title: "Contribute"
-    });
+  res.status(200).render("pages/contribute", {
+    session: req.session,
+    title: "Contribute"
   });
 }
 

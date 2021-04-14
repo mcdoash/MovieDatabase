@@ -16,24 +16,17 @@ section {
         @include flex;
         overflow: visible;
 
-        .type {
-            flex: 1 1 0;
+        .col {
+            width: 48%;
 
             &:first-of-type {margin-right: 3%;}
             form{
                 margin: 0;
                 padding: 4%;
 
+                hr {margin-bottom: 3%;}
                 .form-section:not(:last-of-type) {
                     margin-bottom: 2%;
-                }
-                .icon.add-person {
-                    cursor: pointer;
-                    color: #444444;
-                    background-color: #dddddd;
-                    transition: opacity 0.5s linear;
-
-                    &:hover {opacity: 0.5;}
                 }
                 .input-section {
                     width: 100%;
@@ -63,5 +56,13 @@ section {
                 }
             }
         }
+    }
+}
+
+@media only screen and (max-width: $breakpoint3) {
+    .col {
+        width: 100%!important;
+        
+        &:first-of-type {margin-bottom: 10%;}
     }
 }

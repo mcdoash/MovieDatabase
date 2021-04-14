@@ -9,7 +9,7 @@ router.use(express.json());
 router.use(express.urlencoded({extended: true}));
 
 router.get("/", sendPeople);
-router.post("/", createPerson); //auth
+router.post("/", authContibute, createPerson); 
 
 router.get("/:personid", getRoles, sendPerson);
 
@@ -74,7 +74,18 @@ function sendPerson(req, res) {
     person: res.person
   });
 }
-  
+
+
+function authContibute(req, res, next) {
+  if(!req.session.loggedIn || req.session.type != "contributor") {
+      res.status(401).send({error: "You must be a contributor to create a person."});
+      return;
+  }
+  next();
+  return;
+}
+
+
 function createPerson(req, res) {
   //create new person with given name
   Person.create(req.body, function(err, result) {

@@ -5,30 +5,34 @@ block css
 
 block scripts
     +script("contribute")
+    +script("user")
 
 block content
     if !session.loggedIn
         section#error
             h1 You must be a user to contribute!
             p User's can choose to contribute to our database by adding a new person or movie.
-    else if userType != "contributor"
+    else if session.type != "contributor"
         section#error
             h1 You must be a contributor to continue.
-            button.shadow Become a contributor
+            button.shadow(onclick="changeType('" + session.username + "')")  Become a contributor
     else
         h1 Make a Contribution
         section#contribute
-            .type
+            .col
                 h2 Add a Person
                 form.standard(id="add-person" name="add-person") 
                     .form-section
                         label.required(for="name") Person's Name:
                         input(id="name" type="text" name="name" required)
-                        button(type="submit") Add
+                        button(type="submit") Submit
 
-            .type
+            .col
                 h2 Add a Movie
                 form.standard(id="add-movie" name="add-movie") 
+                    .form-section
+                        h3 Movie Information
+                        hr
                     .form-section
                         label.required(for="title") Title:
                         input(id="title" type="text" name="title" required value="New Movie")
@@ -49,6 +53,33 @@ block content
                     .form-section
                         label.required(for="genre") Genres:
                         input(id="genre" type="text" name="genre" required value="genre1, genre 2")
+                    
+                    .form-section
+                        label(for="rating") Rating: 
+                        select(id="rating" name="rating")
+                            option(selected=true disabled) ---
+                            option(value="G") G
+                            option(value="GP") GP
+                            option(value="PG") PG
+                            option(value="PG-13") PG-13
+                            option(value="M") M
+                            option(value="R") R
+                            option(value="NC-17") NC-17
+                            option(value="TV-G") TV-G
+                            option(value="TV-PG") TV-PG
+                            option(value="TV-14") TV-14
+                            option(value="TV-MA") TV-MA
+                    
+                    .form-section
+                        label(for="awards") Awards:
+                        input(id="awards" type="text" name="awards")
+
+                    .form-section
+                        br
+                        h3 Roles
+                        hr
+                        p Enter people as a comma separated list with spaces. Ex. "John Doe, Jane Doe".
+                        br
 
                     .form-section
                         label.required(for="writers") Writers:
@@ -68,10 +99,7 @@ block content
                             input.person(id="actors" type="text" name="actors" required)
                             .results
 
-                    //- may add other fields such as poster later
-                        .form-section
-                            label(for="poster") Poster:
-                            input(type="file" id="poster" name="poster")
-
                     .form-section
-                        button(type="submit") Add
+                        br
+                        hr
+                        button(type="submit") Submit

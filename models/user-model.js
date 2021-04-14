@@ -75,15 +75,16 @@ userSchema.methods.populateMovies = function(callback) {
 /*Add a movie to a user's watchlist*/
 userSchema.methods.addMovie = function(id, callback) {
     this.updateOne({$addToSet: {moviesWatched: id}}, callback);
+    this.model("Movie").updateWatchCount(id, 1);
 }
-
 
 /*Remove a movie from a user's watchlist*/
 userSchema.methods.removeMovie = function(id, callback) {
     this.updateOne({$pull: {moviesWatched: id}}, callback);
+    this.model("Movie").updateWatchCount(id, -1);
 }
 
-
+/*Return if a particular user has watched a particular movie*/
 userSchema.statics.hasWatched = function(username, movie, callback) {
     this.exists({$and: [
         {username: username}, 
@@ -105,7 +106,7 @@ userSchema.methods.getSuggestions = function(callback) {
         if(err) console.log(err);
 
         user.model("Movie").find()
-        .where("_id").ne(this.moviesWatched)
+        .where("_id").nin(user.moviesWatched)
         .where("genre").in(genres)
         .limit(10)
         .sort("-avgRating -reviewNum")
@@ -113,7 +114,6 @@ userSchema.methods.getSuggestions = function(callback) {
         .exec(callback);
     });
 }
-
 
 /*Return a list of a user's top three watched genres*/
 userSchema.statics.getTopGenres = function(id, callback) {
@@ -151,7 +151,6 @@ userSchema.methods.getPeopleFollowed = function(callback){
 	.populate({path: "followee", select: "id name"})
 	.exec(callback);
 };
-
 
 /*Get a list of all the users a user follows*/
 userSchema.methods.getUsersFollowed = function(callback){
@@ -194,7 +193,7 @@ userSchema.statics.login = function(username, password, callback) {
 }
 
 
-/*Get a user with & their alerts*/
+/*Get a user & their alerts*/
 userSchema.statics.getInfo = function(username, callback) {
     this.findOne()
     .where("username").equals(username)

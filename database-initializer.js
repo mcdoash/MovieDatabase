@@ -77,6 +77,7 @@ movies.forEach(movie => {
     m.genre = movie.Genre;
     m.awards = movie.Awards;
     m.poster = movie.Poster;
+    m.timesWatched = 0;
 
     if(movie.Released != "N/A")
         m.released = movie.Released;
@@ -150,9 +151,11 @@ userList.forEach(user => {
     let moviesAdded = 0;
     while(moviesAdded < movieNum) {
         let i = Math.floor(Math.random() * movieList.length);
+
         if(!user.moviesWatched.includes(movieList[i]._id)) {
             user.moviesWatched.push(movieList[i]._id);
             moviesAdded++;
+            movieList[i].timesWatched++;
         }
     }
 
@@ -211,9 +214,12 @@ movieList.forEach(movie => {
         let x = Math.floor(Math.random() * userList.length);
         user = userList[x];
         r.author = user._id;
+        
         //add movie to authors watchlist if not already
-        if(!user.moviesWatched.includes(movie))
+        if(!user.moviesWatched.includes(movie._id)) {
             user.moviesWatched.push(movie);
+            movie.timesWatched++;
+        }
     
         r.score = Math.floor(Math.random() * 10 + 1);
         totalScore += r.score;

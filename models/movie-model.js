@@ -29,7 +29,12 @@ let movieSchema = Schema({
     reviewNum: {
         type: Number,
         default: 0,
-        min: [0, "Cannot have negative reviews"]
+        min: [0, "Cannot have negative reviews."]
+    },
+    timesWatched: {
+        type: Number,
+        default: 0,
+        min: [0, "Cannot be watched negative times."]
     },
     runtime: {
         type: String, 
@@ -50,16 +55,12 @@ let movieSchema = Schema({
 });
 
 
-movieSchema.statics.getById = function(id, callback) {
-    this.findById(id)
-    .exec(callback);
-}
-
-/*Find top movies*/
+/*Get top movies*/
 movieSchema.statics.getPopular = function(callback) {
     this.find()
     .where("reviewNum").gte(10)
-    .sort("-avgRating -reviewNum")
+    .where("timesWatched").gte(25)
+    .sort("-timesWatched -avgRating -reviewNum")
     .limit(10)
     .select("title poster")
 	.exec(callback);
@@ -70,19 +71,20 @@ movieSchema.methods.getSimilar = function(callback) {
     this.model("Movie").find()
     .where("genre").in(this.genre)
     .where("_id").ne(this._id)
-    .sort("-avgRating -reviewNum")
+    .sort("-timesWatched -avgRating -reviewNum")
     .limit(10)
     .select("title poster")
 	.exec(callback);
 }
 
+
+/*Get movies based on search queries*/
 movieSchema.statics.getMovies = function(params, callback) {
     //skip people search if not needed
     if(params.person === "") {
         this.searchMovies(params, callback);
         return
     }
-    
     //create regex for multiple people
     let personRegex = "";
     if(Array.isArray(params.person)) {
@@ -94,7 +96,6 @@ movieSchema.statics.getMovies = function(params, callback) {
     else  {
         personRegex = "\\b" + params.person + "\\b"
     }
-    
     //create regex for multiple genres
     let genreRegex = params.genre;
     if(Array.isArray(params.genre)) {
@@ -133,11 +134,11 @@ movieSchema.statics.getMovies = function(params, callback) {
             $options: "i"
         },
         "movie.title": {
-            $regex: "\\b" + params.title + "\\b", 
+            $regex: ".*" + params.title + ".*", 
             $options: "i"
         }
     })
-    .sort("-movie.avgRating -movie.reviewNum")
+    .sort("-timesWatched -movie.avgRating -movie.reviewNum")
     .group({ //count results
         _id: null, 
         count: {$sum: 1},
@@ -164,12 +165,13 @@ movieSchema.statics.getMovies = function(params, callback) {
     });
 }
 
-/*Find all movies that satisfy search params*/
+
+/*Find all movies that satisfy search params which do not include people*/
 movieSchema.statics.searchMovies = function(params, callback) {
     let Movie = this;
     this.find()
     .filterMovies(params)
-    .sort("-avgRating -reviewNum")
+    .sort("-timesWatched -avgRating -reviewNum")
     .limit(10)
     .skip((params.page - 1) * 10)
     .select("-plot")
@@ -184,8 +186,7 @@ movieSchema.statics.searchMovies = function(params, callback) {
         })
     });
 }
-
-
+    
 /*Search query for all valid search params*/
 movieSchema.query.filterMovies = function(params) {
     let genreRegex = params.genre;
@@ -193,8 +194,8 @@ movieSchema.query.filterMovies = function(params) {
         genreRegex = params.genre.join("|");
     }
 	return this
-    .where("title").regex(new RegExp("\\b" + params.title + "\\b", "i"))
-    .where("genre").regex(new RegExp(genreRegex, "i"))
+    .where("title").regex(new RegExp(".*" + params.title + ".*", "i"))
+    .where("genre").regex(new RegExp(genreRegex, "i"));
 }
 
 /*Return the count of movies that satisfy search params*/
@@ -204,6 +205,7 @@ movieSchema.statics.getMovieNum = function(params, callback) {
     .countDocuments()
 	.exec(callback);
 }
+
 
 /*Get all people who were in the movie*/
 movieSchema.methods.getPeople = function(callback){
@@ -227,6 +229,7 @@ movieSchema.methods.createReview = function(review, callback) {
     review.movie = this;
     this.model("Review").create(review, callback);
 }
+
 
 /*Update the movie's average and review number*/
 movieSchema.methods.updateAvg = function(callback) {
@@ -263,5 +266,8 @@ movieSchema.methods.createRoles = function(people, callback) {
     this.model("Role").create(roles, callback);
 }
 
+movieSchema.statics.updateWatchCount = function(id, count) {
+    this.updateOne({_id: id}, {$inc: {timesWatched: count}}).exec();
+}
 
 module.exports = mongoose.model("Movie", movieSchema);

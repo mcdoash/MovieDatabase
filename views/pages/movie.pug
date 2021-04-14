@@ -24,6 +24,7 @@ block content
                     h2 #{movie.rating}
 
             #movie-data
+                p#watchNum Watched by #{movie.timesWatched} Users
                 p <b>Release Date:</b> #{movie.released.toDateString()}
                 p <b>Runtime:</b> #{movie.runtime}
                 if movie.awards

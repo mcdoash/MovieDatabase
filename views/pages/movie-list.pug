@@ -31,7 +31,7 @@ block content
                         a(href="/movies/" + movie._id) #{movie.title}
                         if removeBtns
                             +watchBtn("DELETE", movie._id, session.username, "shadow")
-                    
+
                     .review-info
                         - let score
                         if(movie.avgRating != 0)
@@ -39,7 +39,8 @@ block content
                         else
                             - score = "N/A"
                         p <b>Average Score:</b> #{score}
-                        p <b>Reviews:</b> #{movie.reviewNum}
+                        p <b>Reviews:</b> #{movie.reviewNum} 
+                        p.watchNum #{movie.timesWatched} users watched this
 
                     p <b>Release Date:</b> #{movie.released.toDateString()}
                     p <b>Runtime:</b> #{movie.runtime}

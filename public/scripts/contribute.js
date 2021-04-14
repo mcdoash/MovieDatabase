@@ -1,12 +1,14 @@
+//add submit event listeners 
 document.getElementById("add-person").addEventListener("submit", submitPerson);
 document.getElementById("add-movie").addEventListener("submit", submitMovie);
 
+//add input even listeners 
 let personInput = document.getElementsByClassName("person");
 for(let i=0; i<personInput.length; i++) {
     personInput[i].addEventListener("input", autofillPeople);
 }
 
-//add event listeners for 
+//add event listeners to close person list
 let sections = document.getElementsByClassName("input-section");
 for(let i=0; i<sections.length; i++) {
     sections[i].addEventListener("mouseleave", closeResults);
@@ -31,9 +33,11 @@ function autofillPeople() {
 
 /*Show a list of all matching results*/
 function showResults(parent, results) {
+    //create result list element
     let resultList = document.createElement("div");
     resultList.classList.add("results");
 
+    //append each result to list
     results.forEach(result => {
         let newItem = document.createElement("div");      
         newItem.classList.add("result");
@@ -41,11 +45,13 @@ function showResults(parent, results) {
         newItem.innerText = result;
         resultList.append(newItem);
     });
+    //add result list to page
     parent.replaceChild(resultList, parent.childNodes[1]);
 }
 
 /*Set input value to selected result*/
 function setInput(item) {
+    //get array of people
     let input = item.parentElement.parentElement.childNodes[0];
     let inputVals = input.value.split(", ");
     
@@ -54,17 +60,19 @@ function setInput(item) {
     }
     //add all but last to new input value
     else { 
-        let newInput = "";  //better??
-        for (let i=0; i<inputVals.length-1; i++)
+        let newInput = "";
+        for (let i=0; i<inputVals.length-1; i++) {
             newInput += inputVals[i] + ", ";
+        }
 
         newInput += item.innerText;
         input.value = newInput;
     }
-    //clear all results at reset focus
+    //clear all results and reset focus
     item.parentElement.innerHTML = ""; 
     input.focus();
 }
+
 
 /*Close result list when focus lost*/
 function closeResults() {
@@ -72,16 +80,7 @@ function closeResults() {
 }
 
 
-function addPersonInput() {
-    let newInput = document.createElement("input");
-    newInput.setAttribute("type", "text");
-
-    let name = this.parentElement.childNodes[2].childNodes[0].getAttribute("name");
-    newInput.setAttribute("name", name);
-
-    this.parentElement.appendChild(newInput);
-}
-
+/*Sumbit a new movie to the server*/
 function submitMovie(){
     event.preventDefault();
     let data = formatData(new FormData(event.target));
@@ -107,6 +106,8 @@ function submitMovie(){
 	req.send(data);
 }
 
+
+/*Format new movie data*/
 function formatData(data) {
     //turn formdata into object
     var dataObj = {};
@@ -121,6 +122,8 @@ function formatData(data) {
     return JSON.stringify(dataObj);
 }
 
+
+/*Submit a new person to the server*/
 function submitPerson(){
     event.preventDefault();
     let person = {};
@@ -133,8 +136,9 @@ function submitPerson(){
             //redirect to new movie page
             if(this.status == 201){
                 let personID = JSON.parse(this.responseText).id;
-
                 alert("Successfully created person.")
+
+                //go to the new person's page
                 window.location.href = "/people/" + personID;
             }
             else {

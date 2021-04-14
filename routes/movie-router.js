@@ -38,6 +38,14 @@ router.param("movieid", function(req, res, next, value) {
 
 */
 function queryParser(req, res, next) {
+    //set title
+    if(!req.query.title && !req.query.genre &&!req.query.person) {
+        res.title = "Top Movies";
+    }
+    else {
+        res.title = "Search Movies";
+    }
+
     //ensure page is a number and default to 1 is undefined
     try {
         if(!req.query.page || req.query.page < 1)  {
@@ -87,7 +95,7 @@ function sendMovies(req, res, next) {
   
     res.status(200).render("pages/movie-list", {
         session: req.session, 
-        title: "Search Movies",
+        title: res.title,
         type: req.type, 
         section: section,
         movies: res.movies

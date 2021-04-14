@@ -13,29 +13,31 @@ router.post("/", createPerson); //auth
 
 router.get("/:personid", getRoles, sendPerson);
 
+
 /*Get a particular person*/
 router.param("personid", function(req, res, next, value) {
-    Collab.getPerson(value, function(err, result) {
-        if(err || !result) {
-          req.app.locals.send404(req, res);
-          return;
-        }
-        res.person = result;
-        next();
-        return;
-    });
+  Collab.getPerson(value, function(err, result) {
+    if(err || !result) {
+      req.app.locals.send404(req, res);
+      return;
+    }
+    res.person = result;
+    next();
+    return;
   });
+});
 
 
-function sendPeople(req, res, next) {
+/*Send a list of people matching a query string*/
+function sendPeople(req, res) {
   let value = req.query.matching;
-  if(!value) value = {};
+  if(!value) value = {}; //get all
 
   Person.searchPeople(value, function(err, results) {
     if(err) {
-        console.log(err);
-        req.app.locals.send500(req, res);
-        return;
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
     }
     res.people = results.map(result => result.name);
     res.status(200).send({results: res.people});
@@ -74,13 +76,13 @@ function sendPerson(req, res) {
 }
   
 function createPerson(req, res) {
+  //create new person with given name
   Person.create(req.body, function(err, result) {
-    if(err) {
-      console.log(err);
-      req.app.locals.send500(req, res);
+    if(err) { //person already exists
+      res.status(409).send({error: "Person with that name already exists."});
       return;
     }
-    console.log("Created person " + req.body.name + ".")
+    console.log("Created person '" + req.body.name + "'.")
     res.status(201).send({id: result._id});
   });
 }

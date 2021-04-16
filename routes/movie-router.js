@@ -15,7 +15,7 @@ router.use(express.urlencoded({extended: true}));
 router.get("/", queryParser, loadMovies, sendMovies);
 
 //add a new movie
-router.post("/", authContibute, checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs);
+router.post("/", authContibute, checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs, getPeopleFollowers, updatePeopleFollowers);
 
 //get a particular movie
 router.get("/:movieid", getPeople, getReviews, getSimilar, checkWatched, sendSingleMovie);
@@ -24,7 +24,7 @@ router.get("/:movieid", getPeople, getReviews, getSimilar, checkWatched, sendSin
 router.get("/:movieid/reviews", getReviews, sendReviews);
 
 //add a review to a movie
-router.post("/:movieid/reviews", auth, saveReview, getFollowers, updateFollowers);
+router.post("/:movieid/reviews", auth, saveReview, getUserFollowers, updateUserFollowers);
 
 
 /*Get a particular movie*/
@@ -294,17 +294,51 @@ function sendNewMovie(req, res, next) {
     return;
 }
 
-function updateCollabs(req, res) {
+function updateCollabs(req, res, next) {
     //make an array of the ids of all the people in the movie
     let people = [];
     people = people.concat(res.people.directors);
     people = people.concat(res.people.writers);
     people = people.concat(res.people.actors);
     people = people.map(person => person._id);
+    res.people = people;
 
     Collab.updateCollabs(people);
+    next();
     return;
 }
+
+function getPeopleFollowers(req, res, next) {
+    Person.getFollowers(res.people, function(err, results) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+        }
+        res.followList = results;
+        next();
+        return;
+    });
+}
+
+function updatePeopleFollowers(req, res) { 
+    for (const [person, followers] of Object.entries(res.followList)) {
+        let alert = {
+            senderType: "Person",
+            sender: person,
+            itemType: "Movie",
+            item: res.movie._id
+        };
+        User.sendAlert(followers, alert, function(err, result) {
+            if(err) {
+                console.log(err);
+                req.app.locals.send500(req, res);
+                return;
+            }
+        });
+    }
+}
+
 
 function auth(req, res, next) {
     if(!req.session.loggedIn) {
@@ -347,7 +381,7 @@ function saveReview(req, res, next) {
     });
 }
 
-function getFollowers(req, res, next) {
+function getUserFollowers(req, res, next) {
     res.user.getFollowers(function(err, results) {
         if(err) {
             console.log(err);
@@ -360,7 +394,7 @@ function getFollowers(req, res, next) {
     });
 }
 
-function updateFollowers(req, res) { 
+function updateUserFollowers(req, res) { 
     let alert = {
         senderType: "User",
         sender: res.user._id,

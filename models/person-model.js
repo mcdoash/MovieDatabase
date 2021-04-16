@@ -35,5 +35,24 @@ personSchema.methods.getRoles = function(callback){
 	.exec(callback);
 };
 
+/*Get a list of users who follow certain people*/
+personSchema.statics.getFollowers = function(people, callback){
+	this.model("Connection").find()
+    .where("followee").in(people)
+    .select("-_id")
+	.exec(function(err, results) {
+        if(err) console.log(err);
+        //filter results by person
+        let res = {};
+
+        results.forEach(result => {
+            if(!res[result.followee]) {
+                res[result.followee] = [];
+            }
+            res[result.followee].push(result.follower);
+        });
+        callback(err, res);
+    });
+}
 
 module.exports = mongoose.model("Person", personSchema);

@@ -3,6 +3,7 @@ let app = express();
 
 const pug = require("pug");
 app.set("view engine", "pug");
+app.set("views", "./views/pages");
 
 const mongoose = require("mongoose");
 mongoose.connect("mongodb://localhost/moviedb", {
@@ -56,7 +57,7 @@ app.get("/", function(req, res) {
 function sendIndex(req, res) {
   Movie.getPopular(function(err, result) {
     if(err) console.log(err);
-    res.status(200).render("pages/index", {
+    res.status(200).render("index", {
       session: req.session, 
       title: "Movie Database",
       movies: result
@@ -78,7 +79,7 @@ function sendHomepage(req, res) {
         req.app.locals.send500(req, res);
         return;
       }
-      res.status(200).render("pages/homepage", {
+      res.status(200).render("homepage", {
         session: req.session, 
         title: "Movie Database", 
         user: user,
@@ -95,7 +96,7 @@ app.get("/login", function(req, res) {
     req.app.locals.send400(req, res);
     return;
   }
-  res.status(200).render("pages/signin", {
+  res.status(200).render("signin", {
     session: req.session, 
     title: "Log In"
   });
@@ -152,7 +153,7 @@ app.get("/logout", function(req, res) {
 //!! only logged in users - auth
 /*View the contribution page*/
 function sendContribute(req, res) {
-  res.status(200).render("pages/contribute", {
+  res.status(200).render("contribute", {
     session: req.session,
     title: "Contribute"
   });
@@ -161,18 +162,17 @@ function sendContribute(req, res) {
 
 /*View the advanced search page*/
 app.get("/search", function(req, res) {
-  res.status(200)
-  .send(pug.renderFile("views/pages/search.pug", {
+  res.status(200).render("search", {
     session: req.session, 
     title: "Advanced Search"
-  }));
+  });
 });
 
 
 /*Show the 404 page*/
 app.locals.send404 = function(req, res) {
   if(req.accepts("html")) {
-    res.status(404).render("pages/error", {
+    res.status(404).render("error", {
       session: req.session, 
       title: "404",
       error: "404: Resource Not Found"
@@ -186,7 +186,7 @@ app.locals.send404 = function(req, res) {
 /*Show the 400 page*/
 app.locals.send400 = function(req, res) {
   if(req.accepts("html")) {
-    res.status(404).render("pages/error", {
+    res.status(404).render("error", {
       session: req.session, 
       title: "400",
       error: "400: Invalid Request"
@@ -201,7 +201,7 @@ app.locals.send400 = function(req, res) {
 /*Show the 401 page*/
 app.locals.send401 = function(req, res) {
   if(req.accepts("html")) {
-    res.status(401).render("pages/error.pug", {
+    res.status(401).render("error", {
       session: req.session, 
       title: "401",
       error: "401: Non-Authorized Request"
@@ -217,11 +217,11 @@ app.locals.send401 = function(req, res) {
 app.locals.send500 = function(req, res) {
   if(req.accepts("html")) {
     res.status(500)
-    .send(pug.renderFile("views/pages/error.pug", {
+    .render("error", {
       session: req.session, 
       title: "500",
       error: "500: Internal Server Error"
-    }));
+    });
   }
   else if(req.accepts("json")) {
     res.status(500).send({error: "Internal Server Error"});

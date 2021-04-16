@@ -2,7 +2,7 @@ function startFollowing(type, follower, followee) {
 	let req = new XMLHttpRequest();
 	req.onreadystatechange = function() {
 		if(this.readyState == 4){
-            if(this.status == 200) {
+            if(this.status == 201) {
                 alert("Successfully followed " + type + ".");
                 location.reload();
             }

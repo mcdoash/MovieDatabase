@@ -46,7 +46,7 @@ let movieSchema = Schema({
     },
     awards: {
         type: String, 
-        default: "None"
+        default: "N/A"
     },
     poster: {
         type: String, 
@@ -59,7 +59,7 @@ let movieSchema = Schema({
 movieSchema.statics.getPopular = function(callback) {
     this.find()
     .where("reviewNum").gte(10)
-    .where("timesWatched").gte(25)
+    .where("timesWatched").gte(15)
     .sort("-timesWatched -avgRating -reviewNum")
     .limit(10)
     .select("title poster")
@@ -212,7 +212,24 @@ movieSchema.methods.getPeople = function(callback){
 	this.model("Role").find()
     .where("movie").equals(this._id)
 	.populate("person")
-	.exec(callback);
+	.exec(function(err, results) {
+        //separate into types fo only need to query once
+        let response = {};
+
+        //get directors
+        let d = results.filter(role => role.type === "director");
+        response.directors = d.map(role => role.person);
+        
+        //get writers
+        let w = results.filter(role => role.type === "writer");
+        response.writers = w.map(role => role.person);
+
+        //get actors
+        let a = results.filter(role => role.type === "actor");
+        response.actors = a.map(role => role.person);
+
+        callback(err, response);
+    });
 };
 
 /*Get all reviews associated with the movie*/

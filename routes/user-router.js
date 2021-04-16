@@ -155,7 +155,7 @@ function getFollowing(req, res, next) {
 
 /*View a particular user*/
 function sendUser(req, res, next) {
-  res.status(200).render("pages/user.pug", {
+  res.status(200).render("user", {
     session: req.session, 
     title: res.user.username, 
     user: res.user});
@@ -177,7 +177,7 @@ function getWatchlist(req, res, next) {
   
 /*View a particular user's watchlist*/
 function sendWatchlist(req, res) {
-  res.status(200).render("pages/movie-list", {
+  res.status(200).render("movie-list", {
     session: req.session, 
     title: res.user.username + "'s Watchlist",
     type: "watchlist",
@@ -189,7 +189,7 @@ function sendWatchlist(req, res) {
 
 /*View a particular user's reviews*/
 function sendReviewList(req, res) {
-  res.status(200).render("pages/review-list", {
+  res.status(200).render("review-list", {
     session: req.session, 
     title: res.user.username + "'s Reviews", 
     type: "users", 
@@ -201,7 +201,7 @@ function sendReviewList(req, res) {
 
 /*View a particular review of a user*/
 function sendSingleReview(req, res) {
-  res.status(200).render("pages/review-list", {
+  res.status(200).render("review-list", {
     session: req.session, 
     title: res.user.username + "'s Review of " + res.review.movie.title, 
     type: "users", 

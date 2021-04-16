@@ -68,7 +68,7 @@ function getRoles(req, res, next) {
 
 /*View a particular person*/
 function sendPerson(req, res) {
-  res.status(200).render("pages/person", {
+  res.status(200).render("person", {
     session: req.session, 
     title: res.person.name, 
     person: res.person

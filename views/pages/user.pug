@@ -61,7 +61,8 @@ block content
         h2 Recently Watched
         if user.moviesWatched.length > 0
             +movie-slideshow(user.moviesWatched.slice(0, 5), ownProfile, session.username)
-            a.show-more(href="/users/" + user.username + "/watchlist") See all Watched Movies
+            if user.moviesWatched.length > 5
+                a.show-more(href="/users/" + user.username + "/watchlist") See all #{user.moviesWatched.length} Watched Movies
         else
             p This user hasn't watched anything yet!
 
@@ -71,7 +72,8 @@ block content
             #review-list
                 each review in user.reviews.slice(0, 5)
                     +review(("/movies/" + review.movie.id), review.movie.title, review)
-                a.show-more(href="/users/" + user.username + "/reviews") See all Reviews
+                if(user.reviews.length > 5)
+                    a.show-more(href="/users/" + user.username + "/reviews") See all #{user.reviews.length} Reviews
         else
             p This user hasn't written any reviews yet!
 

@@ -11,12 +11,19 @@ let Collab = require("../models/collab-model");
 router.use(express.json());
 router.use(express.urlencoded({extended: true}));
 
+//get movie list
 router.get("/", queryParser, loadMovies, sendMovies);
-//auth
+
+//add a new movie
 router.post("/", authContibute, checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs);
 
+//get a particular movie
 router.get("/:movieid", getPeople, getReviews, getSimilar, checkWatched, sendSingleMovie);
+
+//get a particular movie's reviews
 router.get("/:movieid/reviews", getReviews, sendReviews);
+
+//add a review to a movie
 router.post("/:movieid/reviews", auth, saveReview, getFollowers, updateFollowers);
 
 
@@ -34,11 +41,9 @@ router.param("movieid", function(req, res, next, value) {
 });
 
 
-/*
-
-*/
+/*Format query parameters*/
 function queryParser(req, res, next) {
-    //set title
+    //set title based on if parama present
     if(!req.query.title && !req.query.genre &&!req.query.person) {
         res.title = "Top Movies";
     }
@@ -74,6 +79,7 @@ function queryParser(req, res, next) {
     return;
 }
 
+/*Get movies matching query*/
 function loadMovies(req, res, next) {
    Movie.getMovies(req.query, function(err, results){
         if(err) {
@@ -88,12 +94,12 @@ function loadMovies(req, res, next) {
     });
 }
 
-
-function sendMovies(req, res, next) {
+/*Send the list of matching movies*/
+function sendMovies(req, res) {
     //define pagination data
     let section = {total: res.resultNum, page: req.query.page}
   
-    res.status(200).render("pages/movie-list", {
+    res.status(200).render("movie-list", {
         session: req.session, 
         title: res.title,
         type: req.type, 
@@ -103,6 +109,7 @@ function sendMovies(req, res, next) {
 }
   
 
+/*Get all people who appeared in the movie*/
 function getPeople(req, res, next) {
     res.movie.getPeople(function(err, results) {
         if(err) {
@@ -110,23 +117,16 @@ function getPeople(req, res, next) {
             req.app.locals.send500(req, res);
             return;
         }
-
-        let d = results.filter(role => role.type === "director");
-        res.movie.directors = d.map(role => role.person);
-
-        let w = results.filter(role => role.type === "writer");
-        res.movie.writers = w.map(role => role.person);
-
-        let s = results.filter(role => role.type === "actor");
-        res.movie.actors = s.map(role => role.person);
+        res.movie.directors = results.directors;
+        res.movie.writers = results.writers;
+        res.movie.actors = results.actors;
 
         next();
         return;
     });
 }
 
-//! get only first x
-/*Get a movie's reviews*/
+/*Get the movie's reviews*/
 function getReviews(req, res, next) {
     res.movie.getReviews(function(err, result) {
         if(err) {
@@ -140,6 +140,7 @@ function getReviews(req, res, next) {
     });
 }
 
+/*Get a list of similar movies*/
 function getSimilar(req, res, next) {
     res.movie.getSimilar(function(err, result) {
         if(err) {
@@ -153,6 +154,7 @@ function getSimilar(req, res, next) {
     });
 }
 
+/*Check if current user has this movie in their watchlist*/
 function checkWatched(req, res, next) {
     if(req.session.loggedIn) {
         User.hasWatched(req.session.username, res.movie._id, function(err, result) {
@@ -175,8 +177,7 @@ function checkWatched(req, res, next) {
 
 /*Show a particular movie*/
 function sendSingleMovie(req, res) {
-    res.status(200)
-    .render("../views/pages/movie.pug", {
+    res.status(200).render("movie", {
         session: req.session, 
         title: res.movie.title, 
         movie: res.movie
@@ -186,7 +187,7 @@ function sendSingleMovie(req, res) {
 /*View a particular movie's reviews*/
 function sendReviews(req, res) {
     res.status(200)
-    .render("pages/review-list", {
+    .render("review-list", {
       session: req.session, 
       title: "Reviews for " + res.movie.title, 
       type: "movies", 

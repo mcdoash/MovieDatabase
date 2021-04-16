@@ -9,7 +9,8 @@ let personSchema = Schema({
     }
 });
 
-/*Check if a set of people exists*/
+
+/*Find a set of people to check if they exist*/
 personSchema.statics.checkPeople = function(people, callback) {
     this.find()
     .where("name").equals(people)
@@ -17,11 +18,12 @@ personSchema.statics.checkPeople = function(people, callback) {
     .exec(callback);
 }
 
+
 /*Find all people whose name starts with a given query*/
 personSchema.statics.searchPeople = function(value, callback) {
     this.find()
     .where("name").regex(new RegExp("^" + value, "i"))
-    .select("-id name")
+    .select("-_id name")
     .exec(callback);
 }
 

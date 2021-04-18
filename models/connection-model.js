@@ -21,7 +21,20 @@ let connectionSchema = Schema({
 
 /*Add a connection between two users/people*/
 connectionSchema.statics.addFollow = function(type, follower, followee, callback) {
-    this.create({type: type, follower: follower, followee: followee}, callback);
+    let Connection = this;
+
+    //insure not already following
+    this.exists({
+        follower: follower, 
+        followee: followee
+    }, function(err, exists) {
+        if(!exists) {
+            Connection.create({type: type, follower: follower, followee: followee}, callback);
+        }
+        else {
+            callback(err, {error: "Already following."})
+        }
+    })
 }
 
 /*Remove a connection between two users/people*/

@@ -5,6 +5,7 @@ let userSchema = Schema({
     username: {
         type: String,
         unique: true,
+        lowercase: true,
         required: [true, "User must have a username."]
     },
     password: {
@@ -52,7 +53,8 @@ userSchema.statics.usernameTaken = function(username, callback) {
 
 /*Return a user with the given username*/
 userSchema.statics.findByUsername = function(username, callback) {
-    this.findOne({username: new RegExp(username, 'i')})
+    this.findOne()
+    .where("username").equals(username)
     .select("-password")
     .populate({
         path: "moviesWatched", 
@@ -149,7 +151,11 @@ userSchema.methods.getPeopleFollowed = function(callback){
     .where("follower").equals(this._id)
     .where("type").equals("Person")
 	.populate({path: "followee", select: "id name"})
-	.exec(callback);
+    .exec(function(err, results) {
+        //format response data
+        let res = results.map(result => result.followee);
+        callback(err, res);
+    });
 };
 
 /*Get a list of all the users a user follows*/
@@ -159,7 +165,11 @@ userSchema.methods.getUsersFollowed = function(callback){
     .where("follower").equals(this._id)
     .where("type").equals("User")
 	.populate([{path: "followee", select: "username"}])
-	.exec(callback);
+	.exec(function(err, results) {
+        //format response data
+        let res = results.map(result => result.followee);
+        callback(err, res);
+    });
 };
 
 
@@ -210,15 +220,6 @@ userSchema.statics.getInfo = function(username, callback) {
         }
     })
     .select("-password")
-    .exec(callback);
-}
-
-
-/*Get a user and their type*/
-userSchema.statics.getType = function(username, callback) {
-    this.findOne()
-    .where("username").equals(username)
-    .select("type")
     .exec(callback);
 }
 

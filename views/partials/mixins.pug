@@ -4,10 +4,14 @@ mixin css(name)
 mixin script(name)
     script(type="text/javascript", src="/scripts/" + name + ".js")
 
-mixin followBtn(type, follower, followee)
-    button.shadow(onclick="startFollowing('" + type + "', '" + follower + "', '" + followee + "')")
-        i(class="icon fas fa-plus")
-        |  Follow
+mixin followBtn(method, type, follower, followee)
+    button.shadow(onclick="changeFollowing('" + method + "', '" + type + "', '" + follower + "', '" + followee + "')")
+        if method == "PUT"
+            i(class="icon fas fa-plus")
+            |  Follow
+        else 
+            i(class="icon fas fa-minus")
+            |  Unfollow
 
 mixin watchBtn(type, id, username, style="watch-list")
     button(class=style onclick="changeList('" + type + "', '" + id + "', '" + username + "')")

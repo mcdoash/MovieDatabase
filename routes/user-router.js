@@ -11,7 +11,7 @@ let Connection = require("../models/connection-model");
 router.post("/", checkUser, createUser);
 
 //get a user's profile
-router.get("/:userID", getReviews, getFollowing, sendUser);
+router.get("/:userID", checkFollowing, getReviews, getFollowing, sendUser);
 
 //change a user's type
 router.patch("/:userID", auth, changeUserType);
@@ -126,6 +126,27 @@ function getOneReview(req, res, next) {
 }
 
 
+/*Check if current user his followinf the requested user*/
+function checkFollowing(req, res, next) {
+  //if logged in and not own profile
+  if(req.session.loggedIn && !(req.session.username == res.user.username)) {
+      User.isFollowing(req.session.username, res.user._id, function(err, result) {
+          if(err) {
+              console.log(err);
+              req.app.locals.send500(req, res);
+              return;
+          }
+          console.log(result);
+          res.following = result;
+          next();
+      });
+  }
+  else {
+      next();
+  }
+}
+
+
 /*Get all of a user's reviews*/
 function getReviews(req, res, next) {
   Review.getUserReviews(res.user._id, function(err, results) {
@@ -173,6 +194,7 @@ function getFollowing(req, res, next) {
 function sendUser(req, res) {
   res.status(200).render("user", {
     session: req.session, 
+    following: res.following,
     title: res.user.username, 
     user: res.user});
 }

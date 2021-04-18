@@ -182,6 +182,22 @@ userSchema.methods.getFollowers = function(callback){
 }
 
 
+/*Return if a user is following another user*/
+userSchema.statics.isFollowing = function(user, followee, callback) {
+    let User = this;
+    //get user id
+    this.findOne()
+    .where("username").equals(user)
+    .select("_id")
+    .exec(function(err, userID) {
+        User.model("Connection").exists({
+            follower: userID,
+            followee: followee
+        }, callback);
+    });
+}
+
+
 /*Add an alert to a set of users' alert lists*/
 userSchema.statics.sendAlert = function(recievers, alert, callback) {
     this.updateMany({_id: recievers}, {$addToSet: {alerts: alert}}, callback);

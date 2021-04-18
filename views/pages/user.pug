@@ -24,7 +24,7 @@ mixin followCol(list)
 mixin followLink(removeBtns, type, href, id, name, link) 
     if removeBtns
         .col-link
-            button.remove(onclick="stopFollowing('" + type + "', '" + session.username + "', '" + id + "')")
+            button.remove(onclick="changeFollowing('DELETE', '" + type + "', '" + session.username + "', '" + id + "')")
                 i(class="icon fas fa-minus-circle")
             a(href=href + link) #{name}
     else 
@@ -55,7 +55,10 @@ block content
     else
         h1 #{user.username}
         if session.loggedIn
-            +followBtn("user", session.username, user._id)
+            if following
+                +followBtn("DELETE", "user", session.username, user._id)
+            else
+                +followBtn("PUT", "user", session.username, user._id)
 
     section#watch-list
         h2 Recently Watched

@@ -15,6 +15,7 @@ mongoose.connect("mongodb://localhost/moviedb", {
 });
 
 let db = mongoose.connection;
+db.on("error", console.error.bind(console, "Connection error."));
 
 let User = require("./models/user-model");
 let Movie = require("./models/movie-model");
@@ -60,7 +61,11 @@ function decideIndex(req, res) {
 /*Send the logged-out homepage*/
 function sendIndex(req, res) {
   Movie.getPopular(function(err, result) {
-    if(err) console.log(err);
+    if(err) {
+      console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
     res.status(200).render("index", {
       session: req.session, 
       title: "Movie Database",
@@ -103,7 +108,7 @@ function sendHomepage(req, res) {
 /*Get login page*/
 function sendLogin(req, res) {
   if(req.session.loggedIn) {
-    req.app.locals.send400(req, res);
+    res.status(400).send({error: "Bad request. Already logged in."});
     return;
   }
   res.status(200).render("signin", {
@@ -117,7 +122,7 @@ function sendLogin(req, res) {
 function login(req, res) {
   //check if valid request
   if(req.session.loggedIn || !req.body.username || !req.body.password) {
-    req.app.locals.send400(req, res);
+    res.status(400).send({error: "Bad request. Missing data or already logged in."});
     return;
   }
 
@@ -125,7 +130,7 @@ function login(req, res) {
   User.login(req.body.username.toLowerCase(), req.body.password, function(err, result) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could not log in."});
       return;
     }
     //log in successful
@@ -199,20 +204,6 @@ app.locals.send404 = function(req, res) {
   }
 }
 
-/*Show the 400 page*/
-app.locals.send400 = function(req, res) {
-  if(req.accepts("html")) {
-    res.status(400).render("error", {
-      session: req.session, 
-      title: "400",
-      error: "400: Invalid Request"
-    });
-  }
-  else if(req.accepts("json")) {
-    res.status(400).send({error: "Invalid Request"});
-  }
-}
-
 /*Show the 401 page*/
 app.locals.send401 = function(req, res) {
   if(req.accepts("html")) {
@@ -248,8 +239,6 @@ app.use("*", function(req, res) {
   return;
 });
 
-
-db.on("error", console.error.bind(console, "Connection error."));
 
 //start server
 db.once("open", function() {

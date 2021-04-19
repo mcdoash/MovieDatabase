@@ -241,6 +241,16 @@ movieSchema.methods.getReviews = function(callback){
 	.exec(callback);
 };
 
+/*Get 5 most recent reviews associated with the movie*/
+movieSchema.methods.getRecentReviews = function(callback){
+	this.model("Review").find()
+    .where("movie").equals(this._id)
+    .populate([{path: "author", select: "username"}])
+    .sort("-_id") //by creation date
+    .limit(5)
+	.exec(callback);
+};
+
 /*Add a review to the movie*/
 movieSchema.methods.createReview = function(review, callback) {
     review.movie = this;

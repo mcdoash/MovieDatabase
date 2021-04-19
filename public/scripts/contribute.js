@@ -22,9 +22,15 @@ function autofillPeople() {
     
     let req = new XMLHttpRequest();
 	req.onreadystatechange = function() {
-		if(this.readyState == 4 && this.status == 200){
-			showResults(input.parentElement, JSON.parse(this.responseText).results);
-		}
+		if(this.readyState == 4) {
+            if(this.status == 200){
+                showResults(input.parentElement, JSON.parse(this.responseText).results);
+            }
+            else {
+                let error = JSON.parse(this.responseText).error;
+                alert(error);
+            }
+        }
 	}
 	req.open("GET", "/people?matching=" + value);
 	req.setRequestHeader("Content-Type", "application/json");

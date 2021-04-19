@@ -60,7 +60,7 @@ router.param("userID", function(req, res, next, value) {
 /*Check if logged in user is the user whose data is requested to change*/
 function auth(req, res, next) {
   if(!req.session.loggedIn || req.session.username != res.user.username) {
-    req.app.locals.send401(req, res);
+    res.status(401).send({error: "Non-Authorized Request. Log in to the correct account to continue."});
     return;
   }
   next();
@@ -83,7 +83,7 @@ function createUser(req, res) {
   User.create(req.body, function(err, result) {
     if(err) {
         console.log(err);
-        req.app.locals.send500(req, res);
+        res.status(500).send({error: "Internal Server Error. Could not register user."});
         return;
     }
     console.log("New user " + result.username + " registered.");
@@ -103,7 +103,7 @@ function changeUserType(req, res) {
   res.user.changeType(newType, function(err, result) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could not change type."});
       return;
     }
     res.user = result;
@@ -126,7 +126,7 @@ function getOneReview(req, res, next) {
 }
 
 
-/*Check if current user his following the requested user*/
+/*Check if current user is following the requested user*/
 function checkFollowing(req, res, next) {
   //if logged in and not own profile
   if(req.session.loggedIn && !(req.session.username == res.user.username)) {
@@ -253,17 +253,17 @@ function sendSingleReview(req, res) {
 function addFollowedPerson(req, res) {
   //check if valid request
   if(!ObjectId.isValid(req.params.followeeID)) {
-    res.status(400).send({error: "Bad request."});
+    res.status(400).send({error: "Bad request. Invalid person ID."});
     return;
   }
   Connection.addFollow("Person", res.user._id, req.params.followeeID, function(err, result) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could not follow person."});
       return;
     }
     if(result.error) {
-      res.status(400).send({error: "Already following person."});
+      res.status(400).send(result);
       return;
     }
     res.sendStatus(201);
@@ -275,17 +275,17 @@ function addFollowedPerson(req, res) {
 function addFollowedUser(req, res) {
   //check if valid request
   if(!ObjectId.isValid(req.params.followeeID)) {
-    res.status(400).send({error: "Bad request."});
+    res.status(400).send({error: "Bad request. Invalid user ID."});
     return;
   }
   Connection.addFollow("User", res.user._id, req.params.followeeID, function(err, result) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could not follow user."});
       return;
     }
     if(result.error) {
-      res.status(400).send({error: "Already following user."});
+      res.status(400).send(result);
       return;
     }
     res.sendStatus(201);
@@ -297,13 +297,13 @@ function addFollowedUser(req, res) {
 function removeFollow(req, res) {
   //check if valid request
   if(!ObjectId.isValid(req.params.followeeID)) {
-    res.status(400).send({error: "Bad request."});
+    res.status(400).send({error: "Bad request. Invalid follow ID."});
     return;
   }
   Connection.removeFollow(res.user._id, req.params.followeeID, function(err, result) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could not unfollow person/user."});
       return;
     }
     if(result.deletedCount == 0) {
@@ -317,10 +317,15 @@ function removeFollow(req, res) {
 
 /*Remove an alert*/
 function removeAlert(req, res, next) {
+  //check if valid request
+  if(!ObjectId.isValid(req.params.alertID)) {
+    res.status(400).send({error: "Bad request. Invalid alert ID."});
+    return;
+  }
   res.user.removeAlert(req.params.alertID, function(err, result) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could not remove alert."});
       return;
     }
     if(result.nModified == 0) {
@@ -336,13 +341,13 @@ function removeAlert(req, res, next) {
 function addMovie(req, res) {
   //check if valid request
   if(!ObjectId.isValid(req.params.movieID)) {
-    res.status(400).send({error: "Bad request."});
+    res.status(400).send({error: "Bad request. Invalid movie ID."});
     return;
   }
   res.user.addMovie(req.params.movieID, function(err, result) {
     if(err) {
         console.log(err);
-        req.app.locals.send500(req, res);
+        res.status(500).send({error: "Internal Server Error. Could not add movie."});
         return;
     }
     if(result.nModified == 0) {
@@ -355,10 +360,15 @@ function addMovie(req, res) {
 
 
 function removeMovie(req, res) {
+  //check if valid request
+  if(!ObjectId.isValid(req.params.movieID)) {
+    res.status(400).send({error: "Bad request. Invalid movie ID."});
+    return;
+  }
   res.user.removeMovie(req.params.movieID, function(err, result) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could not remove movie."});
       return;
     }
     if(result.nModified == 0) {

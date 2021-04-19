@@ -18,10 +18,10 @@ router.get("/", queryParser, loadMovies, sendMovies);
 router.post("/", authContibute, checkPeople, saveMovie, createRoles, sendNewMovie, updateCollabs, getPeopleFollowers, updatePeopleFollowers);
 
 //get a particular movie
-router.get("/:movieid", getPeople, getReviews, getSimilar, checkWatched, sendSingleMovie);
+router.get("/:movieid", getPeople, getSomeReviews, getSimilar, checkWatched, sendSingleMovie);
 
 //get a particular movie's reviews
-router.get("/:movieid/reviews", getReviews, sendReviews);
+router.get("/:movieid/reviews", getAllReviews, sendReviews);
 
 //add a review to a movie
 router.post("/:movieid/reviews", auth, saveReview, getUserFollowers, updateUserFollowers);
@@ -122,9 +122,9 @@ function getPeople(req, res, next) {
     });
 }
 
-/*Get the movie's reviews*/
-function getReviews(req, res, next) {
-    res.movie.getReviews(function(err, result) {
+/*Get a movie's 5 most recent reviews*/
+function getSomeReviews(req, res, next) {
+    res.movie.getRecentReviews(function(err, result) {
         if(err) {
             console.log(err);
             req.app.locals.send500(req, res);
@@ -177,6 +177,19 @@ function sendSingleMovie(req, res) {
     });
 }
   
+
+/*Get all of the movie's reviews*/
+function getAllReviews(req, res, next) {
+    res.movie.getReviews(function(err, result) {
+        if(err) {
+            console.log(err);
+            req.app.locals.send500(req, res);
+            return;
+          }
+          res.movie.reviews = result;
+          next();
+    });
+}
 
 /*View a particular movie's reviews*/
 function sendReviews(req, res) {
@@ -257,7 +270,7 @@ function saveMovie(req, res, next) {
     Movie.create(req.body, function(err, result) {
         if(err) {
             if(err._message == "Movie validation failed") {
-                res.status(400).send({error: "Bad request."});
+                res.status(400).send({error: "Bad request. Invalid movie data."});
             }
             else {
                 console.log(err);
@@ -357,7 +370,7 @@ function saveReview(req, res, next) {
     res.movie.createReview(review, function(err, result) {
         if(err) {
             if(err._message == "Review validation failed") {
-                res.status(400).send({error: "Bad request."});
+                res.status(400).send({error: "Bad request. Invalid review data."});
             }
             else {
                 console.log(err);

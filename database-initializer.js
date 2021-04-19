@@ -8,7 +8,7 @@ const Connection = require("./models/connection-model");
 const Collab = require("./models/collab-model");
 
 const faker = require("faker");
-let movies = require("./movie-data/movie-data-2500.json");
+let movies = require("./movie-data-2500.json");
 
 
 //build some fake users
@@ -234,6 +234,7 @@ console.log("   Created " + reviewList.length + " reviews");
 //define test user data
 userList[0].username = "TestUser1";
 userList[0].password = "password";
+//follow testuser2
 let n1 = new Connection;
 n1.type = "User";
 n1.follower = userList[0];
@@ -243,10 +244,16 @@ networkList.push(n1);
 userList[1].username = "TestUser2";
 userList[1].password = "password";
 let n2 = new Connection;
+//follow testuser1
 n2.type = "User";
 n2.follower = userList[1];
 n2.followee = userList[0]._id;
 networkList.push(n2);
+
+//make sure no duplicates in watchlist
+userList.forEach(user => {
+    user.moviesWatched = [...new Set(user.moviesWatched)];
+});
 
 
 mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true});

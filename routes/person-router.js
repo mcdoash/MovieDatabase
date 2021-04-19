@@ -9,9 +9,13 @@ let Collab = require("../models/collab-model");
 router.use(express.json());
 router.use(express.urlencoded({extended: true}));
 
+//get a json list of matching people names
 router.get("/", sendPeople);
+
+//create a new person
 router.post("/", authContibute, createPerson); 
 
+//get a specific person's page
 router.get("/:personid", checkFollowing, getRoles, sendPerson);
 
 
@@ -24,7 +28,6 @@ router.param("personid", function(req, res, next, value) {
     }
     res.person = result;
     next();
-    return;
   });
 });
 
@@ -37,7 +40,7 @@ function sendPeople(req, res) {
   Person.searchPeople(value, function(err, results) {
     if(err) {
       console.log(err);
-      req.app.locals.send500(req, res);
+      res.status(500).send({error: "Internal Server Error. Could get people."});
       return;
     }
     res.people = results.map(result => result.name);
@@ -46,9 +49,8 @@ function sendPeople(req, res) {
 }
 
 
-/*Check if current user his following the requested person*/
+/*Check if current user is following the requested person*/
 function checkFollowing(req, res, next) {
-  //if logged in and not own profile
   if(req.session.loggedIn) {
       User.isFollowing(req.session.username, res.person._id, function(err, result) {
           if(err) {
@@ -61,11 +63,13 @@ function checkFollowing(req, res, next) {
       });
   }
   else {
+      res.following = false;
       next();
   }
 }
 
 
+/*Get all the roles a person has fulfilled in all the movies they've appeared in*/
 function getRoles(req, res, next) {
     res.person.getRoles(function(err, results) {
         if(err) {
@@ -92,16 +96,16 @@ function sendPerson(req, res) {
 }
 
 
+/*Ensure only contributors can create people*/
 function authContibute(req, res, next) {
   if(!req.session.loggedIn || req.session.type != "contributor") {
       res.status(401).send({error: "You must be a contributor to create a person."});
       return;
   }
   next();
-  return;
 }
 
-
+/*Create a new person with a given name*/
 function createPerson(req, res) {
   //create new person with given name
   Person.create(req.body, function(err, result) {

@@ -20,14 +20,14 @@ let reviewSchema = Schema({
     },
     summary: {
         type: String,
-        required: function() {
-            return this.text != null;
+        required: function() { //if text
+            return this.text != null && this.text != "";
         }
     },
     text: {
         type: String,
-        required: function() {
-            return this.summary != null;
+        required: function() { //if summary 
+            return this.summary != null && this.summary != "";
         }
     }
 });

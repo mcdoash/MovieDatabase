@@ -62,11 +62,10 @@ block content
                 span (#{movie.avgRating}/10)
         #review-list
             if movie.reviews.length > 0
-                //-show first 5 reviews
-                each review in movie.reviews.slice(0, 5)
+                each review in movie.reviews
                     +review(("/users/" + review.author.username), review.author.username, review)
                     
-                if movie.reviews.length > 5
+                if movie.reviews.length >= 5
                     a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
             else
                 p No reviews yet!

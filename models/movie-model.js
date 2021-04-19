@@ -24,7 +24,7 @@ let movieSchema = Schema({
         min: [0, "Average rating must be greater than 0."], 
         max: [10, "Average rating cannot be larger than 10."],
         default: 0, //0 = no reviews
-        get: a => a.toFixed(1)
+        get: a => a.toFixed(1) //round decimal points
     },
     reviewNum: {
         type: Number,
@@ -68,13 +68,22 @@ movieSchema.statics.getPopular = function(callback) {
 
 /*Find movies with the same genre*/
 movieSchema.methods.getSimilar = function(callback) {
-    this.model("Movie").find()
+    let Movie = this.model("Movie");
+    Movie.find()
     .where("genre").in(this.genre)
     .where("_id").ne(this._id)
     .sort("-timesWatched -avgRating -reviewNum")
     .limit(10)
     .select("title poster")
-	.exec(callback);
+	.exec(function(err, results) {
+        //in case a movie is created with only new genres/not enough results
+        if(results.length == 0) {
+            Movie.getPopular(callback);
+        }
+        else {
+            callback(err, results);
+        }
+    });
 }
 
 

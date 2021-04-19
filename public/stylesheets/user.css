@@ -164,7 +164,7 @@ a.shadow:hover, button.shadow:hover {
   padding-bottom: 10%;
 }
 
-form input, form textarea {
+form input, form textarea, form select {
   padding: 5px 10px;
   outline: none;
   border: none;
@@ -189,7 +189,7 @@ form.standard .form-section {
 }
 
 form.standard .form-section label {
-  margin: 0 1%;
+  margin: 0 2%;
   display: inline-block;
   vertical-align: top;
   font-weight: bold;
@@ -419,7 +419,16 @@ section.following h2 {
   margin-bottom: 2%;
 }
 
-section.following button.remove {
+section.following .columns {
+  direction: rtl;
+}
+
+section.following .columns .col {
+  white-space: nowrap;
+  direction: ltr;
+}
+
+section.following .columns button.remove {
   margin-right: 2%;
   vertical-align: middle;
   color: #b32929;

@@ -27,11 +27,19 @@ section.following {
     padding: 4%;
 
     h2 {margin-bottom: 2%;}
-    button.remove {
-        margin-right: 2%;
-        vertical-align: middle;
-        color: #b32929;
-        background-color: transparent;
+    .columns { 
+        direction: rtl; 
+
+        .col { 
+            white-space: nowrap;
+            direction: ltr; 
+        }
+        button.remove {
+            margin-right: 2%;
+            vertical-align: middle;
+            color: #b32929;
+            background-color: transparent;
+        }
     }
 }
 

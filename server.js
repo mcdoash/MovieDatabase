@@ -5,6 +5,7 @@ const pug = require("pug");
 app.set("view engine", "pug");
 app.set("views", "./views/pages");
 
+
 const mongoose = require("mongoose");
 mongoose.connect("mongodb://localhost/moviedb", {
   useNewUrlParser: true, 
@@ -17,7 +18,6 @@ let db = mongoose.connection;
 
 let User = require("./models/user-model");
 let Movie = require("./models/movie-model");
-let Person = require("./models/person-model");
 
 
 const session = require("express-session");
@@ -43,17 +43,21 @@ app.use("/users", userRouter);
 app.use("/people", personRouter);
 
 
+app.get("/", decideIndex);
+app.get("/login", sendLogin);
 app.post("/login", login);
+app.get("/logout", logout);
 app.get("/contribute", sendContribute);
+app.get("/search", sendSearch);
 
 
-/* Get Homepage */
-app.get("/", function(req, res) {
+/*Decide which index page to go to*/
+function decideIndex(req, res) {
   if(req.session.loggedIn) sendHomepage(req, res);
   else sendIndex(req, res);
-  return;
-});
+}
 
+/*Send the logged-out homepage*/
 function sendIndex(req, res) {
   Movie.getPopular(function(err, result) {
     if(err) console.log(err);
@@ -65,20 +69,26 @@ function sendIndex(req, res) {
   });
 }
 
+/*Send the logged-in homepage*/
 function sendHomepage(req, res) {
+  //retrieve user's info
   User.getInfo(req.session.username, function(err, user) {
     if(err) {
       console.log(err);
       req.app.locals.send500(req, res);
       return;
     }
-    //change to recs
+    //put in most recent order
+    user.alerts.reverse();
+
+    //get reccomended movies
     user.getSuggestions(function(err, result) {
       if(err) {
         console.log(err);
         req.app.locals.send500(req, res);
         return;
       }
+      //send page
       res.status(200).render("homepage", {
         session: req.session, 
         title: "Movie Database", 
@@ -87,11 +97,11 @@ function sendHomepage(req, res) {
       });
     });
   });
-  
 }
 
+
 /*Get login page*/
-app.get("/login", function(req, res) {
+function sendLogin(req, res) {
   if(req.session.loggedIn) {
     req.app.locals.send400(req, res);
     return;
@@ -100,30 +110,38 @@ app.get("/login", function(req, res) {
     session: req.session, 
     title: "Log In"
   });
-});
+}
 
 
-/*Login user and redirect to homepage*/
+/*Log in user*/
 function login(req, res) {
-  if(req.session.loggedIn) {
+  //check if valid request
+  if(req.session.loggedIn || !req.body.username || !req.body.password) {
     req.app.locals.send400(req, res);
     return;
   }
-  User.login(req.body.username, req.body.password, function(err, result) {
-    if(err) 
+
+  //check if credentials are valid
+  User.login(req.body.username.toLowerCase(), req.body.password, function(err, result) {
+    if(err) {
       console.log(err);
+      req.app.locals.send500(req, res);
+      return;
+    }
+    //log in successful
     else if(result) {
       req.app.locals.logInUser(req, res, result);
       res.sendStatus(200);
     }
+    //invalid info
     else {
       res.status(401).send({error: "Invalid credentials."});
     }
-    return;
   });
-  
 }
 
+
+/*Set session data for logged in user*/
 app.locals.logInUser = function(req, res, user) {
   req.session.loggedIn = true;
   req.session.username = user.username;
@@ -132,9 +150,9 @@ app.locals.logInUser = function(req, res, user) {
   return;
 }
 
-/*Logout user and redirect to homepage*/
-app.get("/logout", function(req, res) {
-  //simulate logging off user
+
+/*Log out user and redirect to homepage*/
+function logout(req, res) {
   if(req.session.loggedIn) {
     console.log(req.session.username + " logged off.");
     req.session.destroy();
@@ -143,14 +161,12 @@ app.get("/logout", function(req, res) {
     res.redirect("/");
     return;
   }
-  else {
+  else { //can't log out if not logged in
     req.app.locals.send401(req, res);
-    return;
   }
-});
+}
 
 
-//!! only logged in users - auth
 /*View the contribution page*/
 function sendContribute(req, res) {
   res.status(200).render("contribute", {
@@ -161,12 +177,12 @@ function sendContribute(req, res) {
 
 
 /*View the advanced search page*/
-app.get("/search", function(req, res) {
+function sendSearch(req, res) {
   res.status(200).render("search", {
     session: req.session, 
     title: "Advanced Search"
   });
-});
+}
 
 
 /*Show the 404 page*/
@@ -186,7 +202,7 @@ app.locals.send404 = function(req, res) {
 /*Show the 400 page*/
 app.locals.send400 = function(req, res) {
   if(req.accepts("html")) {
-    res.status(404).render("error", {
+    res.status(400).render("error", {
       session: req.session, 
       title: "400",
       error: "400: Invalid Request"
@@ -196,7 +212,6 @@ app.locals.send400 = function(req, res) {
     res.status(400).send({error: "Invalid Request"});
   }
 }
-
 
 /*Show the 401 page*/
 app.locals.send401 = function(req, res) {
@@ -212,12 +227,10 @@ app.locals.send401 = function(req, res) {
   }
 }
 
-
 /*Show the 500 page*/
 app.locals.send500 = function(req, res) {
   if(req.accepts("html")) {
-    res.status(500)
-    .render("error", {
+    res.status(500).render("error", {
       session: req.session, 
       title: "500",
       error: "500: Internal Server Error"
@@ -229,8 +242,8 @@ app.locals.send500 = function(req, res) {
 }
 
 
-//Send 404 if any other get request is made 
-app.get("*", function(req, res) {
+//Send 404 if any other request is made 
+app.use("*", function(req, res) {
   req.app.locals.send404(req, res);
   return;
 });

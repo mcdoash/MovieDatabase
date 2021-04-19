@@ -3,6 +3,7 @@ let router = express.Router();
 
 const mongoose = require("mongoose");
 let Person = require("../models/person-model");
+let User = require("../models/user-model");
 let Collab = require("../models/collab-model");
 
 router.use(express.json());
@@ -11,7 +12,7 @@ router.use(express.urlencoded({extended: true}));
 router.get("/", sendPeople);
 router.post("/", authContibute, createPerson); 
 
-router.get("/:personid", getRoles, sendPerson);
+router.get("/:personid", checkFollowing, getRoles, sendPerson);
 
 
 /*Get a particular person*/
@@ -45,6 +46,26 @@ function sendPeople(req, res) {
 }
 
 
+/*Check if current user his following the requested person*/
+function checkFollowing(req, res, next) {
+  //if logged in and not own profile
+  if(req.session.loggedIn) {
+      User.isFollowing(req.session.username, res.person._id, function(err, result) {
+          if(err) {
+              console.log(err);
+              req.app.locals.send500(req, res);
+              return;
+          }
+          res.following = result;
+          next();
+      });
+  }
+  else {
+      next();
+  }
+}
+
+
 function getRoles(req, res, next) {
     res.person.getRoles(function(err, results) {
         if(err) {
@@ -52,17 +73,11 @@ function getRoles(req, res, next) {
             req.app.locals.send500(req, res);
             return;
         }
-        let d = results.filter(role => role.type === "director");
-        res.person.moviesDirected = d.map(role => role.movie);
-
-        let w = results.filter(role => role.type === "writer");
-        res.person.moviesWritten = w.map(role => role.movie);
-
-        let s = results.filter(role => role.type === "actor");
-        res.person.moviesStarred = s.map(role => role.movie);
+        res.person.moviesDirected = results.directors;
+        res.person.moviesWritten = results.writers;
+        res.person.moviesStarred = results.actors;
 
         next();
-        return;
     });
 }
 
@@ -70,6 +85,7 @@ function getRoles(req, res, next) {
 function sendPerson(req, res) {
   res.status(200).render("person", {
     session: req.session, 
+    following: res.following,
     title: res.person.name, 
     person: res.person
   });

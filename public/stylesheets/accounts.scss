@@ -14,6 +14,8 @@ section#welcome {
             position: relative;
             background-color: #dddddd;
 
+            span {font-weight: 500;}
+            p a {font-style: italic;}
             .dismiss {
                 position: absolute;
                 right: 2%;

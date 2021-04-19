@@ -126,7 +126,7 @@ function getOneReview(req, res, next) {
 }
 
 
-/*Check if current user his followinf the requested user*/
+/*Check if current user his following the requested user*/
 function checkFollowing(req, res, next) {
   //if logged in and not own profile
   if(req.session.loggedIn && !(req.session.username == res.user.username)) {
@@ -136,7 +136,6 @@ function checkFollowing(req, res, next) {
               req.app.locals.send500(req, res);
               return;
           }
-          console.log(result);
           res.following = result;
           next();
       });
@@ -347,7 +346,7 @@ function addMovie(req, res) {
         return;
     }
     if(result.nModified == 0) {
-      res.status(404).send({error: "Requested movies does not exist or is already in watchlist."});
+      res.status(404).send({error: "Requested movie does not exist or is already in watchlist."});
       return;
     }
     res.sendStatus(201);

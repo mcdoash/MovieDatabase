@@ -24,14 +24,14 @@ block content
                             h3 
                                 a(href="/people/" + alert.sender.id) #{alert.sender.name} 
                                 | was in a new movie!
-                            p Check out #{alert.item.title}
+                            p Check out <span>#{alert.item.title}</span>
                                 a(href="/movies/" + alert.item.id)  here.
 
                         else if alert.senderType == "User"
                             h3 
                                 a(href="/users/" + alert.sender.username) #{alert.sender.username} 
                                 |wrote a new review!
-                            p See their review for #{alert.item.movie.title}
+                            p See their review for <span>#{alert.item.movie.title}</span>
                                 a(href="/users/" + alert.sender.username + "/reviews/" + alert.item.id)  here.
 
     section#movie-list 

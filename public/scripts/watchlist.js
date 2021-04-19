@@ -10,16 +10,13 @@ function changeList(type, movie, user) {
                 alert("Successfully removed movie from watchlist.");
                 location.reload();
             }
-            else if(this.status == 401)
-                alert("Non-Authorized Request. Please log in to continue.");
-            else if(this.status == 404)
-                alert("Invalid Request.");
-            else if(this.status == 500)
-                alert("Server Error.");
+            else {
+                let error = JSON.parse(this.responseText).error;
+                alert(error);
+            }
 		}
 	}
     let href = "/users/" + user + "/watchlist/" + movie; 
-    console.log(user + "\n" + movie + "\n" + href)
 	req.open(type, href);
 	req.send();
 }

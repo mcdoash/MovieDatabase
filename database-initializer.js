@@ -29,10 +29,6 @@ for(let i=0; i<100; i++) {
     u.followers = [];
     userList.push(u);
 }
-userList[0].username = "TestUser1";
-userList[0].password = "password";
-userList[1].username = "TestUser2";
-userList[1].password = "password";
 
 console.log("   Created " + userList.length + " users");
 
@@ -234,6 +230,23 @@ movieList.forEach(movie => {
     if(n > 0) movie.avgRating = totalScore/n;
 });
 console.log("   Created " + reviewList.length + " reviews");
+
+//define test user data
+userList[0].username = "TestUser1";
+userList[0].password = "password";
+let n1 = new Connection;
+n1.type = "User";
+n1.follower = userList[0];
+n1.followee = userList[1]._id;
+networkList.push(n1);
+
+userList[1].username = "TestUser2";
+userList[1].password = "password";
+let n2 = new Connection;
+n2.type = "User";
+n2.follower = userList[1];
+n2.followee = userList[0]._id;
+networkList.push(n2);
 
 
 mongoose.connect("mongodb://localhost/moviedb", {useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true});

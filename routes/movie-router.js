@@ -36,14 +36,13 @@ router.param("movieid", function(req, res, next, value) {
         }
         res.movie = result;
         next();
-        return;
     });
 });
 
 
 /*Format query parameters*/
 function queryParser(req, res, next) {
-    //set title based on if parama present
+    //set title based on if params present
     if(!req.query.title && !req.query.genre &&!req.query.person) {
         res.title = "Top Movies";
     }
@@ -76,7 +75,6 @@ function queryParser(req, res, next) {
     }
 
     next();
-    return;
 }
 
 /*Get movies matching query*/
@@ -90,7 +88,6 @@ function loadMovies(req, res, next) {
         res.resultNum = results.resultNum;
         res.movies = results.movies;
         next();
-        return;
     });
 }
 
@@ -122,7 +119,6 @@ function getPeople(req, res, next) {
         res.movie.actors = results.actors;
 
         next();
-        return;
     });
 }
 
@@ -136,7 +132,6 @@ function getReviews(req, res, next) {
           }
           res.movie.reviews = result;
           next();
-          return;
     });
 }
 
@@ -150,7 +145,6 @@ function getSimilar(req, res, next) {
           }
           res.movie.similarMovies = result;
           next();
-          return;
     });
 }
 
@@ -163,27 +157,27 @@ function checkWatched(req, res, next) {
                 req.app.locals.send500(req, res);
                 return;
             }
-            req.session.watched = result;
+            res.watched = result;
             next();
-            return;
         });
     }
     else {
+        res.watched = false;
         next();
-        return;
     }
 }
-
 
 /*Show a particular movie*/
 function sendSingleMovie(req, res) {
     res.status(200).render("movie", {
         session: req.session, 
+        watched: res.watched,
         title: res.movie.title, 
         movie: res.movie
     });
 }
   
+
 /*View a particular movie's reviews*/
 function sendReviews(req, res) {
     res.status(200)
@@ -197,14 +191,13 @@ function sendReviews(req, res) {
 }
 
 
-
+/*Ensure movie creation is done by a contributor*/
 function authContibute(req, res, next) {
     if(!req.session.loggedIn || req.session.type != "contributor") {
         res.status(401).send({error: "You must be a contributor to create a movie."});
         return;
     }
     next();
-    return;
 }
 
 /*Make sure all inputed people names are real people*/
@@ -215,9 +208,10 @@ function checkPeople(req, res, next) {
     Person.checkPeople(req.body.writers, function(err, result) {
         if(err) {
             console.log(err);
-            req.app.locals.send500(req, res);
+            res.status(500).send({error: "Internal Server Error. Could not check writers."});
             return;
         }
+        //invalid writer input
         if(result.length != req.body.writers.length) {
             res.status(400).send({error: "Invalid writer input."});
             return
@@ -228,9 +222,10 @@ function checkPeople(req, res, next) {
         Person.checkPeople(req.body.directors, function(err, result) {
             if(err) {
                 console.log(err);
-                req.app.locals.send500(req, res);
+                res.status(500).send({error: "Internal Server Error. Could not check directors."});
                 return;
             }
+            //invalid director input
             if(result.length != req.body.directors.length) {
                 res.status(400).send({error: "Invalid director input."});
                 return
@@ -241,16 +236,16 @@ function checkPeople(req, res, next) {
             Person.checkPeople(req.body.actors, function(err, result) {
                 if(err) {
                     console.log(err);
-                    req.app.locals.send500(req, res);
+                    res.status(500).send({error: "Internal Server Error. Could not check actors."});
                     return;
                 }
+                //invalid actor input
                 if(result.length != req.body.actors.length) {
                     res.status(400).send({error: "Invalid actor input."});
                     return
                 }
                 res.people.actors = result;
                 next();
-                return;
             });
         });
     });
@@ -261,14 +256,18 @@ function checkPeople(req, res, next) {
 function saveMovie(req, res, next) {
     Movie.create(req.body, function(err, result) {
         if(err) {
-            console.log(err);
-            req.app.locals.send500(req, res);
+            if(err._message == "Movie validation failed") {
+                res.status(400).send({error: "Bad request."});
+            }
+            else {
+                console.log(err);
+                req.app.locals.send500(req, res);
+            }
             return;
         }
         res.movie = result;
         console.log("New movie '" + result.title + "' created.");
         next();
-        return;
     });
 }
 
@@ -276,22 +275,20 @@ function createRoles(req, res, next) {
     res.movie.createRoles(res.people, function(err, result) {
         if(err) {
             console.log(err);
+            //delete newly created movie if roles cannot be created
             Movie.findByIdAndDelete(res.movie._id, function(err, result) {
                 if(err) console.log(err);
-                req.app.locals.send500(req, res);
+                res.status(500).send({error: "Internal Server Error. Could not create movie roles."});
                 return;
             });
         }
-        console.log("  " + result.length + " roles created.");
         next();
-        return;
     });
 }
 
 function sendNewMovie(req, res, next) {
     res.status(201).send({id: res.movie._id});
     next();
-    return;
 }
 
 function updateCollabs(req, res, next) {
@@ -303,25 +300,25 @@ function updateCollabs(req, res, next) {
     people = people.map(person => person._id);
     res.people = people;
 
+    //async update collabs
     Collab.updateCollabs(people);
     next();
-    return;
 }
 
 function getPeopleFollowers(req, res, next) {
     Person.getFollowers(res.people, function(err, results) {
         if(err) {
             console.log(err);
-            req.app.locals.send500(req, res);
             return;
         }
         res.followList = results;
         next();
-        return;
     });
 }
 
+/*Send an alert to all the followers of people who appeared in a new movie*/
 function updatePeopleFollowers(req, res) { 
+    //update each person's followers
     for (const [person, followers] of Object.entries(res.followList)) {
         let alert = {
             senderType: "Person",
@@ -329,71 +326,76 @@ function updatePeopleFollowers(req, res) {
             itemType: "Movie",
             item: res.movie._id
         };
-        User.sendAlert(followers, alert, function(err, result) {
-            if(err) {
-                console.log(err);
-                req.app.locals.send500(req, res);
-                return;
-            }
-        });
+        User.sendAlert(followers, alert);
     }
 }
 
 
+/*Make sure user is logged in before creating a review*/
 function auth(req, res, next) {
     if(!req.session.loggedIn) {
-        req.app.locals.send401(req, res);
+        res.status(401).json({error: "Non-Authorized Request. Log in to create a review."});
         return;
     }
+    //find review author
     User.findByUsername(req.session.username, function(err, result) {
         if(err || !result) {
-            req.app.locals.send404(req, res);
+            res.status(404).send({error: "Review author Not Found."});
             return;
         }
         res.user = result;
         next();
-        return;
     });
 }
 
 
+/*Save a new review of a movie*/
 function saveReview(req, res, next) {
     let review = {...req.body};
     review.author = res.user._id;
+
     res.movie.createReview(review, function(err, result) {
         if(err) {
-            console.log(err);
-            req.app.locals.send500(req, res);
+            if(err._message == "Review validation failed") {
+                res.status(400).send({error: "Bad request."});
+            }
+            else {
+                console.log(err);
+                res.status(500).send({error: "Internal Server Error. Could not create review."});
+            }
             return;
         }
         res.review = result;
 
+        //update the movie's average
         res.movie.updateAvg(function(err, result) {
             if(err) {
                 console.log(err);
-                req.app.locals.send500(req, res);
+                res.status(500).send({error: "Internal Server Error. Could not update movie's average."});
                 return;
             }
             console.log("New review for '" + res.movie.title + "' created.");
+            res.sendStatus(201);
             next();
-            return;
         });
     });
 }
 
+
+/*Get the review author's followers*/
 function getUserFollowers(req, res, next) {
     res.user.getFollowers(function(err, results) {
         if(err) {
             console.log(err);
-            req.app.locals.send500(req, res);
             return;
         }
         res.followers = results.map(result => result.follower);
         next();
-        return;
     });
 }
 
+
+/*Send alerts to all of the review author's followers*/
 function updateUserFollowers(req, res) { 
     let alert = {
         senderType: "User",
@@ -401,15 +403,7 @@ function updateUserFollowers(req, res) {
         itemType: "Review",
         item: res.review._id
     };
-    User.sendAlert(res.followers, alert, function(err, result) {
-        if(err) {
-            console.log(err);
-            req.app.locals.send500(req, res);
-            return;
-        }
-        res.sendStatus(201);
-        return;
-    });
+    User.sendAlert(res.followers, alert);
 }
 
 module.exports = router;

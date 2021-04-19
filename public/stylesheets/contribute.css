@@ -378,6 +378,7 @@ section#contribute {
   flex-wrap: wrap;
   overflow: hidden;
   overflow: visible;
+  margin-bottom: 100px;
 }
 
 section#contribute .col {

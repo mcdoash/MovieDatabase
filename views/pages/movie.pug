@@ -11,7 +11,7 @@ block content
     section#movie-info
         #poster(class="image" style="background-image: url('" + movie.poster+ "');")
             if session.loggedIn
-                if session.watched
+                if watched
                     +watchBtn("DELETE", movie._id, session.username)
                 else
                     +watchBtn("PUT", movie._id, session.username)

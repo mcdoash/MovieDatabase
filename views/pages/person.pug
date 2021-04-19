@@ -8,7 +8,10 @@ block scripts
 block content
     h1 #{person.name}
     if session.loggedIn
-        +followBtn("person", session.username, person._id)
+        if following
+            +followBtn("DELETE", "person", session.username, person._id)
+        else
+            +followBtn("PUT", "person", session.username, person._id)
 
     section#works(class="columns")
         if person.moviesDirected.length > 0

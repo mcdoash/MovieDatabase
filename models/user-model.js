@@ -105,8 +105,6 @@ userSchema.methods.getSuggestions = function(callback) {
     }
     //else return movies based on user's top watched genres
     this.model("User").getTopGenres(this._id, function(err, genres) {
-        if(err) console.log(err);
-
         user.model("Movie").find()
         .where("_id").nin(user.moviesWatched)
         .where("genre").in(genres)
@@ -182,7 +180,7 @@ userSchema.methods.getFollowers = function(callback){
 }
 
 
-/*Return if a user is following another user*/
+/*Return if a user is following another user or person*/
 userSchema.statics.isFollowing = function(user, followee, callback) {
     let User = this;
     //get user id
@@ -199,8 +197,8 @@ userSchema.statics.isFollowing = function(user, followee, callback) {
 
 
 /*Add an alert to a set of users' alert lists*/
-userSchema.statics.sendAlert = function(recievers, alert, callback) {
-    this.updateMany({_id: recievers}, {$addToSet: {alerts: alert}}, callback);
+userSchema.statics.sendAlert = function(recievers, alert) {
+    this.updateMany({_id: recievers}, {$addToSet: {alerts: alert}}).exec();
 }
 
 /*Remove an alert from the user's alert list*/

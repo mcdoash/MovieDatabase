@@ -19,10 +19,16 @@ let reviewSchema = Schema({
         required: true
     },
     summary: {
-        type: String
+        type: String,
+        required: function() {
+            return this.text != null;
+        }
     },
     text: {
-        type: String
+        type: String,
+        required: function() {
+            return this.summary != null;
+        }
     }
 });
 

@@ -6,12 +6,10 @@ function changeType(user) {
                 alert("Successfully changed type.");
                 location.reload();
             }
-            if(this.status == 401)
-                alert("Non-Authorized Request. Please log in to continue.");
-            if(this.status == 404)
-                alert("Invalid Request.");
-            if(this.status == 500)
-                alert("Server Error.");
+            else {
+                let error = JSON.parse(this.responseText).error;
+                alert(error);
+            }
 		}
 	}
 	req.open("PATCH", "/users/" + user);

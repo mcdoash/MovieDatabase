@@ -9,7 +9,32 @@ section#works {
     padding: 4%;
     background-color: #dfdede;
 
-    a.show-more {margin-top: 4%;}
+    .col .list {
+        width: fit-content;
+        max-height: 30vh;
+        padding: 0 4% 0 2%;
+        overflow-y: scroll;
+        white-space: nowrap;
+        direction: rtl;
+
+        .col-link { 
+            padding: 2%; 
+            direction: ltr;
+
+            &::before { 
+                margin-right: 7px;
+                font-family: "Font Awesome 5 Free";
+                font-weight: 900;
+                content: "\f008"; 
+                color: #666666;
+            }
+        }
+        &::-webkit-scrollbar { 
+            width: 10px; 
+        }
+        &::-webkit-scrollbar-track { background-color: #f2f2f2 }
+        &::-webkit-scrollbar-thumb { background-color: #aaaaaa }
+    }
 }
 
 section#collabs {

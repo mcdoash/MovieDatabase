@@ -4,6 +4,7 @@ block css
     +css("search")
 block scripts
     +script("search")
+    +script("people-autofill")
 
 block content
     section#search-form
@@ -22,7 +23,10 @@ block content
 
             .form-section
                 label(for="person") Person:
-                input(id="person" type="text" name="person")
+                
+                .input-section
+                    input.person(id="person" type="text" name="person")
+                    .results
 
             .form-section
                     button(type="submit") Search

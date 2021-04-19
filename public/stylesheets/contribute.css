@@ -214,6 +214,30 @@ form.standard .form-section button {
   margin: 0 1% 0 0;
 }
 
+form.standard .form-section .input-section {
+  margin-top: 1%;
+  position: relative;
+  display: inline-block;
+}
+
+form.standard .form-section .input-section .results {
+  width: 100%;
+  max-height: 200px;
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  overflow-y: scroll;
+  background-color: #fcfcfc;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+form.standard .form-section .input-section .results .result {
+  padding: 4% 2%;
+  font-size: 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid #aaaaaa;
+}
+
 header {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -404,30 +428,10 @@ section#contribute .col form .form-section:not(:last-of-type) {
 
 section#contribute .col form .input-section {
   width: 100%;
-  margin-top: 1%;
-  position: relative;
 }
 
 section#contribute .col form .input-section input {
   width: 100%;
-}
-
-section#contribute .col form .input-section .results {
-  width: 100%;
-  max-height: 200px;
-  position: absolute;
-  left: 0;
-  z-index: 1;
-  overflow-y: scroll;
-  background-color: #fcfcfc;
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25);
-}
-
-section#contribute .col form .input-section .results .result {
-  padding: 4% 2%;
-  font-size: 1rem;
-  cursor: pointer;
-  border-bottom: 1px solid #aaaaaa;
 }
 
 @media only screen and (max-width: 800px) {

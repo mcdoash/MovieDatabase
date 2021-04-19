@@ -32,29 +32,8 @@ section {
                 }
                 .input-section {
                     width: 100%;
-                    margin-top: 1%;
-                    position: relative;
-
-                    input {
-                        width: 100%;
-                    }
-                    .results {
-                        width: 100%;
-                        max-height: 200px;
-                        position: absolute;
-                        left: 0;
-                        z-index: 1;
-                        overflow-y: scroll;
-                        background-color: #fcfcfc;
-                        box-shadow: 2px 2px 5px rgba($color: #000000, $alpha: 0.25);
-                        
-                        .result {
-                            padding: 4% 2%;
-                            font-size: 1rem;
-                            cursor: pointer;
-                            border-bottom: 1px solid #aaaaaa;
-                        }
-                    }
+                    
+                    input {width: 100%;}
                 }
             }
         }

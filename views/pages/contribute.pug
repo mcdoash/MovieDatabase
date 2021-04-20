@@ -36,24 +36,23 @@ block content
                         hr
                     .form-section
                         label.required(for="title") Title:
-                        input(id="title" type="text" name="title" required value="New Movie")
+                        input(id="title" type="text" name="title" required)
 
                     .form-section
                         label.required(for="released") Release Date:
-                        input(id="released" type="date" name="released" required value="2020-01-01")
+                        input(id="released" type="date" name="released" required)
 
                     .form-section
                         label.required(for="runtime") Runtime:
-                        input(id="runtime" type="number" name="runtime" min="0" step="1" required value="100")
+                        input(id="runtime" type="number" name="runtime" min="0" step="1" required)
 
                     .form-section
                         label.required(for="plot") Plot:
                         textarea(id="plot" name="plot" rows="5" cols="33" required)
-                            | this is a test plot
 
                     .form-section
                         label.required(for="genre") Genres:
-                        input(id="genre" type="text" name="genre" required value="genre1, genre 2")
+                        input(id="genre" type="text" name="genre" required)
                     
                     .form-section
                         label(for="rating") Rating: 

@@ -1,6 +1,8 @@
+//add button event listeners
 document.getElementById("login").addEventListener("click", loginRequest);
 document.getElementById("register").addEventListener("click", loginRequest);
 
+//submit a log in or register request
 function loginRequest() {
     event.preventDefault();
     let username = document.forms["signin"]["username"].value;

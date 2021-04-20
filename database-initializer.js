@@ -14,7 +14,7 @@ let movies = require("./movie-data-2500.json");
 //build some fake users
 console.log("Creating users");
 let userList = [];
-for(let i=0; i<100; i++) {
+for(let i=0; i<250; i++) {
     let u = new User();
     u.username = faker.internet.userName();
     u.password = faker.internet.password();
@@ -139,22 +139,11 @@ peopleList.forEach(person => {
 console.log("   Created " + collabList.length + " collabs");
 
 
-//set user's following and watchlist
+//set user's following
 console.log("Creating connections");
 let networkList = [];
 userList.forEach(user => {
-    let movieNum = Math.floor(Math.random() * 20);
-    let moviesAdded = 0;
-    while(moviesAdded < movieNum) {
-        let i = Math.floor(Math.random() * movieList.length);
-
-        if(!user.moviesWatched.includes(movieList[i]._id)) {
-            user.moviesWatched.push(movieList[i]._id);
-            moviesAdded++;
-            movieList[i].timesWatched++;
-        }
-    }
-
+    //set followed people
     let personNum = Math.floor(Math.random() * 30);
     let peopleAdded = 0;
     while(peopleAdded < personNum) {
@@ -171,6 +160,7 @@ userList.forEach(user => {
         }
     }
 
+    //set followed users
     let userNum = Math.floor(Math.random() * 30);
     let usersAdded = 0;
 
@@ -197,7 +187,7 @@ let reviewList = [];
 
 movieList.forEach(movie => {
     //pick a random amount of reviews
-    let n = Math.floor(Math.random() * 30);
+    let n = Math.floor(Math.random() * 20);
     movie.reviewNum = n;
     
     let totalScore = 0;
@@ -211,11 +201,9 @@ movieList.forEach(movie => {
         user = userList[x];
         r.author = user._id;
         
-        //add movie to authors watchlist if not already
-        if(!user.moviesWatched.includes(movie._id)) {
-            user.moviesWatched.push(movie);
-            movie.timesWatched++;
-        }
+        //add movie to author's watchlist
+        user.moviesWatched.push(movie);
+        movie.timesWatched++;
     
         r.score = Math.floor(Math.random() * 10 + 1);
         totalScore += r.score;
@@ -230,6 +218,7 @@ movieList.forEach(movie => {
     if(n > 0) movie.avgRating = totalScore/n;
 });
 console.log("   Created " + reviewList.length + " reviews");
+
 
 //define test user data
 userList[0].username = "TestUser1";

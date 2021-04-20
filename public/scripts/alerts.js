@@ -1,8 +1,11 @@
+//set event listeners for dismiss alert buttons
 let dismissBtns = document.getElementsByClassName("dismiss");
 for (let i=0; i<dismissBtns.length; i++) {
     dismissBtns[i].addEventListener("click", dismissAlert);
 }
 
+
+//remove an alert
 function dismissAlert() {
     let alertID = this.id;
 

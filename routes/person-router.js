@@ -34,13 +34,13 @@ router.param("personid", function(req, res, next, value) {
 
 /*Send a list of people matching a query string*/
 function sendPeople(req, res) {
-  let value = req.query.matching;
+  let value = req.query.name;
   if(!value) value = {}; //get all
 
   Person.searchPeople(value, function(err, results) {
     if(err) {
       console.log(err);
-      res.status(500).send({error: "Internal Server Error. Could get people."});
+      res.status(500).send({error: "Internal Server Error. Could not get people."});
       return;
     }
     res.people = results.map(result => result.name);

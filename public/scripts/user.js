@@ -1,3 +1,4 @@
+//change the user's type
 function changeType(user) {
 	let req = new XMLHttpRequest();
 	req.onreadystatechange = function() {

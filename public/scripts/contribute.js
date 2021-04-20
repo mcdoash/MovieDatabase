@@ -2,6 +2,7 @@
 document.getElementById("add-person").addEventListener("submit", submitPerson);
 document.getElementById("add-movie").addEventListener("submit", submitMovie);
 
+
 /*Sumbit a new movie to the server*/
 function submitMovie(){
     event.preventDefault();

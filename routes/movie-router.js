@@ -193,8 +193,7 @@ function getAllReviews(req, res, next) {
 
 /*View a particular movie's reviews*/
 function sendReviews(req, res) {
-    res.status(200)
-    .render("review-list", {
+    res.status(200).render("review-list", {
       session: req.session, 
       title: "Reviews for " + res.movie.title, 
       type: "movies", 
@@ -265,7 +264,7 @@ function checkPeople(req, res, next) {
 }
 
 
-//similar movies
+/*reate a new movie*/
 function saveMovie(req, res, next) {
     Movie.create(req.body, function(err, result) {
         if(err) {
@@ -284,6 +283,7 @@ function saveMovie(req, res, next) {
     });
 }
 
+/*Create a movie's roles*/
 function createRoles(req, res, next) {
     res.movie.createRoles(res.people, function(err, result) {
         if(err) {
@@ -299,11 +299,13 @@ function createRoles(req, res, next) {
     });
 }
 
+/*Send the ID of the newly created movie*/
 function sendNewMovie(req, res, next) {
     res.status(201).send({id: res.movie._id});
     next();
 }
 
+/*Update collaboration counts of all the people in the new movie*/
 function updateCollabs(req, res, next) {
     //make an array of the ids of all the people in the movie
     let people = [];
@@ -318,6 +320,7 @@ function updateCollabs(req, res, next) {
     next();
 }
 
+/*Get lists of all the people in the new movie's followers*/
 function getPeopleFollowers(req, res, next) {
     Person.getFollowers(res.people, function(err, results) {
         if(err) {
@@ -361,7 +364,6 @@ function auth(req, res, next) {
     });
 }
 
-
 /*Save a new review of a movie*/
 function saveReview(req, res, next) {
     let review = {...req.body};
@@ -394,7 +396,6 @@ function saveReview(req, res, next) {
     });
 }
 
-
 /*Get the review author's followers*/
 function getUserFollowers(req, res, next) {
     res.user.getFollowers(function(err, results) {
@@ -406,7 +407,6 @@ function getUserFollowers(req, res, next) {
         next();
     });
 }
-
 
 /*Send alerts to all of the review author's followers*/
 function updateUserFollowers(req, res) { 

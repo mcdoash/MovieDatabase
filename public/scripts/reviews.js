@@ -1,12 +1,15 @@
+//add sumbit listener
 document.getElementById("new-review").addEventListener("submit", submitReview);
 
+
+//send the new review to the server
 function submitReview() {
     event.preventDefault();
     
     //turn formdata into object
     let data = new FormData(event.target);
-
     var review = {};
+    
     data.forEach((value, key) => review[key] = value);
     if(review.summary && !review.text ||
       !review.summary && review.text) {

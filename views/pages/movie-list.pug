@@ -3,7 +3,7 @@ extends ../partials/layout
 block css
     +css("search")
 block scripts
-    +script("search")
+    +script("pagination")
     if type == "watchlist" && session.loggedIn
         if session.username == user
             +script("watchlist")

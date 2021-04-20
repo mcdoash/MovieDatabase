@@ -98,13 +98,18 @@ movieSchema.statics.getMovies = function(params, callback) {
     let personRegex = "";
     if(Array.isArray(params.person)) {
         params.person.forEach(person => {
-            personRegex += "\\b" + person + "\\b|";
+            //escape periods
+            person = person.replace(/\./g, "\\.");
+            personRegex += ".*" + person + ".*|";
         });
+        //remove last |
         personRegex = personRegex.slice(0, -1);
     }
     else  {
-        personRegex = "\\b" + params.person + "\\b"
+        params.person = params.person.replace(/\./g, "\\.");
+        personRegex = ".*" + params.person + ".*";
     }
+    
     //create regex for multiple genres
     let genreRegex = params.genre;
     if(Array.isArray(params.genre)) {

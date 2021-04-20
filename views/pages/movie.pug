@@ -65,7 +65,7 @@ block content
                 each review in movie.reviews
                     +review(("/users/" + review.author.username), review.author.username, review)
                     
-                if movie.reviews.length >= 5
+                if movie.reviewNum > 5
                     a.show-more(href="/movies/" + movie.id + "/reviews") See all Reviews
             else
                 p No reviews yet!

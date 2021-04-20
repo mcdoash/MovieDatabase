@@ -23,7 +23,7 @@ let connectionSchema = Schema({
 connectionSchema.statics.addFollow = function(type, follower, followee, callback) {
     let Connection = this;
 
-    //insure not already following
+    //ensure not already following
     this.exists({
         follower: follower, 
         followee: followee

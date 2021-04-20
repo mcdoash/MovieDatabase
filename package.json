@@ -1,7 +1,7 @@
 {
-  "name": "comp2406-project-check-in-server",
+  "name": "comp2406-project",
   "version": "1.0.0",
-  "description": "COMP2406 PROJECT CHECK-IN Ashley McDonald 101119938",
+  "description": "COMP2406A Fall 2021 Project Ashley McDonald 101119938",
   "main": "server.js",
   "dependencies": {
     "express": "^4.17.1",

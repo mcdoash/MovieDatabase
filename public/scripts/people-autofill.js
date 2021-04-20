@@ -11,7 +11,7 @@ for(let i=0; i<sections.length; i++) {
 }
 
 
-/*Check if any people match current input*/
+/*Get people who match current input*/
 function autofillPeople() {
     let input = this;
     let value = this.value.split(", ");
@@ -29,10 +29,11 @@ function autofillPeople() {
             }
         }
 	}
-	req.open("GET", "/people?matching=" + value);
+	req.open("GET", "/people?name=" + value);
 	req.setRequestHeader("Content-Type", "application/json");
 	req.send();
 }
+
 
 /*Show a list of all matching results*/
 function showResults(parent, results) {
@@ -51,6 +52,7 @@ function showResults(parent, results) {
     //add result list to page
     parent.replaceChild(resultList, parent.childNodes[1]);
 }
+
 
 /*Set input value to selected result*/
 function setInput(item) {

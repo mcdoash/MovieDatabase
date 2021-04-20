@@ -1,3 +1,4 @@
+//add or remove a movie from the watch list
 function changeList(type, movie, user) {
 	let req = new XMLHttpRequest();
 	req.onreadystatechange = function() {

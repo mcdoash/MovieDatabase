@@ -6,6 +6,7 @@ app.set("view engine", "pug");
 app.set("views", "./views/pages");
 
 
+//set database data
 const mongoose = require("mongoose");
 mongoose.connect("mongodb://localhost/moviedb", {
   useNewUrlParser: true, 
@@ -21,6 +22,7 @@ let User = require("./models/user-model");
 let Movie = require("./models/movie-model");
 
 
+//set session data
 const session = require("express-session");
 app.use(
   session({
@@ -36,6 +38,7 @@ app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
 
+//set routers
 let movieRouter = require("./routes/movie-router");
 let userRouter = require("./routes/user-router");
 let personRouter = require("./routes/person-router");
@@ -44,6 +47,7 @@ app.use("/users", userRouter);
 app.use("/people", personRouter);
 
 
+//handle requests to root
 app.get("/", decideIndex);
 app.get("/login", sendLogin);
 app.post("/login", login);
@@ -108,7 +112,11 @@ function sendHomepage(req, res) {
 /*Get login page*/
 function sendLogin(req, res) {
   if(req.session.loggedIn) {
-    res.status(400).send({error: "Bad request. Already logged in."});
+    res.status(400).render("error", {
+      session: req.session, 
+      title: "400",
+      error: "400: Already Logged In"
+    });
     return;
   }
   res.status(200).render("signin", {

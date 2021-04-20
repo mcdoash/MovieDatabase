@@ -164,7 +164,7 @@ a.shadow:hover, button.shadow:hover {
   padding-bottom: 10%;
 }
 
-form input, form textarea {
+form input, form textarea, form select {
   padding: 5px 10px;
   outline: none;
   border: none;
@@ -189,7 +189,7 @@ form.standard .form-section {
 }
 
 form.standard .form-section label {
-  margin: 0 1%;
+  margin: 0 2%;
   display: inline-block;
   vertical-align: top;
   font-weight: bold;
@@ -212,6 +212,30 @@ form.standard .form-section input:not(:last-child), form.standard .form-section 
 
 form.standard .form-section button {
   margin: 0 1% 0 0;
+}
+
+form.standard .form-section .input-section {
+  margin-top: 1%;
+  position: relative;
+  display: inline-block;
+}
+
+form.standard .form-section .input-section .results {
+  width: 100%;
+  max-height: 200px;
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  overflow-y: scroll;
+  background-color: #fcfcfc;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+form.standard .form-section .input-section .results .result {
+  padding: 4% 2%;
+  font-size: 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid #aaaaaa;
 }
 
 header {

@@ -7,45 +7,45 @@ COMPONENT LOCATIONS
 
 
 RUNNING THE SERVER
-	- navigate to the code directory
+    - navigate to the code directory
     -run `npm install` to install modules
     -if not already running, run `mongod --dbpath={your_path}` to connect to
-	 the Mongo daemon
+     the Mongo daemon
     -`node database-initializer.js` to initialize the database
-    -run the server with `node server.js` at `localhost:3000`
+    -run the server with `node server.js` and view at `localhost:3000`
 
 
 NAVIGATING THE CODE
    - Each pug file inherits layout.pug (and in turn includes mixins.pug)
    - Most sass files contain main.css. All pages require it 
 
-Path									Pug File		    Sass File
+Path					Pug File		    Sass File
 ------------------------------------------------------------------------------
-/   (logged in)							homepage.pug	    accounts.scss
-/   (logged out)						index.pug	    	accounts.scss
-/login									signin.pug	    	accounts.scss
-/contribute								contribute.pug	    contribute.scss
-/search									search.pug	    	search.scss
-/movies									movie-list.pug	    search.scss
-/movies/{movieID}						movie.pug	    	movie.scss
-/movies/{movieID}/reviews				review-list.pug	    review.scss
-/people/{personID}						person.pug	    	people.scss
-/users/{userID}							user.pug		    user.scss
-/users/{userID}/watchlist				movie-list.pug	    search.scss
-/users/{username}/reviews				review-list.pug	    review.scss
+/   (logged in)				homepage.pug	    accounts.scss
+/   (logged out)				index.pug	    accounts.scss
+/login					signin.pug	    accounts.scss
+/contribute				contribute.pug	    contribute.scss
+/search					search.pug	    search.scss
+/movies					movie-list.pug	    search.scss
+/movies/{movieID}			movie.pug	    movie.scss
+/movies/{movieID}/reviews		review-list.pug	    review.scss
+/people/{personID}			person.pug	    people.scss
+/users/{userID}				user.pug		    user.scss
+/users/{userID}/watchlist		movie-list.pug	    search.scss
+/users/{username}/reviews		review-list.pug	    review.scss
 /users/{username}/reviews/{reviewID}	review-list.pug	    review.scss
-/{error_code}							error.pug			
+/{error_code}				error.pug			
 
 
 Model 				Purpose
 ------------------------------------------------------------------------------
 collab-model		stores person collaboration info: who each person has 
-					collaborated with and how many times
-connection-model	stores follower info: users and people a user follows
-movie-model			stores movie info
+			collaborated with and how many times
+connection-model		stores follower info: users and people a user follows
+movie-model		stores movie info
 person-model		stores person info
 review-model		stores review info
-user-model			stores user info
+user-model		stores user info
 
 
 FINDING REQUIREMENTS
@@ -93,3 +93,11 @@ Must be "logged in" to:
    - Follow movie's & people/users
    - See recommendations and notifications
    - Contribute
+
+
+Test data:
+   - fake users and reviews have been added and populated
+	 - user's watchlist and follows are populated
+   - two test users: "testuser1" and "testuser2"
+	 - both have the password of "password"
+	 - they already follow each other

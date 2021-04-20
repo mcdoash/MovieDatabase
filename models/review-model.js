@@ -32,12 +32,14 @@ let reviewSchema = Schema({
     }
 });
 
+/*Get all of a user's reviews*/
 reviewSchema.statics.getUserReviews = function(userId, callback) {
     this.find({author: userId})
     .populate({path: "movie", select: "title id"})
     .exec(callback);
 }
 
+/*Get a single review*/
 reviewSchema.statics.getReview = function(id, callback) {
     this.findById(id)
     .populate({path: "movie", select: "title id"})

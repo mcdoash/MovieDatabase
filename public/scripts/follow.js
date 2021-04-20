@@ -1,3 +1,4 @@
+//start or stop following a user or person
 function changeFollowing(method, type, follower, followee) {
 	let req = new XMLHttpRequest();
 	req.onreadystatechange = function() {
@@ -23,7 +24,6 @@ function changeFollowing(method, type, follower, followee) {
     else if(type == "user") {
         href += "Users/";
     }
-    console.log(href);
     href += followee;
 	req.open(method, href);
 	req.send();

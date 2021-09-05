@@ -1,7 +1,7 @@
 {
-  "name": "comp2406-project",
+  "name": "movie-database-app",
   "version": "1.0.0",
-  "description": "COMP2406A Fall 2021 Project Ashley McDonald 101119938",
+  "description": "Movie database app for COMP2406 built with Express, MongoDB, and Pug.",
   "main": "server.js",
   "dependencies": {
     "express": "^4.17.1",
@@ -10,5 +10,17 @@
     "mongodb": "^3.6.5",
     "mongoose": "^5.12.1",
     "pug": "^3.0.0"
-  }
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcdoash/MovieDatabase.git"
+  },
+  "author": "Ashley McDonald",
+  "bugs": {
+    "url": "https://github.com/mcdoash/MovieDatabase/issues"
+  },
+  "homepage": "https://github.com/mcdoash/MovieDatabase#readme"
 }
